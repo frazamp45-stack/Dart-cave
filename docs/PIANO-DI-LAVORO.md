@@ -32,7 +32,7 @@ Appena sono su `main`, si parte in due.
 
 | # | Compito | ⛓️ | Dove |
 |---|---|---|---|
-| M1 | Tema grafico: caratteri, card e bottoni riutilizzabili, seguendo [`STILE.md`](STILE.md) | A1 | `app/src/ui/` |
+| ✅ M1 | Tema grafico (stile provvisorio fino a F2): caratteri, card e bottoni riutilizzabili, seguendo [`STILE.md`](STILE.md) | A1 | `app/src/ui/` |
 | ✅ M2 | Salvataggio sul telefono con SQLite: giocatori e partite (funzioni `salvaPartita`, `elencoPartite`, `salvaGiocatore`, ...) | A2 | `app/src/storage/` |
 | M3 | Schermata Home | M1 | `app/src/screens/Home/` |
 | M4 | Schermata Giocatori: crea, rinomina, elimina | M1, M2 | `app/src/screens/Giocatori/` |
