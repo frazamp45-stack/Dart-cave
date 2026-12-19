@@ -1,38 +1,45 @@
-/**
- * Salvataggio sul telefono (compito M2, amico).
- *
- * Per ora tiene tutto in memoria (si perde chiudendo l'app), così le schermate
- * funzionano da subito. M2 sostituisce l'interno con un salvataggio vero
- * (es. expo-sqlite), SENZA cambiare i nomi e i parametri delle funzioni:
- * le usano anche le schermate di Claude.
- */
 import type { Giocatore, Partita } from '@dartcave/core';
+import { esegui } from './database';
 
-const giocatori = new Map<string, Giocatore>();
-const partite = new Map<string, Partita>();
+type Riga = { dati: string };
 
 export async function elencoGiocatori(): Promise<Giocatore[]> {
-  return [...giocatori.values()].sort((a, b) => a.nome.localeCompare(b.nome));
+  const righe = await esegui((db) => db.getAllAsync<Riga>('SELECT dati FROM giocatori'));
+  // Mantiene l'ordinamento locale anche per nomi accentati.
+  return righe.map((r): Giocatore => JSON.parse(r.dati)).sort((a, b) => a.nome.localeCompare(b.nome));
 }
 
 export async function salvaGiocatore(g: Giocatore): Promise<void> {
-  giocatori.set(g.id, g);
+  const { id } = g;
+  const dati = JSON.stringify(g);
+  await esegui((db) => db.runAsync(
+    'INSERT INTO giocatori (id, dati) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET dati = excluded.dati',
+    id, dati,
+  ));
 }
 
 export async function eliminaGiocatore(id: string): Promise<void> {
-  giocatori.delete(id);
+  await esegui((db) => db.runAsync('DELETE FROM giocatori WHERE id = ?', id));
 }
 
 /** Salva (o aggiorna) una partita, anche in corso. */
 export async function salvaPartita(p: Partita): Promise<void> {
-  partite.set(p.id, p);
+  const { id, creataIl } = p;
+  const dati = JSON.stringify(p);
+  await esegui((db) => db.runAsync(
+    `INSERT INTO partite (id, creataIl, dati) VALUES (?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET creataIl = excluded.creataIl, dati = excluded.dati`,
+    id, creataIl, dati,
+  ));
 }
 
 export async function caricaPartita(id: string): Promise<Partita | undefined> {
-  return partite.get(id);
+  const riga = await esegui((db) => db.getFirstAsync<Riga>('SELECT dati FROM partite WHERE id = ?', id));
+  return riga ? JSON.parse(riga.dati) : undefined;
 }
 
 /** Tutte le partite, dalla più recente. */
 export async function elencoPartite(): Promise<Partita[]> {
-  return [...partite.values()].sort((a, b) => b.creataIl.localeCompare(a.creataIl));
+  const righe = await esegui((db) => db.getAllAsync<Riga>('SELECT dati FROM partite ORDER BY creataIl DESC'));
+  return righe.map((r) => JSON.parse(r.dati));
 }
