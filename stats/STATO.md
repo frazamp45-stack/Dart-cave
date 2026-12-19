@@ -12,8 +12,12 @@ Calcola le statistiche a partire dalle freccette salvate, **totali** e **per ann
 
 ## ✅ Fatto
 - Riepilogo di una partita (`riepilogoPartita`): media, freccette, leg e set, turno e chiusura migliore, 180, % chiusura
+- **C5** Statistiche di un giocatore (`statisticheGiocatore(partite, giocatoreId, filtro)`):
+  partite e leg vinti/persi, % vittorie, media 3 freccette, media prime 9, % chiusura, 180 / 140+ / 100+,
+  chiusure da 100+, chiusura e turno migliore, leg più corto, freccette totali, chiusure per doppio
+  - filtro per **anno**, tipo di partita (501/301/170) e **avversario**
+- `anniGiocati` (per il selettore dell'anno) e `bilancioAvversari` (testa a testa con ogni amico)
 
 ## 📋 Da fare
-- Elenco definitivo delle statistiche (da decidere con Fra)
-- Funzioni di calcolo con test
-- Filtro per anno
+- Statistiche in più dalla lista di Fra (F3)
+- Andamento nel tempo (media per mese) per i grafici
