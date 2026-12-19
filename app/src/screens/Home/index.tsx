@@ -65,13 +65,14 @@ export default function HomeSchermata() {
           <Link href="/statistiche" asChild>
             <CardAzione titolo="Statistiche" descrizione="Medie e vittorie" icona="bar-chart-2" accento="secondario" />
           </Link>
-          <Link href="/suoni" asChild>
-            <CardAzione titolo="Suoni" descrizione="Ingressi e prematch" icona="music" />
-          </Link>
-          <Link href="/anteprima-feste" asChild>
-            <CardAzione titolo="Animazioni" descrizione="Prova le feste" icona="star" />
-          </Link>
         </View>
+
+        <Link href="/suoni" asChild>
+          <CardAzione titolo="Suoni" descrizione="Ingressi e prematch" icona="music" />
+        </Link>
+        <Link href="/anteprima-feste" asChild>
+          <CardAzione titolo="Animazioni" descrizione="Prova le feste" icona="star" />
+        </Link>
 
         {dati && dati !== 'errore' && <UltimaPartita partita={dati.ultima} />}
       </Schermata>
