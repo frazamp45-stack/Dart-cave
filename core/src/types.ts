@@ -1,0 +1,113 @@
+/**
+ * Formato dati condiviso di Dart Cave.
+ *
+ * È il "contratto" tra le parti dell'app (core, app, stats, online).
+ * Per cambiarlo: Pull Request dedicata, vedi docs/COLLABORARE.md.
+ * Spiegazione in italiano semplice: docs/FORMATO-DATI.md
+ */
+
+/** Versione del formato: si alza quando si cambia la forma dei dati salvati. */
+export const VERSIONE_FORMATO = 1;
+
+/** Date salvate come testo ISO 8601, es. "2026-12-19T11:30:00.000Z". */
+export type DataISO = string;
+
+// ---------------------------------------------------------------------------
+// Giocatori
+// ---------------------------------------------------------------------------
+
+export interface Giocatore {
+  id: string;
+  nome: string;
+  creatoIl: DataISO;
+  /** Colore per riconoscerlo nelle schermate, es. "#E53935". */
+  colore?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Freccette e turni
+// ---------------------------------------------------------------------------
+
+/** Settore colpito: 1–20, 25 = bull, 0 = fuori bersaglio. */
+export type Settore = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 25;
+
+/** 1 = singolo, 2 = doppio, 3 = triplo. Il bull (25) può essere solo 1 o 2. */
+export type Moltiplicatore = 1 | 2 | 3;
+
+export interface Freccetta {
+  settore: Settore;
+  moltiplicatore: Moltiplicatore;
+}
+
+/** Un turno: fino a 3 freccette dello stesso giocatore. */
+export interface Turno {
+  giocatoreId: string;
+  /** Punti segnati nel turno (0 se bust). */
+  punteggio: number;
+  /** Punteggio rimasto prima del turno. */
+  rimanentePrima: number;
+  bust: boolean;
+  /** Freccette lanciate davvero (1–3; meno di 3 solo se si chiude). */
+  freccetteLanciate: 1 | 2 | 3;
+  /**
+   * Le singole freccette, se inserite una per una.
+   * Assente se il turno è stato inserito come totale.
+   */
+  freccette?: Freccetta[];
+  /**
+   * Freccette tirate a un doppio "chiudibile" in questo turno.
+   * Serve per la % di chiusura anche quando si inserisce il totale.
+   */
+  freccetteAlDoppio?: number;
+  /** true se questo turno ha chiuso il leg. */
+  chiusura: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Partita
+// ---------------------------------------------------------------------------
+
+export type PunteggioIniziale = 501 | 301 | 170;
+
+export interface ImpostazioniPartita {
+  punteggioIniziale: PunteggioIniziale;
+  /** Leg da vincere per vincere un set ("primo a"). Al meglio di 5 = 3. */
+  legPerSet: number;
+  /** Set da vincere per vincere la partita. 1 = partita solo a leg. */
+  setPerPartita: number;
+  /** Come l'utente ha scelto il formato, solo per mostrarlo uguale. */
+  formatoScelto: 'alMeglioDi' | 'primoA';
+}
+
+export interface Leg {
+  iniziaGiocatoreId: string;
+  turni: Turno[];
+  vincitoreId?: string;
+}
+
+export interface SetGioco {
+  legs: Leg[];
+  vincitoreId?: string;
+}
+
+/** Il giocatore come era al momento della partita (il nome resta anche se poi cambia). */
+export interface GiocatorePartita {
+  id: string;
+  nome: string;
+}
+
+export type StatoPartita = 'in_corso' | 'finita' | 'abbandonata';
+
+export interface Partita {
+  id: string;
+  versioneFormato: number;
+  creataIl: DataISO;
+  finitaIl?: DataISO;
+  impostazioni: ImpostazioniPartita;
+  /** In ordine di lancio. */
+  giocatori: GiocatorePartita[];
+  set: SetGioco[];
+  stato: StatoPartita;
+  vincitoreId?: string;
+  origine: 'locale' | 'online';
+}

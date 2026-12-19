@@ -1,14 +1,23 @@
 # Formato dei dati condiviso
 
-> Bozza: verrà definita nel dettaglio al passo 1 (motore di gioco), insieme al codice in `core/`.
+Il codice vero è in [`core/src/types.ts`](../core/src/types.ts): **quello comanda**. Qui c'è la spiegazione in parole semplici.
 
-L'idea di base: **ogni freccetta viene salvata**. Da lì si calcolano tutte le statistiche, e online basta inviare le freccette tra i telefoni.
+L'idea di base: **si salva ogni turno** (e, se inserite una per una, ogni freccetta). Da lì si calcolano tutte le statistiche, e online basterà inviare i turni tra i telefoni.
 
-Oggetti principali (nomi provvisori):
+## Gli oggetti
 
-- **Giocatore**: id, nome
-- **Impostazioni partita**: punteggio di partenza (501/301/170), set da vincere, leg per set
-- **Partita**: id, data, impostazioni, giocatori, lista dei leg, vincitore
-- **Leg**: chi inizia, lista dei turni, vincitore
-- **Turno**: giocatore, fino a 3 freccette, punteggio totale, bust sì/no
-- **Freccetta**: settore (1–20, 25 bull) e moltiplicatore (singolo, doppio, triplo), oppure fuori
+- **Giocatore**: `id`, `nome`, data di creazione, colore (facoltativo).
+- **Freccetta**: `settore` (1–20, 25 = bull, 0 = fuori) e `moltiplicatore` (1 singolo, 2 doppio, 3 triplo). Doppio bull = 25 × 2 = 50.
+- **Turno**: chi tira, punti fatti, punteggio rimasto prima, `bust`, quante freccette lanciate (1–3), le freccette (se inserite una per una), quante freccette al doppio, se ha chiuso il leg.
+- **Leg**: chi inizia, lista dei turni, vincitore.
+- **Set**: lista dei leg, vincitore.
+- **Impostazioni partita**: 501 / 301 / 170, leg per vincere un set, set per vincere la partita, e se l'utente l'ha scelto come "al meglio di" o "primo a".
+  - Si salva sempre come **"primo a"**: al meglio di 5 leg = primo a 3.
+  - Partita solo a leg = `setPerPartita: 1`.
+- **Partita**: `id`, data di inizio e fine, impostazioni, giocatori in ordine di lancio (con il nome di quel momento), i set, lo stato (`in_corso`, `finita`, `abbandonata`), il vincitore, e se è `locale` o `online`.
+
+## Regole
+
+- Le date sono testo ISO, es. `"2026-12-19T11:30:00.000Z"`. L'anno per le statistiche si ricava da `creataIl`.
+- Gli `id` sono testi unici (UUID).
+- Se si cambia la forma dei dati salvati si alza `VERSIONE_FORMATO`, così le partite vecchie si possono convertire.

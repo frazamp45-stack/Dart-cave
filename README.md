@@ -1,7 +1,9 @@
 # 🎯 Dart Cave
 
 App segnapunti per freccette, **solo double out**, ispirata a Target Dart Counter.
-Gira su Android, iPhone e iPad (React Native + Expo, TypeScript).
+Gira su Android, iPhone e iPad (React Native + Expo SDK 58, TypeScript).
+
+**Per farla partire:** vedi [`docs/COLLABORARE.md`](docs/COLLABORARE.md#far-partire-lapp).
 
 - Partite **501 / 301 / 170**, al meglio di set e leg personalizzabili
 - Multiplayer **in locale** (stesso telefono) e **online** con gli amici
@@ -15,9 +17,9 @@ Ogni cartella è una parte separata con un responsabile e un file `STATO.md` che
 | Cartella | Cosa contiene | Responsabile |
 |---|---|---|
 | [`core/`](core/STATO.md) | Motore di gioco: regole X01 double out, bust, set e leg, suggerimenti di chiusura | Claude |
-| [`app/`](app/STATO.md) | L'app Expo: schermate, inserimento punteggi, navigazione | Claude |
+| [`app/`](app/STATO.md) | L'app Expo: schermate, inserimento punteggi, salvataggio | Claude + Amico |
 | [`stats/`](stats/STATO.md) | Calcolo delle statistiche (globali e per anno) | Claude |
-| [`online/`](online/STATO.md) | Account, amici, partite a distanza in tempo reale (Supabase) | Amico di Fra |
+| [`online/`](online/STATO.md) | Account, amici, partite a distanza (Supabase), fase 2 | Amico di Fra |
 | [`wrapped/`](wrapped/STATO.md) | Riepilogo di fine anno | Claude |
 | [`docs/`](docs/) | Guida alla collaborazione e formato dei dati condiviso | Tutti |
 
@@ -33,6 +35,8 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 - File `STATO.md` per ogni parte
 - Guida alla collaborazione
 - Piano di lavoro con i compiti divisi tra Claude, l'amico e Fra
+- **A1** Progetto Expo con navigazione tra tutte le schermate (segnaposto)
+- **A2** Formato dati condiviso (`core/src/types.ts`)
 
 ### 🔨 In corso
 - (niente per ora)
@@ -40,7 +44,7 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 ### 📋 Da fare
 Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
-1. **Fondamenta e motore di gioco** (`core/`): regole 501/301/170 double out, set e leg, registro di ogni freccetta, test automatici
-2. **Partita in locale e statistiche** (`app/`, `stats/`): schermate di gioco multiplayer, suggerimenti di chiusura, statistiche globali e per anno
-3. **Online** (`online/`): account, amici, partite a distanza su Supabase
-4. **Wrapped di fine anno** (`wrapped/`): riepilogo annuale con traguardi e paragoni con i pro
+- 🤖 Claude: motore X01 (C1), chiusure (C2), schermata di gioco (C3), fine partita (C4), statistiche (C5)
+- 🧑‍💻 Amico: tema (M1), salvataggio (M2), Home (M3), Giocatori (M4), Nuova partita (M5), Storico (M6), Statistiche (M7)
+- 🎯 Fra: screenshot di Target (F1), stile (F2), lista statistiche (F3), test con Expo Go (F4)
+- Dopo: online, Wrapped
