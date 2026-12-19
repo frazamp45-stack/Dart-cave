@@ -18,15 +18,16 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvataggio (M2, Amico).
 
 ## ✅ Fatto
-- Progetto Expo creato, navigazione tra tutte le schermate (per ora segnaposto)
+- Progetto Expo creato, navigazione tra tutte le schermate
 - **M1** Tema La Caverna e componenti riutilizzabili. Colori e caratteri restano provvisori fino alla conferma di Fra (F2).
+- **M3** Home con accesso alle partite in corso, ultimo riepilogo e barra di navigazione inferiore.
 - M2: giocatori e partite persistenti con `expo-sqlite` in `dart-cave.db`. Le sei funzioni pubbliche restano invariate.
 
 - **C3** Schermata di gioco: schede giocatori con punti rimasti, media e chiusura suggerita; inserimento per **totale** o **freccetta per freccetta**; annulla; domanda "freccette al doppio" vicino alla chiusura
 - **C4** Fine partita: vincitore, tabella con leg/set, media, % chiusura, chiusura e turno migliore, 180; bottoni Rivincita e Home
 
 ## 📋 Da fare
-- Compiti M3–M7 dell'amico
+- Compiti M4–M7 dell'amico
 
 ## M1 — Componenti in `src/ui/`
 
@@ -42,3 +43,10 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - Lo schema SQLite usa `PRAGMA user_version` (1), indipendente da `versioneFormato` della partita. I dati precedenti erano solo in memoria.
 - `npm test` usa file SQLite temporanei tramite `node:sqlite` e simula il ponte Expo. Test eseguiti con Node 24.
 - Prova su dispositivo da completare con le schermate integrate: salvare un turno, chiudere e riaprire l'app, ricaricare lo stesso ID e verificare punteggio e storico su iOS e Android.
+
+## M3 — Home
+
+- La Home aggiorna i dati da SQLite quando torna in primo piano nel navigatore. Mostra la partita locale in corso creata più di recente e permette di espandere le altre. Le partite abbandonate e quelle online sono escluse.
+- I punti, il turno, il set e il leg arrivano da `statoPartita`. Riprendi apre `/gioco` con l’ID originale. L’ultima partita locale finita rimanda a `/fine-partita`.
+- La barra è nella Home. Le rotte M4–M7 restano provvisorie. Il bersaglio è un’illustrazione della Home, il logo definitivo resta da scegliere.
+- Verificato su web con un turno da 60 punti e riapertura a 441–501. Ripetere su Expo Go per iOS e Android. Per servire l’export web statico occorrono gli stessi header COOP e COEP configurati per Metro in `app/metro.config.js`.
