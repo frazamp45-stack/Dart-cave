@@ -10,7 +10,18 @@ export function useEffetti() {
 
   return (livello: LivelloFesta | null) => {
     if (!livello) return;
-    const suono = { '90': null, '120': null, '140': scintilla, '160': scintilla, chiusura, bigfish: fanfara, '180': fanfara }[livello];
+    const suono = {
+      '90': null,
+      '120': null,
+      '140': scintilla,
+      '160': scintilla,
+      co70: chiusura,
+      co90: chiusura,
+      co100: chiusura,
+      co120: chiusura,
+      bigfish: fanfara,
+      '180': fanfara,
+    }[livello];
     if (suono) {
       void suono.seekTo(0).catch(() => {});
       suono.play();
