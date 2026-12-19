@@ -1,43 +1,45 @@
 # Guida di stile
 
-Ispirazione: le schermate di Target Dart Counter che piacciono a Fra (Home, Gioca in locale, Gioca online, Statistiche).
-**Prendiamo lo stile, non il marchio**: niente loro logo, nome o icone. Dart Cave ha la sua identità.
+## Da Target prendiamo solo il layout
 
-## Atmosfera
+Fra ha mandato schermate di Target Dart Counter come **punto di partenza per la disposizione**, non da copiare: Dart Cave deve avere il suo stile.
+Niente loro logo, nome, icone, colori o caratteri.
 
-- Sfondo **scuro verde-nero**, quasi nero.
-- Contenuti dentro **card con angoli molto arrotondati** (circa 20 px).
-- Le azioni principali sono **card grandi colorate** (arancio-rosso, arancio, verde, viola), con titolo grande, una riga di descrizione e un'icona a destra.
-- Titoli **maiuscoli in carattere condensato** (stretto e alto), testi normali in un carattere pulito.
-- Numeri delle statistiche **grandi e condensati**, con colori per dire bene/male (verde vittorie, rosso sconfitte, arancio valori in evidenza).
-- Barra di navigazione **in basso** con icone, quella attiva con una lineetta arancio sopra.
+Idee di layout che ci piacciono:
+- contenuti in **card con angoli arrotondati**, le azioni principali come **card grandi** con titolo, una riga di descrizione e un'icona;
+- due card affiancate per le azioni più usate (es. Gioca / Statistiche);
+- avviso in evidenza in alto se c'è una **partita non terminata**;
+- statistiche con **barra vittorie/sconfitte**, numeri grandi, mini grafico, e un selettore **Mese / Anno / Sempre** con l'anno;
+- **barra di navigazione in basso** con icone.
 
-## Colori
+## Il nostro stile: "la caverna" (proposta, da confermare con Fra)
+
+Il nome Dart Cave suggerisce un'atmosfera: una grotta buia illuminata da torce. Quindi:
+- sfondo **grafite/pietra scura**, con un leggerissimo gradiente;
+- accento caldo **ambra "torcia"** per le cose importanti;
+- un secondo colore freddo **turchese "cristallo"** per contrasto;
+- verde e rosso solo per vittoria/sconfitta e bust.
 
 | Nome | Uso | Colore |
 |---|---|---|
-| `sfondo` | sfondo delle schermate | `#121815` |
-| `superficie` | card normali | `#1E2823` |
-| `superficieAlta` | card dentro card, campi, selettori | `#2A3530` |
-| `testo` | testo principale | `#FFFFFF` |
-| `testoTenue` | testo secondario | `#9AA59F` |
-| `primario` | card principale, accenti, tab attiva | `#F4512C` |
-| `arancio` | seconda card, valori in evidenza | `#F7931E` |
-| `verde` | vittorie, card "positive" | `#2BCB7A` |
-| `rosso` | sconfitte, bust | `#C8192E` |
-| `viola` | card speciali (es. Wrapped) | `#A95CE0` |
-| `chiaro` | avvisi su sfondo bianco (es. "partite non terminate") | `#FFFFFF` su testo `#121815` |
+| `sfondo` | sfondo delle schermate | `#101114` |
+| `superficie` | card normali | `#1B1D22` |
+| `superficieAlta` | card dentro card, campi, selettori | `#262931` |
+| `testo` | testo principale | `#F5F2EB` |
+| `testoTenue` | testo secondario | `#9C9A94` |
+| `testoSuChiaro` | testo su card ambra o chiare | `#101114` |
+| `primario` | ambra "torcia": azione principale, tab attiva | `#FFB020` |
+| `secondario` | turchese "cristallo": seconda azione, grafici | `#2EC4B6` |
+| `verde` | vittorie, chiusure | `#3DDC84` |
+| `rosso` | sconfitte, bust | `#EF4444` |
 
-Sulle card arancio e verde il testo è scuro (`#121815`), sulle card arancio-rosso è bianco.
+## Caratteri (proposta)
 
-## Caratteri
+- Titoli e numeri grandi: **Barlow Condensed** (grassetto, gratuito su Google Fonts).
+  `npx expo install @expo-google-fonts/barlow-condensed expo-font`
+- Testo normale: **Inter** (`@expo-google-fonts/inter`) o quello di sistema.
 
-- Titoli e numeri grandi: **Anton** oppure **Bebas Neue** (gratuiti, Google Fonts), sempre MAIUSCOLO.
-  Si installano con `npx expo install @expo-google-fonts/anton expo-font`.
-- Testo normale: **Inter** (`@expo-google-fonts/inter`) o il carattere di sistema.
+## Da decidere con Fra
 
-## Schermate (idee)
-
-- **Home**: in alto nome giocatore e media; due card grandi affiancate "GIOCA" (arancio-rosso) e "STATISTICHE" (arancio); sotto una card scura "IL TUO 2026" per il Wrapped; avviso bianco "Partita non terminata" se ce n'è una in sospeso.
-- **Statistiche**: filtri a pillola in alto (es. "501", "DOUBLE OUT"), barra vittorie/sconfitte verde-rossa, card con media a 3 freccette e mini grafico a barre, selettore in basso **Mese / Anno / Sempre** con l'anno e le frecce.
-- **Online** (più avanti): riquadro amici online, card colorate per le modalità.
+- Ti piace l'idea "caverna" (ambra + turchese su grafite)? Altrimenti dai 2–3 colori che senti tuoi.
+- Logo e icona dell'app.

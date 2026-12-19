@@ -45,7 +45,7 @@ Appena sono su `main`, si parte in due.
 | # | Compito |
 |---|---|
 | ✅ F1 | Screenshot delle schermate di Target che ti piacciono (gioco, statistiche) |
-| ✅ F2 | Colori e stile dell'app: vedi [`STILE.md`](STILE.md) |
+| F2 | Confermare colori e stile proposti in [`STILE.md`](STILE.md) |
 | F3 | Lista delle statistiche che vuoi vedere, in ordine di importanza |
 | F4 | Installare **Expo Go** sui telefoni e provare ogni Pull Request |
 

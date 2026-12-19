@@ -1,16 +1,16 @@
-// Colori dalla guida di stile (docs/STILE.md). Componenti e caratteri: compito M1 (amico).
+// Colori dalla guida di stile (docs/STILE.md), ancora da confermare con Fra.
+// Componenti e caratteri: compito M1 (amico).
 export const colori = {
-  sfondo: '#121815',
-  superficie: '#1E2823',
-  superficieAlta: '#2A3530',
-  testo: '#FFFFFF',
-  testoTenue: '#9AA59F',
-  testoSuChiaro: '#121815',
-  primario: '#F4512C',
-  arancio: '#F7931E',
-  verde: '#2BCB7A',
-  rosso: '#C8192E',
-  viola: '#A95CE0',
+  sfondo: '#101114',
+  superficie: '#1B1D22',
+  superficieAlta: '#262931',
+  testo: '#F5F2EB',
+  testoTenue: '#9C9A94',
+  testoSuChiaro: '#101114',
+  primario: '#FFB020',
+  secondario: '#2EC4B6',
+  verde: '#3DDC84',
+  rosso: '#EF4444',
 };
 
 export const spazi = { s: 8, m: 16, l: 24 };
