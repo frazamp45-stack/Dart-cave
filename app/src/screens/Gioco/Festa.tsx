@@ -174,35 +174,59 @@ function Lavagna({ punteggio }: { punteggio: number }) {
  * "160+" stampato sull'aletta.
  */
 function Aletta({ colore }: { colore: string }) {
-  const { width: W } = useWindowDimensions();
-  const larghezza = Math.min(W * 0.95, 440);
+  const { width: W, height: H } = useWindowDimensions();
+  const larghezza = Math.min(W * 0.84, 400);
   const altezza = larghezza * 0.5;
+  // Il bersaglio visto di lato, sul bordo destro dello schermo.
+  const spessore = 48;
+  const facciaX = W - spessore;
+  const altezzaBersaglio = Math.min(H * 0.5, 420);
   const vola = useRef(new Animated.Value(0)).current;
   const scritta = useRef(new Animated.Value(0)).current;
+  const colpo = useRef(new Animated.Value(0)).current;
   const via = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.sequence([
-      Animated.timing(vola, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-      Animated.timing(scritta, { toValue: 1, duration: 260, easing: Easing.out(Easing.back(2)), useNativeDriver: true }),
-      Animated.delay(450),
-      Animated.timing(via, { toValue: 1, duration: 280, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(vola, { toValue: 1, duration: 850, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+      // L'impatto: bersaglio e freccetta vibrano, poi esce la scritta.
+      Animated.parallel([
+        Animated.timing(colpo, { toValue: 1, duration: 420, easing: Easing.linear, useNativeDriver: true }),
+        Animated.timing(scritta, { toValue: 1, duration: 260, delay: 80, easing: Easing.out(Easing.back(2)), useNativeDriver: true }),
+      ]),
+      Animated.delay(550),
+      Animated.timing(via, { toValue: 1, duration: 250, useNativeDriver: true }),
     ]).start();
-  }, [vola, scritta, via]);
+  }, [vola, scritta, colpo, via]);
+  const vibra = colpo.interpolate({ inputRange: [0, 0.15, 0.3, 0.45, 0.6, 0.8, 1], outputRange: [0, 6, -5, 4, -2, 1, 0] });
+  const strisce = ['#1E1E1E', '#C62828', '#EFE3C2', '#1E9E57', '#1E1E1E', '#C62828', '#1E9E57', '#EFE3C2', '#1E1E1E'];
   // Il giro su se stessa: l'aletta si schiaccia e si ribalta più volte, rallentando.
   const giro = vola.interpolate({
     inputRange: [0, 0.12, 0.25, 0.37, 0.5, 0.62, 0.75, 0.87, 1],
     outputRange: [1, 0.05, -1, -0.05, 1, 0.05, -1, -0.05, 1],
   });
   return (
-    <View style={stili.centro}>
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity: via.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
+      {/* Bersaglio di profilo */}
+      <Animated.View style={{ position: 'absolute', left: facciaX, top: H / 2 - altezzaBersaglio / 2, transform: [{ translateX: vibra.interpolate({ inputRange: [-6, 6], outputRange: [-2, 2] }) }] }}>
+        <Svg width={spessore} height={altezzaBersaglio}>
+          <Rect x={12} y={0} width={spessore - 12} height={altezzaBersaglio} rx={6} fill="#16171B" stroke="#000" strokeWidth={2} />
+          {strisce.map((c, i) => (
+            <Rect key={i} x={0} y={(altezzaBersaglio / strisce.length) * i} width={14} height={altezzaBersaglio / strisce.length} fill={c} />
+          ))}
+          <Rect x={0} y={0} width={14} height={altezzaBersaglio} fill="none" stroke="#9AA3AD" strokeWidth={1.5} />
+        </Svg>
+      </Animated.View>
       <Animated.View
         style={{
+          position: 'absolute',
+          // la punta (in fondo a destra del disegno) entra di poco nel bersaglio
+          left: facciaX - larghezza * 0.97,
+          top: H / 2 - altezza / 2,
           width: larghezza,
           height: altezza,
           transform: [
-            { translateX: vola.interpolate({ inputRange: [0, 1], outputRange: [-W * 1.4, 0] }) },
-            { translateX: via.interpolate({ inputRange: [0, 1], outputRange: [0, W * 1.6] }) },
-            { rotate: '-10deg' },
+            { translateX: vola.interpolate({ inputRange: [0, 1], outputRange: [-W * 1.2, 0] }) },
+            { translateY: vibra.interpolate({ inputRange: [-6, 6], outputRange: [-5, 5] }) },
             { scaleY: giro },
           ],
         }}
@@ -245,7 +269,7 @@ function Aletta({ colore }: { colore: string }) {
           160+
         </Animated.Text>
       </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 
