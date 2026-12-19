@@ -251,6 +251,7 @@ export default function GiocoSchermata() {
           giocatori={partita.giocatori.map((g) => ({
             id: g.id,
             nome: g.nome,
+            soprannome: profili[g.id]?.soprannome,
             colore: coloreDi(g.id),
             canzone: profili[g.id]?.canzoneIngresso,
             voceNome: profili[g.id]?.voce?.nome,

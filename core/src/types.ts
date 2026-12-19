@@ -22,6 +22,8 @@ export interface Giocatore {
   creatoIl: DataISO;
   /** Colore per riconoscerlo nelle schermate, es. "#E53935". */
   colore?: string;
+  /** Soprannome mostrato nel prematch, es. "The Queen of the Cave". */
+  soprannome?: string;
   /**
    * Canzone di ingresso per il prematch: un file audio scelto dal telefono.
    * Resta solo su quel telefono (l'uri punta a un file locale).

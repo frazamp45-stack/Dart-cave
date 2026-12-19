@@ -9,6 +9,7 @@ import { ferma, suona, suonaInFila, type ImpostazioniSuoni } from '@/suoni';
 export interface GiocatorePrematch {
   id: string;
   nome: string;
+  soprannome?: string;
   colore: string;
   canzone?: AudioLocale;
   voceNome?: AudioLocale;
@@ -185,6 +186,7 @@ function SchedaGiocatore({ giocatore, numero, storico }: { giocatore: GiocatoreP
       >
         {nome}
       </Animated.Text>
+      {giocatore.soprannome && <Soprannome testo={giocatore.soprannome} colore={testo} />}
       {giocatore.canzone && (
         <Text style={[stili.canzone, { color: testo }]} numberOfLines={1}>
           ♪ {giocatore.canzone.nome.replace(/\.[^.]+$/, '')}
@@ -198,6 +200,19 @@ function SchedaGiocatore({ giocatore, numero, storico }: { giocatore: GiocatoreP
         )}
       </View>
     </View>
+  );
+}
+
+/** Il soprannome tra virgolette, che arriva subito dopo il nome. */
+function Soprannome({ testo, colore }: { testo: string; colore: string }) {
+  const v = useEntrata(350);
+  return (
+    <Animated.Text
+      numberOfLines={1}
+      style={[stili.soprannome, { color: colore, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1.6, 1] }) }] }]}
+    >
+      “{testo.toUpperCase()}”
+    </Animated.Text>
   );
 }
 
@@ -276,7 +291,8 @@ function Inizia({ giocatore }: { giocatore: GiocatorePrematch }) {
       <Animated.Text numberOfLines={1} style={[stili.nome, { color: testo, fontSize: Math.min(96, Math.floor(340 / (nome.length * 0.5))) }, { transform: [{ scale: v }] }]}>
         {nome}
       </Animated.Text>
-      <Text style={[stili.titolo, { color: testo, fontSize: 56 }]}>GAME ON!</Text>
+      {giocatore.soprannome && <Soprannome testo={giocatore.soprannome} colore={testo} />}
+      <Text style={[stili.titolo, { color: testo, fontSize: 56, marginTop: spazi.l }]}>GAME ON!</Text>
     </View>
   );
 }
@@ -293,6 +309,7 @@ const stili = StyleSheet.create({
   titolo: { fontFamily: caratteri.titolo, fontSize: 76 },
   vs: { fontFamily: caratteri.titolo, fontSize: 40 },
   nome: { fontFamily: caratteri.titolo, width: '100%', textAlign: 'center' },
+  soprannome: { fontFamily: caratteri.titolo, fontSize: 30, textAlign: 'center' },
   canzone: { fontFamily: caratteri.medio, fontSize: 20, opacity: 0.85 },
   righe: { alignSelf: 'stretch', marginTop: spazi.l },
   riga: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingVertical: 10, borderBottomWidth: 1 },

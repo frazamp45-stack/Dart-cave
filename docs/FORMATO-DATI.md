@@ -6,7 +6,7 @@ L'idea di base: **si salva ogni turno** (e, se inserite una per una, ogni frecce
 
 ## Gli oggetti
 
-- **Giocatore**: `id`, `nome`, data di creazione, colore (facoltativo), canzone di ingresso (facoltativa: `{ uri, nome }` di un file audio locale, resta solo sul telefono).
+- **Giocatore**: `id`, `nome`, data di creazione, colore (facoltativo), soprannome (facoltativo), voce del presentatore (`voce.nome`, `voce.inizia`), canzone di ingresso (facoltativa: `{ uri, nome }` di un file audio locale, resta solo sul telefono).
 - **Freccetta**: `settore` (1–20, 25 = bull, 0 = fuori) e `moltiplicatore` (1 singolo, 2 doppio, 3 triplo). Doppio bull = 25 × 2 = 50.
 - **Turno**: chi tira, punti fatti, punteggio rimasto prima, `bust`, quante freccette lanciate (1–3), le freccette (se inserite una per una), quante freccette al doppio, se ha chiuso il leg.
 - **Leg**: chi inizia, lista dei turni, vincitore.
