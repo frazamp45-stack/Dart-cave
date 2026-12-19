@@ -10,8 +10,21 @@ import { nuovoId, type AudioLocale } from '@dartcave/core';
  * telefono: niente cloud, niente repo.
  */
 
-/** Momenti della partita a cui si può dare un suono proprio. */
-export type EventoSuono = 'presentazione' | '180' | 'bigfish' | 'checkout' | 'alti';
+/**
+ * Momenti a cui si può dare un suono proprio: i pezzi comuni del
+ * presentatore (prematch) e i suoni delle feste.
+ */
+export type EventoSuono =
+  | 'presentazione' // «Benvenuti nella Dart Cave!»
+  | 'primoSfidante'
+  | 'avversario'
+  | 'ancora'
+  | 'precedenti'
+  | 'gameOn'
+  | '180'
+  | 'bigfish'
+  | 'checkout'
+  | 'alti';
 
 export type ImpostazioniSuoni = Partial<Record<EventoSuono, AudioLocale>>;
 
@@ -111,6 +124,23 @@ export function suona(audio: AudioLocale, opzioni: { massimoMs?: number; allaFin
   });
   player.play();
   if (opzioni.massimoMs) timer = setTimeout(fine, opzioni.massimoMs);
+}
+
+/**
+ * Suona più audio uno dopo l'altro (es. «Il primo sfidante...» e poi il nome).
+ * Gli audio mancanti si saltano. `allaFine` arriva dopo l'ultimo.
+ */
+export function suonaInFila(audio: (AudioLocale | undefined)[], opzioni: { massimoUltimoMs?: number; allaFine?: () => void } = {}): void {
+  const fila = audio.filter((a): a is AudioLocale => !!a);
+  const prossimo = (i: number) => {
+    if (i >= fila.length) {
+      opzioni.allaFine?.();
+      return;
+    }
+    const ultimo = i === fila.length - 1;
+    suona(fila[i], { massimoMs: ultimo ? opzioni.massimoUltimoMs : 15000, allaFine: () => prossimo(i + 1) });
+  };
+  prossimo(0);
 }
 
 /** Ferma l'audio personale in corso, se c'è. */

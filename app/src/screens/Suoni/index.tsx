@@ -15,6 +15,16 @@ import {
 } from '@/suoni';
 import { colori, caratteri, coloriGiocatori, raggio, spazi } from '@/ui/tema';
 
+/** I pezzi comuni del presentatore, in ordine di prematch. */
+const PRESENTATORE: { evento: EventoSuono; nome: string; esempio: string }[] = [
+  { evento: 'presentazione', nome: 'Benvenuto', esempio: '«Benvenuti nella Dart Cave!»' },
+  { evento: 'primoSfidante', nome: 'Primo sfidante', esempio: '«Il primo sfidante della serata...»' },
+  { evento: 'avversario', nome: 'Avversario', esempio: '«E il suo avversario...»' },
+  { evento: 'ancora', nome: 'Ancora', esempio: '«E ancora, sul palco...» (3+ giocatori)' },
+  { evento: 'precedenti', nome: 'Precedenti', esempio: '«E adesso i precedenti...»' },
+  { evento: 'gameOn', nome: 'Game on', esempio: '«Game on!»' },
+];
+
 const EVENTI: { evento: EventoSuono; nome: string; predefinito: string }[] = [
   { evento: '180', nome: '180', predefinito: 'Fanfara Dart Cave' },
   { evento: 'bigfish', nome: 'Big Fish (170)', predefinito: 'Fanfara Dart Cave' },
@@ -57,10 +67,17 @@ export default function SuoniSchermata() {
     [suoni],
   );
 
-  const cambiaCanzone = async (g: Giocatore, nuova: AudioLocale | undefined) => {
-    eliminaAudio(g.canzoneIngresso);
-    const aggiornato: Giocatore = { ...g, canzoneIngresso: nuova };
-    if (!nuova) delete aggiornato.canzoneIngresso;
+  type AudioGiocatore = 'canzone' | 'nome' | 'inizia';
+  const cambiaGiocatore = async (g: Giocatore, quale: AudioGiocatore, nuovo: AudioLocale | undefined) => {
+    const vecchio = quale === 'canzone' ? g.canzoneIngresso : g.voce?.[quale];
+    eliminaAudio(vecchio);
+    const aggiornato: Giocatore = { ...g, voce: { ...g.voce } };
+    if (quale === 'canzone') aggiornato.canzoneIngresso = nuovo;
+    else aggiornato.voce![quale] = nuovo;
+    if (!aggiornato.canzoneIngresso) delete aggiornato.canzoneIngresso;
+    if (!aggiornato.voce!.nome) delete aggiornato.voce!.nome;
+    if (!aggiornato.voce!.inizia) delete aggiornato.voce!.inizia;
+    if (!aggiornato.voce!.nome && !aggiornato.voce!.inizia) delete aggiornato.voce;
     setGiocatori((lista) => lista.map((x) => (x.id === g.id ? aggiornato : x)));
     await salvaGiocatore(aggiornato);
   };
@@ -110,14 +127,19 @@ export default function SuoniSchermata() {
       <Stack.Screen options={{ title: 'SUONI' }} />
       <Text style={stili.nota}>I file audio si scelgono dal telefono e restano solo su questo telefono.</Text>
 
-      <Text style={stili.sezione}>PREMATCH</Text>
-      {riga('presentazione', 'Presentazione', suoni.presentazione, 'Nessuna', (a) => cambiaEvento('presentazione', a))}
+      <Text style={stili.sezione}>PRESENTATORE</Text>
+      {PRESENTATORE.map((e) => riga(e.evento, e.nome, suoni[e.evento], e.esempio, (a) => cambiaEvento(e.evento, a)))}
 
-      <Text style={stili.sezione}>CANZONI DI INGRESSO</Text>
+      <Text style={stili.sezione}>GIOCATORI</Text>
       {giocatori.length === 0 && <Text style={stili.nota}>Crea prima i giocatori.</Text>}
-      {giocatori.map((g, i) =>
-        riga(`g-${g.id}`, g.nome, g.canzoneIngresso, 'Nessuna', (a) => cambiaCanzone(g, a), g.colore ?? coloriGiocatori[i % coloriGiocatori.length]),
-      )}
+      {giocatori.map((g, i) => (
+        <View key={g.id} style={{ gap: spazi.xs }}>
+          <Text style={[stili.nomeGiocatore, { color: g.colore ?? coloriGiocatori[i % coloriGiocatori.length] }]}>{g.nome.toUpperCase()}</Text>
+          {riga(`c-${g.id}`, 'Canzone di ingresso', g.canzoneIngresso, 'Nessuna', (a) => cambiaGiocatore(g, 'canzone', a))}
+          {riga(`n-${g.id}`, 'Voce: nome', g.voce?.nome, `«${g.nome}!»`, (a) => cambiaGiocatore(g, 'nome', a))}
+          {riga(`i-${g.id}`, 'Voce: inizia', g.voce?.inizia, `«Inizia ${g.nome}!»`, (a) => cambiaGiocatore(g, 'inizia', a))}
+        </View>
+      ))}
 
       <Text style={stili.sezione}>FESTE</Text>
       {EVENTI.map((e) => riga(e.evento, e.nome, suoni[e.evento], e.predefinito, (a) => cambiaEvento(e.evento, a)))}
@@ -137,6 +159,7 @@ const stili = StyleSheet.create({
   schermo: { flex: 1, backgroundColor: colori.sfondo },
   contenuto: { padding: spazi.l, gap: spazi.s, paddingBottom: spazi.xxl },
   nota: { color: colori.testoTenue, fontSize: 15 },
+  nomeGiocatore: { fontFamily: caratteri.titolo, fontSize: 26, marginTop: spazi.s },
   sezione: { fontFamily: caratteri.titolo, fontSize: 22, color: colori.primario, marginTop: spazi.l, letterSpacing: 1 },
   riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.s, backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.m },
   rigaTitolo: { fontFamily: caratteri.titolo, fontSize: 24, color: colori.testo },

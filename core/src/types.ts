@@ -27,6 +27,13 @@ export interface Giocatore {
    * Resta solo su quel telefono (l'uri punta a un file locale).
    */
   canzoneIngresso?: AudioLocale;
+  /** La voce del presentatore per questo giocatore (file locali). */
+  voce?: {
+    /** Il nome annunciato, es. «Francescooo!». */
+    nome?: AudioLocale;
+    /** «Inizia Francesco!». */
+    inizia?: AudioLocale;
+  };
 }
 
 /** Un file audio scelto dall'utente e copiato nella memoria dell'app. */

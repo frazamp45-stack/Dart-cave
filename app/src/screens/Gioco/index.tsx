@@ -20,7 +20,7 @@ import {
   type Partita,
 } from '@dartcave/core';
 import { mediaTreFreccette, turniPartita } from '@dartcave/stats';
-import { caricaPartita, elencoGiocatori, salvaPartita } from '@/storage';
+import { caricaPartita, elencoGiocatori, elencoPartite, salvaPartita } from '@/storage';
 import { caricaImpostazioniSuoni, type ImpostazioniSuoni } from '@/suoni';
 import { Prematch } from './Prematch';
 import { assegnaColori } from './colori';
@@ -49,6 +49,7 @@ export default function GiocoSchermata() {
   const [profili, setProfili] = useState<Record<string, Giocatore>>({});
   const [suoni, setSuoni] = useState<ImpostazioniSuoni | null>(null);
   const [prematchFatto, setPrematchFatto] = useState(false);
+  const [storico, setStorico] = useState<Partita[]>([]);
   const [impulso, setImpulso] = useState<{ id: string; n: number } | null>(null);
   const effetti = useEffetti();
 
@@ -58,6 +59,7 @@ export default function GiocoSchermata() {
       .then((lista) => setProfili(Object.fromEntries(lista.map((g) => [g.id, g]))))
       .catch(() => {})
       .finally(() => caricaImpostazioniSuoni().then(setSuoni));
+    elencoPartite().then(setStorico).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -192,7 +194,9 @@ export default function GiocoSchermata() {
 
   // Il prematch parte solo a partita nuova e solo se c'è almeno un audio scelto.
   const nessunTurno = partita.set.every((st) => st.legs.every((l) => l.turni.length === 0));
-  const haAudio = !!suoni?.presentazione || partita.giocatori.some((g) => profili[g.id]?.canzoneIngresso);
+  const haAudio =
+    Object.values(suoni ?? {}).some((a) => !!a) ||
+    partita.giocatori.some((g) => profili[g.id]?.canzoneIngresso || profili[g.id]?.voce?.nome || profili[g.id]?.voce?.inizia);
   const mostraPrematch = !prematchFatto && suoni !== null && nessunTurno && haAudio;
 
   const imp = partita.impostazioni;
@@ -244,8 +248,17 @@ export default function GiocoSchermata() {
 
       {mostraPrematch && (
         <Prematch
-          giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.nome, colore: coloreDi(g.id), canzone: profili[g.id]?.canzoneIngresso }))}
-          presentazione={suoni?.presentazione}
+          giocatori={partita.giocatori.map((g) => ({
+            id: g.id,
+            nome: g.nome,
+            colore: coloreDi(g.id),
+            canzone: profili[g.id]?.canzoneIngresso,
+            voceNome: profili[g.id]?.voce?.nome,
+            voceInizia: profili[g.id]?.voce?.inizia,
+          }))}
+          iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
+          storico={storico}
+          suoni={suoni ?? {}}
           onFine={() => setPrematchFatto(true)}
         />
       )}
