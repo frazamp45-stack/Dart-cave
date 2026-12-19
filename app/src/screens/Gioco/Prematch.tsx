@@ -139,7 +139,7 @@ function Benvenuto({ giocatori }: { giocatori: GiocatorePrematch[] }) {
   return (
     <View style={[stili.pieno, { backgroundColor: colori.sfondo }]}>
       <Animated.View style={{ opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }], alignItems: 'center', gap: spazi.m }}>
-        <Text style={stili.sopra}>BENVENUTI NELLA</Text>
+        <Text style={stili.sopra}>L'EVENTO PRINCIPALE DELLA</Text>
         <Text style={[stili.titolo, { color: colori.primario }]}>DART CAVE</Text>
         <View style={{ gap: spazi.s, marginTop: spazi.l, alignItems: 'center' }}>
           {giocatori.map((g, i) => (

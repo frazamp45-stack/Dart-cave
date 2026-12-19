@@ -17,7 +17,7 @@ import { colori, caratteri, coloriGiocatori, raggio, spazi } from '@/ui/tema';
 
 /** I pezzi comuni del presentatore, in ordine di prematch. */
 const PRESENTATORE: { evento: EventoSuono; nome: string; esempio: string }[] = [
-  { evento: 'presentazione', nome: 'Benvenuto', esempio: '«Benvenuti nella Dart Cave!»' },
+  { evento: 'presentazione', nome: 'Benvenuto', esempio: '«Signore e signoriii... dalla Dart Cave...»' },
   { evento: 'primoSfidante', nome: 'Primo sfidante', esempio: '«Il primo sfidante della serata...»' },
   { evento: 'avversario', nome: 'Avversario', esempio: '«E il suo avversario...»' },
   { evento: 'ancora', nome: 'Ancora', esempio: '«E ancora, sul palco...» (3+ giocatori)' },
