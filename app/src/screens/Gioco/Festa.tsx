@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { colori, caratteri } from '@/ui/tema';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Bersaglio, Freccetta } from './Bersaglio';
 
 export type LivelloFesta = '90' | '120' | '140' | '160' | 'chiusura' | 'bigfish' | '180';
@@ -21,7 +22,7 @@ export function livelloFesta(punteggio: number, chiusura: boolean): LivelloFesta
 }
 
 /** Durata di ogni festa, in millisecondi. */
-const DURATE: Record<LivelloFesta, number> = { '90': 1000, '120': 1200, '140': 1500, '160': 1800, chiusura: 2000, bigfish: 3000, '180': 2800 };
+const DURATE: Record<LivelloFesta, number> = { '90': 1000, '120': 1200, '140': 1500, '160': 1800, chiusura: 2000, bigfish: 4200, '180': 2800 };
 
 /** Stelle, raggio dell'esplosione e grandezza della scritta per i livelli "a stelle". */
 const STELLE: Partial<Record<LivelloFesta, { quante: number; raggio: number; scritta: number; anelli: number }>> = {
@@ -57,7 +58,10 @@ export function Festa({ livello, punteggio, colore, onFine }: Props) {
       {livello === '180' ? (
         <Lancio colore={colore} bersagli={[T20, T20, T20]} scritta="180!" />
       ) : livello === 'bigfish' ? (
-        <Lancio colore={colore} bersagli={[T20, T20, BULL]} scritta="BIG FISH!" stelle />
+        <>
+          <Lancio colore={colore} bersagli={[T20, T20, BULL]} sparisceDopo={1150} />
+          <Pesca colore={colore} ritardo={1250} />
+        </>
       ) : (
         <>
           {Array.from({ length: STELLE[livello]!.anelli }, (_, i) => (
@@ -172,7 +176,7 @@ function scarto(bersagli: Punto[], i: number): number {
 }
 
 /** Tre freccette che volano sul bersaglio (es. T20 T20 T20), poi la scritta. */
-function Lancio({ colore, bersagli, scritta, stelle }: { colore: string; bersagli: Punto[]; scritta: string; stelle?: boolean }) {
+function Lancio({ colore, bersagli, scritta, stelle, sparisceDopo = 2350 }: { colore: string; bersagli: Punto[]; scritta?: string; stelle?: boolean; sparisceDopo?: number }) {
   const { width, height } = useWindowDimensions();
   const lato = Math.min(width * 0.75, 340);
   const scala = lato / 2 / 112;
@@ -192,9 +196,9 @@ function Lancio({ colore, bersagli, scritta, stelle }: { colore: string; bersagl
         Animated.timing(lampo, { toValue: 0, duration: 400, useNativeDriver: true }),
       ]).start();
     });
-    const t = setTimeout(() => Animated.timing(sfondo, { toValue: 0, duration: 400, useNativeDriver: true }).start(), 2350);
+    const t = setTimeout(() => Animated.timing(sfondo, { toValue: 0, duration: 400, useNativeDriver: true }).start(), sparisceDopo);
     return () => clearTimeout(t);
-  }, [sfondo, lanci, lampo]);
+  }, [sfondo, lanci, lampo, sparisceDopo]);
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, stili.velo, { opacity: sfondo }]}>
@@ -221,10 +225,161 @@ function Lancio({ colore, bersagli, scritta, stelle }: { colore: string; bersagl
           ))}
         </View>
         {stelle && <StelleRitardate colore={colore} />}
-        <Scritta testo={scritta} colore={colori.primario} dimensione={scritta.length > 4 ? 88 : 120} ritardo={1100} />
+        {scritta && <Scritta testo={scritta} colore={colori.primario} dimensione={scritta.length > 4 ? 88 : 120} ritardo={1100} />}
       </View>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#FFFFFF', opacity: lampo.interpolate({ inputRange: [0, 1], outputRange: [0, 0.5] }) }]} />
     </Animated.View>
+  );
+}
+
+/**
+ * Big Fish: una canna da pesca, il mulinello che gira e il pesce che esce
+ * dall'acqua appeso al filo. Parte dopo `ritardo` ms.
+ */
+function Pesca({ colore, ritardo }: { colore: string; ritardo: number }) {
+  const { width: W, height: H } = useWindowDimensions();
+  const [via, setVia] = useState(false);
+  const sfondo = useRef(new Animated.Value(0)).current;
+  const giro = useRef(new Animated.Value(0)).current;
+  const sale = useRef(new Animated.Value(0)).current; // pesce (driver nativo)
+  const filo = useRef(new Animated.Value(0)).current; // lunghezza del filo (driver JS)
+  const dondola = useRef(new Animated.Value(0)).current;
+
+  const base = { x: W * 0.12, y: H * 0.9 };
+  const punta = { x: W * 0.74, y: H * 0.16 };
+  const mulinello = { x: base.x + (punta.x - base.x) * 0.2, y: base.y + (punta.y - base.y) * 0.2 };
+  const acqua = H * 0.74;
+  const pesce = Math.min(W * 0.42, 190);
+  // Il pesce parte sott'acqua e arriva a metà schermo.
+  const daY = H + pesce * 0.2;
+  const aY = H * 0.36;
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setVia(true);
+      Animated.timing(sfondo, { toValue: 1, duration: 250, useNativeDriver: true }).start();
+      Animated.timing(giro, { toValue: 1, duration: 1700, easing: Easing.linear, useNativeDriver: true }).start();
+      const salita = { toValue: 1, duration: 1600, delay: 150, easing: Easing.out(Easing.cubic) };
+      Animated.timing(sale, { ...salita, useNativeDriver: true }).start();
+      Animated.timing(filo, { ...salita, useNativeDriver: false }).start();
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(dondola, { toValue: 1, duration: 140, useNativeDriver: true }),
+          Animated.timing(dondola, { toValue: -1, duration: 280, useNativeDriver: true }),
+          Animated.timing(dondola, { toValue: 0, duration: 140, useNativeDriver: true }),
+        ]),
+      ).start();
+    }, ritardo);
+    return () => clearTimeout(t);
+  }, [ritardo, sfondo, giro, sale, filo, dondola]);
+
+  if (!via) return null;
+
+  const angolo = Math.atan2(punta.y - base.y, punta.x - base.x);
+  const lunghezza = Math.hypot(punta.x - base.x, punta.y - base.y);
+  const perp = (d: number) => ({ x: -Math.sin(angolo) * d, y: Math.cos(angolo) * d });
+  const p1 = perp(7);
+  const p2 = perp(1.5);
+  const canna = `M ${base.x + p1.x} ${base.y + p1.y} L ${punta.x + p2.x} ${punta.y + p2.y} L ${punta.x - p2.x} ${punta.y - p2.y} L ${base.x - p1.x} ${base.y - p1.y} Z`;
+  const impugnatura = (() => {
+    const f = 0.12;
+    const e = { x: base.x + (punta.x - base.x) * f, y: base.y + (punta.y - base.y) * f };
+    const q = perp(9);
+    return `M ${base.x + q.x} ${base.y + q.y} L ${e.x + q.x} ${e.y + q.y} L ${e.x - q.x} ${e.y - q.y} L ${base.x - q.x} ${base.y - q.y} Z`;
+  })();
+  const onde = [0, 1, 2].map((i) => {
+    const y = acqua + i * 22;
+    let d = `M 0 ${y}`;
+    for (let x = 0; x <= W; x += 40) d += ` Q ${x + 20} ${y - 10} ${x + 40} ${y}`;
+    return d;
+  });
+
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity: sfondo }]}>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0B1220F7' }]} />
+      <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
+        <Rect x={0} y={acqua} width={W} height={H - acqua} fill="#0E3A5C" />
+        {onde.map((d, i) => (
+          <Path key={i} d={d} stroke="#3FA7E0" strokeWidth={3} fill="none" opacity={0.8 - i * 0.2} />
+        ))}
+        <Path d={canna} fill="#C9A56A" />
+        <Path d={impugnatura} fill="#5A3B22" />
+        <Circle cx={mulinello.x} cy={mulinello.y} r={20} fill="#9AA3AD" stroke="#5F6770" strokeWidth={3} />
+        <Circle cx={mulinello.x} cy={mulinello.y} r={7} fill="#5F6770" />
+        <Circle cx={punta.x} cy={punta.y} r={4} fill="#E0E0E0" />
+      </Svg>
+      {/* Manovella del mulinello che gira */}
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: mulinello.x - 30,
+          top: mulinello.y - 30,
+          width: 60,
+          height: 60,
+          transform: [{ rotate: giro.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '2160deg'] }) }],
+        }}
+      >
+        <Svg width={60} height={60}>
+          <Rect x={28} y={4} width={4} height={26} fill="#D9D9D9" />
+          <Circle cx={30} cy={6} r={6} fill={colore} />
+        </Svg>
+      </Animated.View>
+      {/* Filo dalla punta al pesce */}
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: punta.x - 1,
+          top: punta.y,
+          width: 2,
+          backgroundColor: '#F5F2EB',
+          height: filo.interpolate({ inputRange: [0, 1], outputRange: [daY - punta.y, aY - punta.y] }),
+        }}
+      />
+      {/* Il pesce, appeso per la bocca */}
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: punta.x - pesce * 0.5,
+          top: 0,
+          width: pesce,
+          height: pesce,
+          transform: [
+            { translateY: sale.interpolate({ inputRange: [0, 1], outputRange: [daY, aY] }) },
+            { rotate: dondola.interpolate({ inputRange: [-1, 1], outputRange: ['-12deg', '12deg'] }) },
+          ],
+        }}
+      >
+        <Svg width={pesce} height={pesce} viewBox="0 0 100 100">
+          <G rotation={-90} origin="50, 50">
+            <Path d="M 6 50 L 0 30 L 0 70 Z" fill={colore} />
+            <Path d="M 8 50 Q 45 10 92 50 Q 45 90 8 50 Z" fill={colore} />
+            <Path d="M 40 30 Q 55 18 66 32 Z" fill="#00000040" />
+            <Path d="M 30 50 Q 50 62 72 52" stroke="#00000040" strokeWidth={3} fill="none" />
+            <Circle cx={78} cy={45} r={5} fill="#FFFFFF" />
+            <Circle cx={79} cy={45} r={2.5} fill="#101114" />
+          </G>
+        </Svg>
+      </Animated.View>
+      <SpruzziAcqua ritardo={500} y={acqua} />
+      <View style={[stili.centro, { justifyContent: 'flex-start', paddingTop: H * 0.06 }]}>
+        <Scritta testo="BIG FISH!" colore={colori.primario} dimensione={96} ritardo={1700} />
+      </View>
+    </Animated.View>
+  );
+}
+
+/** Schizzi quando il pesce esce dall'acqua. */
+function SpruzziAcqua({ ritardo, y }: { ritardo: number; y: number }) {
+  const [via, setVia] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setVia(true), ritardo);
+    return () => clearTimeout(t);
+  }, [ritardo]);
+  if (!via) return null;
+  return (
+    <View style={[StyleSheet.absoluteFill, { top: y - 300, height: 600 }]}>
+      <Stelle quante={24} colore="#7FD3FF" raggio={160} />
+    </View>
   );
 }
 
