@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { annullaUltimoTurno, creaPartita, daAlMeglioDi, registraTurno, statoPartita, type InputTurno } from './motore';
+import { annullaUltimoTurno, creaPartita, daAlMeglioDi, registraTurno, scegliChiInizia, statoPartita, type InputTurno } from './motore';
 import type { Freccetta, ImpostazioniPartita, Partita } from './types';
 
 const T = (n: number): Freccetta => ({ settore: n as Freccetta['settore'], moltiplicatore: 3 });
@@ -128,5 +128,20 @@ describe('motore X01', () => {
     expect(rim(p, 'anna')).toBe(40);
     p = registraTurno(p, tot(40, { freccetteLanciate: 1 }));
     expect(p.stato).toBe('finita');
+  });
+
+  it('chi tira per primo: inizia lui e poi si alterna da lui', () => {
+    let p = scegliChiInizia(partita({ punteggioIniziale: 101, legPerSet: 3 }, ['anna', 'bruno', 'carla']), 'bruno');
+    expect(statoPartita(p).giocatoreDiTurnoId).toBe('bruno');
+    p = gioca(p, tot(101, { freccetteLanciate: 3 }));
+    expect(p.set[0].legs[1].iniziaGiocatoreId).toBe('carla');
+    p = gioca(p, tot(101, { freccetteLanciate: 3 }));
+    expect(p.set[0].legs[2].iniziaGiocatoreId).toBe('anna');
+  });
+
+  it('chi tira per primo: non si cambia a partita iniziata', () => {
+    const p = gioca(partita(), tot(60));
+    expect(() => scegliChiInizia(p, 'bruno')).toThrow();
+    expect(() => scegliChiInizia(partita(), 'zeno')).toThrow();
   });
 });

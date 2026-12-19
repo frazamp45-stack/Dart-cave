@@ -11,6 +11,7 @@ import {
   minimoFreccettePerChiudere,
   nuovoId,
   registraTurno,
+  scegliChiInizia,
   statoPartita,
   suggerisciChiusura,
   valoreFreccetta,
@@ -22,6 +23,7 @@ import {
 import { mediaTreFreccette, turniPartita } from '@dartcave/stats';
 import { caricaPartita, elencoGiocatori, elencoPartite, salvaPartita } from '@/storage';
 import { caricaImpostazioniSuoni, type ImpostazioniSuoni } from '@/suoni';
+import { ChiInizia } from './ChiInizia';
 import { Prematch } from './Prematch';
 import { assegnaColori } from './colori';
 import { colori, coloriGiocatori, caratteri, raggio, spazi } from '@/ui/tema';
@@ -49,6 +51,7 @@ export default function GiocoSchermata() {
   const [profili, setProfili] = useState<Record<string, Giocatore>>({});
   const [suoni, setSuoni] = useState<ImpostazioniSuoni | null>(null);
   const [prematchFatto, setPrematchFatto] = useState(false);
+  const [sceltaFatta, setSceltaFatta] = useState(false);
   const [storico, setStorico] = useState<Partita[]>([]);
   const [impulso, setImpulso] = useState<{ id: string; n: number } | null>(null);
   const effetti = useEffetti();
@@ -197,7 +200,9 @@ export default function GiocoSchermata() {
   const haAudio =
     Object.values(suoni ?? {}).some((a) => !!a) ||
     partita.giocatori.some((g) => profili[g.id]?.canzoneIngresso || profili[g.id]?.voce?.nome || profili[g.id]?.voce?.inizia);
-  const mostraPrematch = !prematchFatto && suoni !== null && nessunTurno && haAudio;
+  // Prima di tutto si decide chi tira per primo (bull, moneta o scelta).
+  const mostraChiInizia = !sceltaFatta && nessunTurno && partita.giocatori.length > 1 && !finita;
+  const mostraPrematch = !mostraChiInizia && !prematchFatto && suoni !== null && nessunTurno && haAudio;
 
   const imp = partita.impostazioni;
   const formato = imp.setPerPartita > 1 ? `PRIMO A ${imp.setPerPartita} SET` : imp.formatoScelto === 'alMeglioDi' ? `AL MEGLIO DI ${imp.legPerSet * 2 - 1} LEG` : `PRIMO A ${imp.legPerSet} LEG`;
@@ -205,7 +210,7 @@ export default function GiocoSchermata() {
 
   return (
     <SafeAreaView edges={['bottom']} style={stili.schermo}>
-      <Stack.Screen options={{ title: formato, headerShown: !mostraPrematch }} />
+      <Stack.Screen options={{ title: formato, headerShown: !mostraPrematch && !mostraChiInizia }} />
       <View style={stili.colonna}>
         <View style={{ gap: spazi.m }}>
           <Text style={stili.dettaglio}>{dettaglio}</Text>
@@ -246,6 +251,16 @@ export default function GiocoSchermata() {
         />
       </View>
 
+      {mostraChiInizia && (
+        <ChiInizia
+          giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.nome, colore: coloreDi(g.id) }))}
+          iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
+          onScelta={(gid) => {
+            if (gid !== partita.set[0].legs[0].iniziaGiocatoreId) void aggiorna(scegliChiInizia(partita, gid));
+            setSceltaFatta(true);
+          }}
+        />
+      )}
       {mostraPrematch && (
         <Prematch
           giocatori={partita.giocatori.map((g) => ({
