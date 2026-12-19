@@ -16,10 +16,13 @@ import {
   valoreFreccetta,
   type Freccetta,
   type InputTurno,
+  type Giocatore,
   type Partita,
 } from '@dartcave/core';
 import { mediaTreFreccette, turniPartita } from '@dartcave/stats';
 import { caricaPartita, elencoGiocatori, salvaPartita } from '@/storage';
+import { caricaImpostazioniSuoni, type ImpostazioniSuoni } from '@/suoni';
+import { Prematch } from './Prematch';
 import { assegnaColori } from './colori';
 import { colori, coloriGiocatori, caratteri, raggio, spazi } from '@/ui/tema';
 import { DomandaChiusura, type RispostaChiusura } from './DomandaChiusura';
@@ -43,15 +46,18 @@ export default function GiocoSchermata() {
   const [domanda, setDomanda] = useState<{ punteggio: number; chiude: boolean; minimo: 1 | 2 | 3 } | null>(null);
   const [errore, setErrore] = useState<string>();
   const [festa, setFesta] = useState<{ livello: LivelloFesta; punteggio: number; colore: string; freccette?: Freccetta[]; numeroFreccette: 1 | 2 | 3; n: number } | null>(null);
-  const [coloriProfilo, setColoriProfilo] = useState<Record<string, string | undefined>>({});
+  const [profili, setProfili] = useState<Record<string, Giocatore>>({});
+  const [suoni, setSuoni] = useState<ImpostazioniSuoni | null>(null);
+  const [prematchFatto, setPrematchFatto] = useState(false);
   const [impulso, setImpulso] = useState<{ id: string; n: number } | null>(null);
   const effetti = useEffetti();
 
-  // Ogni giocatore usa il colore scelto nel suo profilo.
+  // Profili (colore e canzone di ingresso) e suoni scelti dal telefono.
   useEffect(() => {
     elencoGiocatori()
-      .then((lista) => setColoriProfilo(Object.fromEntries(lista.map((g) => [g.id, g.colore]))))
-      .catch(() => {});
+      .then((lista) => setProfili(Object.fromEntries(lista.map((g) => [g.id, g]))))
+      .catch(() => {})
+      .finally(() => caricaImpostazioniSuoni().then(setSuoni));
   }, []);
 
   useEffect(() => {
@@ -80,7 +86,7 @@ export default function GiocoSchermata() {
     );
   }
 
-  const coloriPartita = assegnaColori(partita.giocatori.map((g) => coloriProfilo[g.id]), coloriGiocatori);
+  const coloriPartita = assegnaColori(partita.giocatori.map((g) => profili[g.id]?.colore), coloriGiocatori);
   const coloreDi = (gid: string) => coloriPartita[Math.max(0, partita.giocatori.findIndex((g) => g.id === gid))];
   const stato = statoPartita(partita);
   const set = partita.set[partita.set.length - 1];
@@ -184,13 +190,18 @@ export default function GiocoSchermata() {
     void aggiorna(annullaUltimoTurno(partita!));
   }
 
+  // Il prematch parte solo a partita nuova e solo se c'è almeno un audio scelto.
+  const nessunTurno = partita.set.every((st) => st.legs.every((l) => l.turni.length === 0));
+  const haAudio = !!suoni?.presentazione || partita.giocatori.some((g) => profili[g.id]?.canzoneIngresso);
+  const mostraPrematch = !prematchFatto && suoni !== null && nessunTurno && haAudio;
+
   const imp = partita.impostazioni;
   const formato = imp.setPerPartita > 1 ? `PRIMO A ${imp.setPerPartita} SET` : imp.formatoScelto === 'alMeglioDi' ? `AL MEGLIO DI ${imp.legPerSet * 2 - 1} LEG` : `PRIMO A ${imp.legPerSet} LEG`;
   const dettaglio = [String(imp.punteggioIniziale), imp.setPerPartita > 1 ? `SET ${stato.numeroSet}` : null, `LEG ${stato.numeroLeg}`].filter(Boolean).join(' · ');
 
   return (
     <SafeAreaView edges={['bottom']} style={stili.schermo}>
-      <Stack.Screen options={{ title: formato }} />
+      <Stack.Screen options={{ title: formato, headerShown: !mostraPrematch }} />
       <View style={stili.colonna}>
         <View style={{ gap: spazi.m }}>
           <Text style={stili.dettaglio}>{dettaglio}</Text>
@@ -231,6 +242,13 @@ export default function GiocoSchermata() {
         />
       </View>
 
+      {mostraPrematch && (
+        <Prematch
+          giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.nome, colore: coloreDi(g.id), canzone: profili[g.id]?.canzoneIngresso }))}
+          presentazione={suoni?.presentazione}
+          onFine={() => setPrematchFatto(true)}
+        />
+      )}
       {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={festa.colore} freccette={festa.freccette} numeroFreccette={festa.numeroFreccette} onFine={() => setFesta(null)} />}
       {domanda && <DomandaChiusura chiude={domanda.chiude} minimo={domanda.minimo} onRisposta={rispondi} onChiudi={() => setDomanda(null)} />}
     </SafeAreaView>
