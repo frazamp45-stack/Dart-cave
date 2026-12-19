@@ -32,7 +32,7 @@ Appena sono su `main`, si parte in due.
 
 | # | Compito | ⛓️ | Dove |
 |---|---|---|---|
-| M1 | Tema grafico: colori, font, bottoni riutilizzabili | A1 | `app/src/ui/` |
+| M1 | Tema grafico: caratteri, card e bottoni riutilizzabili, seguendo [`STILE.md`](STILE.md) | A1 | `app/src/ui/` |
 | M2 | Salvataggio sul telefono: giocatori e partite (funzioni `salvaPartita`, `elencoPartite`, `salvaGiocatore`, ...) | A2 | `app/src/storage/` |
 | M3 | Schermata Home | M1 | `app/src/screens/Home/` |
 | M4 | Schermata Giocatori: crea, rinomina, elimina | M1, M2 | `app/src/screens/Giocatori/` |
@@ -44,8 +44,8 @@ Appena sono su `main`, si parte in due.
 
 | # | Compito |
 |---|---|
-| F1 | Screenshot delle schermate di Target che ti piacciono (gioco, statistiche) |
-| F2 | Colori e stile dell'app (anche solo esempi): servono all'amico per M1 |
+| ✅ F1 | Screenshot delle schermate di Target che ti piacciono (gioco, statistiche) |
+| F2 | Confermare colori e stile proposti in [`STILE.md`](STILE.md) |
 | F3 | Lista delle statistiche che vuoi vedere, in ordine di importanza |
 | F4 | Installare **Expo Go** sui telefoni e provare ogni Pull Request |
 

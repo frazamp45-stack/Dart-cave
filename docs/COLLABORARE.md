@@ -5,7 +5,7 @@ Al progetto lavorano:
 - **Claude** (Claude Code): motore di gioco, schermata di gioco, statistiche
 - **Amico di Fra** (con ChatGPT): schermate intorno alla partita e salvataggio
 
-Chi fa cosa: [`PIANO-DI-LAVORO.md`](PIANO-DI-LAVORO.md).
+Chi fa cosa: [`PIANO-DI-LAVORO.md`](PIANO-DI-LAVORO.md). Colori e stile: [`STILE.md`](STILE.md).
 
 ## Far partire l'app
 
