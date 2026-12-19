@@ -22,17 +22,17 @@ Appena sono su `main`, si parte in due.
 
 | # | Compito | ⛓️ | Dove |
 |---|---|---|---|
-| C1 | Motore X01 double out: punteggio, bust, set e leg, chi inizia | A2 | `core/` |
-| C2 | Suggerimenti di chiusura (170 → 2) | A2 | `core/` |
-| C3 | Schermata di gioco: tastierino, per turno o per freccetta, annulla, chiusura suggerita | C1, C2 | `app/src/screens/Gioco/` |
-| C4 | Schermata fine partita (riepilogo) | C3 | `app/src/screens/FinePartita/` |
-| C5 | Statistiche base: media 3 freccette, prime 9, % doppi, 180/140+/100+, chiusura più alta, per anno | A2 | `stats/` |
+| ✅ C1 | Motore X01 double out: punteggio, bust, set e leg, chi inizia | A2 | `core/` |
+| ✅ C2 | Suggerimenti di chiusura (170 → 2) | A2 | `core/` |
+| ✅ C3 | Schermata di gioco: tastierino, per turno o per freccetta, annulla, chiusura suggerita | C1, C2 | `app/src/screens/Gioco/` |
+| ✅ C4 | Schermata fine partita (riepilogo) | C3 | `app/src/screens/FinePartita/` |
+| ✅ C5 | Statistiche base: media 3 freccette, prime 9, % doppi, 180/140+/100+, chiusura più alta, per anno | A2 | `stats/` |
 
 ### 🧑‍💻 Amico: tutto quello che sta intorno alla partita
 
 | # | Compito | ⛓️ | Dove |
 |---|---|---|---|
-| M1 | Tema grafico: colori, font, bottoni riutilizzabili | A1 | `app/src/ui/` |
+| M1 | Tema grafico: caratteri, card e bottoni riutilizzabili, seguendo [`STILE.md`](STILE.md) | A1 | `app/src/ui/` |
 | ✅ M2 | Salvataggio sul telefono con SQLite: giocatori e partite (funzioni `salvaPartita`, `elencoPartite`, `salvaGiocatore`, ...) | A2 | `app/src/storage/` |
 | M3 | Schermata Home | M1 | `app/src/screens/Home/` |
 | M4 | Schermata Giocatori: crea, rinomina, elimina | M1, M2 | `app/src/screens/Giocatori/` |
@@ -44,15 +44,15 @@ Appena sono su `main`, si parte in due.
 
 | # | Compito |
 |---|---|
-| F1 | Screenshot delle schermate di Target che ti piacciono (gioco, statistiche) |
-| F2 | Colori e stile dell'app (anche solo esempi): servono all'amico per M1 |
+| ✅ F1 | Screenshot delle schermate di Target che ti piacciono (gioco, statistiche) |
+| F2 | Confermare colori e stile proposti in [`STILE.md`](STILE.md) |
 | F3 | Lista delle statistiche che vuoi vedere, in ordine di importanza |
 | F4 | Installare **Expo Go** sui telefoni e provare ogni Pull Request |
 
 ## Come si incastrano le due parti
 
-- **Nuova partita → Gioco**: la schermata di M5 apre la schermata di gioco passandole le `ImpostazioniPartita` e i giocatori (tipi in `core/src/types.ts`).
-- **Gioco → Salvataggio**: a fine partita C4 chiama `salvaPartita(partita)` di M2.
+- **Nuova partita → Gioco**: la schermata di M5 crea la partita con `creaPartita(...)` (da `@dartcave/core`, id con `nuovoId()`), la salva con `salvaPartita(partita)` e poi apre `router.push({ pathname: '/gioco', params: { id: partita.id } })`. Senza `id` la schermata di gioco crea una partita di prova.
+- **Gioco → Salvataggio**: la schermata di gioco chiama `salvaPartita(partita)` dopo **ogni turno** (così una partita interrotta si può riprendere) e a fine partita apre `/fine-partita?id=...`.
 - **Statistiche**: M7 legge le partite con `elencoPartite()` e le passa alle funzioni di `stats/`.
 
 Finché una parte non è pronta, si usa una versione finta (dati di esempio) per non bloccarsi.

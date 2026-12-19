@@ -22,8 +22,11 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - Tema provvisorio scuro
 - M2: giocatori e partite persistenti con `expo-sqlite` in `dart-cave.db`. Le sei funzioni pubbliche restano invariate.
 
+- **C3** Schermata di gioco: schede giocatori con punti rimasti, media e chiusura suggerita; inserimento per **totale** o **freccetta per freccetta**; annulla; domanda "freccette al doppio" vicino alla chiusura
+- **C4** Fine partita: vincitore, tabella con leg/set, media, % chiusura, chiusura e turno migliore, 180; bottoni Rivincita e Home
+
 ## 📋 Da fare
-- M1, M3–M7 e C3–C4 del piano
+- Compiti M1, M3–M7 dell'amico
 
 ## M2 — Salvataggio locale
 

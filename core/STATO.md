@@ -14,8 +14,21 @@ Usato da `app/`, `stats/` e in futuro `online/`.
 
 ## ✅ Fatto
 - Formato dati (`src/types.ts`), spiegato in `docs/FORMATO-DATI.md`
-- Funzioni base sulle freccette: valore, doppio, validità, etichetta (`src/freccetta.ts`) con test
+- Funzioni base sulle freccette: valore, doppio, validità, etichetta (`src/freccetta.ts`)
+- **C1** Motore X01 (`src/motore.ts`): `creaPartita`, `registraTurno` (per freccetta o per totale), `statoPartita`, `annullaUltimoTurno`, bust, set e leg, rotazione di chi inizia, % al doppio
+- **C2** Suggerimenti di chiusura (`src/chiusure.ts`): `suggerisciChiusura(rimanente, freccetteRimaste)`
+- Test automatici per tutto
 
 ## 📋 Da fare
-- C1: regole X01 double out, bust, set e leg
-- C2: suggerimenti di chiusura
+- Niente per la fase 1. Eventuali regole nuove (es. abbandono partita) quando servono.
+
+## Come si usa
+```ts
+import { creaPartita, registraTurno, statoPartita, suggerisciChiusura } from '@dartcave/core';
+
+let p = creaPartita({ id, impostazioni, giocatori });
+p = registraTurno(p, { tipo: 'totale', punteggio: 100 });
+p = registraTurno(p, { tipo: 'freccette', freccette: [{ settore: 20, moltiplicatore: 3 }, ...] });
+statoPartita(p); // chi tira, punti rimasti, leg e set vinti
+suggerisciChiusura(170); // T20 T20 BULL
+```
