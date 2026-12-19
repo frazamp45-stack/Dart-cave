@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
-import { colori, font } from '@/ui/tema';
+import { colori, caratteri } from '@/ui/tema';
 
 interface Props {
   testo: string;
@@ -50,5 +50,5 @@ const stili = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  testo: { color: colori.testo, fontSize: 28, fontFamily: font.titolo },
+  testo: { color: colori.testo, fontSize: 28, fontFamily: caratteri.titolo },
 });

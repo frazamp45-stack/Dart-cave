@@ -20,7 +20,7 @@ import {
 } from '@dartcave/core';
 import { mediaTreFreccette, turniPartita } from '@dartcave/stats';
 import { caricaPartita, salvaPartita } from '@/storage';
-import { colori, coloriGiocatori, font, raggio, spazi } from '@/ui/tema';
+import { colori, coloriGiocatori, caratteri, raggio, spazi } from '@/ui/tema';
 import { DomandaChiusura, type RispostaChiusura } from './DomandaChiusura';
 import { useEffetti } from './effetti';
 import { Festa, livelloFesta, type LivelloFesta } from './Festa';
@@ -228,9 +228,9 @@ const stili = StyleSheet.create({
   caricamento: { flex: 1, backgroundColor: colori.sfondo, alignItems: 'center', justifyContent: 'center' },
   schermo: { flex: 1, backgroundColor: colori.sfondo },
   colonna: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: spazi.m, paddingTop: spazi.s, gap: spazi.m, justifyContent: 'space-between' },
-  dettaglio: { color: colori.testoTenue, fontFamily: font.medio, fontSize: 18, textAlign: 'center', letterSpacing: 1, marginBottom: -spazi.s },
+  dettaglio: { color: colori.testoTenue, fontFamily: caratteri.medio, fontSize: 18, textAlign: 'center', letterSpacing: 1, marginBottom: -spazi.s },
   turno: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, marginTop: spazi.s },
-  tocca: { fontFamily: font.titolo, fontSize: 38, flexShrink: 1 },
+  tocca: { fontFamily: caratteri.titolo, fontSize: 38, flexShrink: 1 },
   chiusura: { borderWidth: 2, borderRadius: raggio.bottone, paddingHorizontal: 12, paddingVertical: 2 },
-  chiusuraTesto: { color: colori.testo, fontFamily: font.numero, fontSize: 22 },
+  chiusuraTesto: { color: colori.testo, fontFamily: caratteri.numero, fontSize: 22 },
 });

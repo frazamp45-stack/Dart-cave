@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import type { PunteggioGiocatore } from '@dartcave/core';
-import { colori, font, raggio, spazi, testoSu } from '@/ui/tema';
+import { colori, caratteri, raggio, spazi, testoSu } from '@/ui/tema';
 
 export interface DatiScheda {
   id: string;
@@ -104,13 +104,13 @@ const stili = StyleSheet.create({
   blocco: { flexDirection: 'row' },
   scheda: { flex: 1, padding: spazi.m, paddingBottom: spazi.m + 4 },
   riga: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s },
-  nome: { fontFamily: font.titolo, fontSize: 24, textTransform: 'uppercase', flexShrink: 1 },
+  nome: { fontFamily: caratteri.titolo, fontSize: 24, textTransform: 'uppercase', flexShrink: 1 },
   badge: { backgroundColor: colori.sfondo, borderRadius: 8, minWidth: 34, paddingHorizontal: 8, paddingVertical: 2, alignItems: 'center' },
-  badgeTesto: { color: colori.testo, fontFamily: font.numero, fontSize: 22 },
-  rimanente: { fontFamily: font.titolo, lineHeight: undefined, marginVertical: -4 },
+  badgeTesto: { color: colori.testo, fontFamily: caratteri.numero, fontSize: 22 },
+  rimanente: { fontFamily: caratteri.titolo, lineHeight: undefined, marginVertical: -4 },
   dati: { gap: 2 },
   etichetta: { fontSize: 15, fontWeight: '600', opacity: 0.85 },
-  valore: { fontFamily: font.numero, fontSize: 20 },
+  valore: { fontFamily: caratteri.numero, fontSize: 20 },
   punta: {
     position: 'absolute',
     bottom: -12,

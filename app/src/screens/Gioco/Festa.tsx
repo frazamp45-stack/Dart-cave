@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { colori, font } from '@/ui/tema';
+import { colori, caratteri } from '@/ui/tema';
 import { Bersaglio, Freccetta } from './Bersaglio';
 
 export type LivelloFesta = '90' | '120' | '140' | '160' | 'chiusura' | 'bigfish' | '180';
@@ -240,6 +240,6 @@ function StelleRitardate({ colore }: { colore: string }) {
 const stili = StyleSheet.create({
   centro: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   velo: { backgroundColor: '#000000CC' },
-  scritta: { fontFamily: font.titolo, textAlign: 'center', textShadowColor: '#000', textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 } },
+  scritta: { fontFamily: caratteri.titolo, textAlign: 'center', textShadowColor: '#000', textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 } },
 });
 

@@ -8,7 +8,7 @@ import {
   BarlowCondensed_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/barlow-condensed';
-import { colori, font } from '@/ui/tema';
+import { colori, caratteri } from '@/ui/tema';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -28,7 +28,7 @@ export default function Layout() {
         screenOptions={{
           headerStyle: { backgroundColor: colori.sfondo },
           headerTintColor: colori.testo,
-          headerTitleStyle: { fontFamily: font.titolo, fontSize: 26 },
+          headerTitleStyle: { fontFamily: caratteri.titolo, fontSize: 26 },
           headerTitleAlign: 'center',
           headerShadowVisible: false,
           contentStyle: { backgroundColor: colori.sfondo },

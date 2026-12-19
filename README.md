@@ -42,6 +42,8 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 - **C3** Schermata di gioco (totale o freccetta per freccetta)
 - **C4** Riepilogo di fine partita
 - **C5** Statistiche globali, per anno e contro ogni avversario (calcolo)
+- **M1** Componenti grafici riutilizzabili con il tema provvisorio La Caverna (F2 da confermare)
+- **M2** Salvataggio locale di giocatori e partite con SQLite (`app/src/storage/`)
 
 ### 🔨 In corso
 - (niente per ora)
@@ -50,6 +52,6 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
 - 🤖 Claude: andamento nel tempo per i grafici, poi Wrapped
-- 🧑‍💻 Amico: tema (M1), salvataggio (M2), Home (M3), Giocatori (M4), Nuova partita (M5), Storico (M6), Statistiche (M7)
+- 🧑‍💻 Amico: Home (M3), Giocatori (M4), Nuova partita (M5), Storico (M6), Statistiche (M7)
 - 🎯 Fra: screenshot di Target (F1), stile (F2), lista statistiche (F3), test con Expo Go (F4)
 - Dopo: online, Wrapped

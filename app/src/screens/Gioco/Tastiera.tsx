@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { etichettaFreccetta, valoreFreccetta, type Freccetta, type Moltiplicatore, type Settore } from '@dartcave/core';
-import { colori, font, raggio, spazi } from '@/ui/tema';
+import { colori, caratteri, raggio, spazi } from '@/ui/tema';
 
 export type Modo = 'totale' | 'freccette';
 
@@ -166,20 +166,20 @@ const stili = StyleSheet.create({
   contenitore: { gap: spazi.s },
   barra: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: raggio.bottone, padding: 6, minHeight: 64 },
   cambio: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: '#E3E3E3' },
-  cambioTesto: { fontFamily: font.titolo, fontSize: 22, color: colori.testoSuChiaro },
+  cambioTesto: { fontFamily: caratteri.titolo, fontSize: 22, color: colori.testoSuChiaro },
   casella: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 52 },
   divisore: { borderRightWidth: 1, borderRightColor: '#E3E3E3' },
-  casellaTesto: { fontFamily: font.titolo, fontSize: 30, color: colori.testoSuChiaro },
-  display: { flex: 1, textAlign: 'center', fontFamily: font.titolo, fontSize: 40, color: colori.testoSuChiaro },
+  casellaTesto: { fontFamily: caratteri.titolo, fontSize: 30, color: colori.testoSuChiaro },
+  display: { flex: 1, textAlign: 'center', fontFamily: caratteri.titolo, fontSize: 40, color: colori.testoSuChiaro },
   errore: { flex: 1, textAlign: 'center', color: colori.rosso, fontWeight: '700', paddingHorizontal: spazi.s },
   invia: { backgroundColor: colori.verde, borderRadius: raggio.bottone, height: 52, minWidth: 110, paddingHorizontal: spazi.m, alignItems: 'center', justifyContent: 'center' },
-  inviaTesto: { fontFamily: font.titolo, fontSize: 26, color: colori.testoSuChiaro },
+  inviaTesto: { fontFamily: caratteri.titolo, fontSize: 26, color: colori.testoSuChiaro },
   riga: { flexDirection: 'row' },
   scheda: { flex: 1, height: 52, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
   schedaTesto: { color: colori.testoTenue, fontWeight: '700', fontSize: 15, textAlign: 'center', lineHeight: 17 },
   tasto: { flex: 1, height: 60, alignItems: 'center', justifyContent: 'center', borderColor: colori.linea, borderTopWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth },
-  tastoTesto: { fontFamily: font.titolo, fontSize: 38, color: colori.testo },
+  tastoTesto: { fontFamily: caratteri.titolo, fontSize: 38, color: colori.testo },
   rapidi: { gap: spazi.s, paddingVertical: 4 },
   rapido: { borderWidth: 2, borderRadius: raggio.bottone, paddingHorizontal: 14, paddingVertical: 4 },
-  rapidoTesto: { fontFamily: font.numero, fontSize: 22, color: colori.testo },
+  rapidoTesto: { fontFamily: caratteri.numero, fontSize: 22, color: colori.testo },
 });
