@@ -32,7 +32,7 @@ export function livelloFesta(punteggio: number, chiusura: boolean): LivelloFesta
 export const DURATE: Record<LivelloFesta, number> = {
   '90': 1500,
   '120': 1200,
-  '140': 1500,
+  '140': 2100,
   '160': 2300,
   co70: 1800,
   co90: 2100,
@@ -45,7 +45,6 @@ export const DURATE: Record<LivelloFesta, number> = {
 /** Stelle, raggio dell'esplosione e grandezza della scritta per i livelli "a stelle". */
 const STELLE: Partial<Record<LivelloFesta, { quante: number; raggio: number; scritta: number; anelli: number }>> = {
   '120': { quante: 18, raggio: 160, scritta: 72, anelli: 0 },
-  '140': { quante: 28, raggio: 220, scritta: 92, anelli: 1 },
 };
 
 interface Props {
@@ -80,6 +79,11 @@ export function Festa({ livello, punteggio, colore, freccette, numeroFreccette, 
         <>
           <Velo durata={durata} />
           <Aletta colore={colore} />
+        </>
+      ) : livello === '140' ? (
+        <>
+          <Velo durata={durata} />
+          <Cifre testo={String(punteggio)} colore={colore} />
         </>
       ) : livello === '90' ? (
         <>
@@ -261,6 +265,96 @@ function Aletta({ colore }: { colore: string }) {
           160+
         </Animated.Text>
       </Animated.View>
+    </Animated.View>
+  );
+}
+
+/**
+ * 140+: tre freccette si piantano una per cifra nel punteggio. Ogni cifra
+ * compare al colpo con un tremolio, poi tutto sparisce insieme.
+ */
+function Cifre({ testo, colore }: { testo: string; colore: string }) {
+  const { width: W, height: H } = useWindowDimensions();
+  const cifre = testo.split('');
+  const dimensione = Math.min(190, (W * 0.86) / (cifre.length * 0.56));
+  const larghezzaCifra = dimensione * 0.56;
+  const sinistra = (W - larghezzaCifra * cifre.length) / 2;
+  const alto = H * 0.42 - dimensione / 2;
+  const colpi = useRef(cifre.map(() => new Animated.Value(0))).current;
+  const via = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.sequence([
+      Animated.stagger(
+        330,
+        colpi.map((c) => Animated.timing(c, { toValue: 1, duration: 620, easing: Easing.linear, useNativeDriver: true })),
+      ),
+      Animated.delay(450),
+      Animated.timing(via, { toValue: 1, duration: 300, useNativeDriver: true }),
+    ]).start();
+  }, [colpi, via]);
+
+  const lunghezza = dimensione * 1.05;
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity: via.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
+      {cifre.map((c, i) => {
+        const v = colpi[i];
+        // 0–0.4 volo, 0.4 colpo, poi tremolio fino a 1.
+        const vola = v.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' });
+        const vibra = v.interpolate({ inputRange: [0.4, 0.5, 0.6, 0.7, 0.8, 1], outputRange: [0, 7, -6, 4, -2, 0], extrapolate: 'clamp' });
+        const x = sinistra + larghezzaCifra * i + larghezzaCifra / 2;
+        const y = alto + dimensione * 0.55;
+        return (
+          <View key={i} style={StyleSheet.absoluteFill}>
+            <Animated.Text
+              style={[
+                stili.scritta,
+                {
+                  position: 'absolute',
+                  left: sinistra + larghezzaCifra * i,
+                  top: alto,
+                  width: larghezzaCifra,
+                  fontSize: dimensione,
+                  lineHeight: dimensione * 1.05,
+                  color: colore,
+                  opacity: v.interpolate({ inputRange: [0, 0.39, 0.4], outputRange: [0, 0, 1], extrapolate: 'clamp' }),
+                  transform: [
+                    { translateX: vibra },
+                    { scale: v.interpolate({ inputRange: [0.4, 0.5, 1], outputRange: [1.35, 0.95, 1], extrapolate: 'clamp' }) },
+                  ],
+                },
+              ]}
+            >
+              {c}
+            </Animated.Text>
+            {/* La freccetta: la punta è al centro del contenitore, il corpo va in basso a destra. */}
+            <Animated.View
+              style={{
+                position: 'absolute',
+                left: x - lunghezza,
+                top: y - 17,
+                width: lunghezza * 2,
+                height: 34,
+                transform: [
+                  { translateX: vola.interpolate({ inputRange: [0, 1], outputRange: [W * 0.55, 0] }) },
+                  { translateY: vola.interpolate({ inputRange: [0, 1], outputRange: [H * 0.8, 0] }) },
+                  { translateX: vibra.interpolate({ inputRange: [-7, 7], outputRange: [-3, 3] }) },
+                  { rotate: '-125deg' },
+                ],
+              }}
+            >
+              <Svg width={lunghezza} height={34} viewBox="0 0 160 28">
+                <Path d="M 2 0 L 52 9 L 52 19 L 2 28 Q 12 14 2 0 Z" fill={colore} stroke="#101114" strokeWidth={2.5} />
+                <Rect x={48} y={11} width={26} height={6} rx={2} fill="#2B2B2B" />
+                <Rect x={72} y={7} width={52} height={14} rx={5} fill="#B8C0C8" stroke="#1A1E23" strokeWidth={1.5} />
+                {[82, 92, 102, 112].map((k) => (
+                  <Rect key={k} x={k} y={8} width={2} height={12} fill="#00000040" />
+                ))}
+                <Path d="M 122 10 L 160 14 L 122 18 Z" fill="#D9DDE2" stroke="#1A1E23" strokeWidth={1} />
+              </Svg>
+            </Animated.View>
+          </View>
+        );
+      })}
     </Animated.View>
   );
 }
