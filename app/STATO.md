@@ -22,5 +22,8 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - Tema provvisorio scuro
 - Salvataggio provvisorio in memoria, con le funzioni definitive (`salvaPartita`, `elencoPartite`, ...)
 
+- **C3** Schermata di gioco: schede giocatori con punti rimasti, media e chiusura suggerita; inserimento per **totale** o **freccetta per freccetta**; annulla; domanda "freccette al doppio" vicino alla chiusura
+- **C4** Fine partita: vincitore, tabella con leg/set, media, % chiusura, chiusura e turno migliore, 180; bottoni Rivincita e Home
+
 ## 📋 Da fare
-- Tutti i compiti M1–M7 e C3–C4 del piano
+- Compiti M1–M7 dell'amico
