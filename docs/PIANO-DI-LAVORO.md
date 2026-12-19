@@ -22,8 +22,8 @@ Appena sono su `main`, si parte in due.
 
 | # | Compito | ⛓️ | Dove |
 |---|---|---|---|
-| C1 | Motore X01 double out: punteggio, bust, set e leg, chi inizia | A2 | `core/` |
-| C2 | Suggerimenti di chiusura (170 → 2) | A2 | `core/` |
+| ✅ C1 | Motore X01 double out: punteggio, bust, set e leg, chi inizia | A2 | `core/` |
+| ✅ C2 | Suggerimenti di chiusura (170 → 2) | A2 | `core/` |
 | C3 | Schermata di gioco: tastierino, per turno o per freccetta, annulla, chiusura suggerita | C1, C2 | `app/src/screens/Gioco/` |
 | C4 | Schermata fine partita (riepilogo) | C3 | `app/src/screens/FinePartita/` |
 | C5 | Statistiche base: media 3 freccette, prime 9, % doppi, 180/140+/100+, chiusura più alta, per anno | A2 | `stats/` |

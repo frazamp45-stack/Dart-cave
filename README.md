@@ -37,6 +37,8 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 - Piano di lavoro con i compiti divisi tra Claude, l'amico e Fra
 - **A1** Progetto Expo con navigazione tra tutte le schermate (segnaposto)
 - **A2** Formato dati condiviso (`core/src/types.ts`)
+- **C1** Motore di gioco 501/301/170 double out con set e leg
+- **C2** Suggerimenti di chiusura
 
 ### 🔨 In corso
 - (niente per ora)
@@ -44,7 +46,7 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 ### 📋 Da fare
 Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
-- 🤖 Claude: motore X01 (C1), chiusure (C2), schermata di gioco (C3), fine partita (C4), statistiche (C5)
+- 🤖 Claude: schermata di gioco (C3), fine partita (C4), statistiche (C5)
 - 🧑‍💻 Amico: tema (M1), salvataggio (M2), Home (M3), Giocatori (M4), Nuova partita (M5), Storico (M6), Statistiche (M7)
 - 🎯 Fra: screenshot di Target (F1), stile (F2), lista statistiche (F3), test con Expo Go (F4)
 - Dopo: online, Wrapped

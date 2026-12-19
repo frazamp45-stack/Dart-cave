@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import { annullaUltimoTurno, creaPartita, daAlMeglioDi, registraTurno, statoPartita, type InputTurno } from './motore';
+import type { Freccetta, ImpostazioniPartita, Partita } from './types';
+
+const T = (n: number): Freccetta => ({ settore: n as Freccetta['settore'], moltiplicatore: 3 });
+const D = (n: number): Freccetta => ({ settore: n as Freccetta['settore'], moltiplicatore: 2 });
+const S = (n: number): Freccetta => ({ settore: n as Freccetta['settore'], moltiplicatore: 1 });
+
+function partita(imp: Partial<ImpostazioniPartita> = {}, giocatori = ['anna', 'bruno']): Partita {
+  return creaPartita({
+    id: 'p1',
+    creataIl: '2026-12-19T10:00:00.000Z',
+    impostazioni: { punteggioIniziale: 501, legPerSet: 1, setPerPartita: 1, formatoScelto: 'primoA', ...imp },
+    giocatori: giocatori.map((id) => ({ id, nome: id })),
+  });
+}
+
+const tot = (punteggio: number, extra: Partial<Extract<InputTurno, { tipo: 'totale' }>> = {}): InputTurno => ({ tipo: 'totale', punteggio, ...extra });
+const rim = (p: Partita, id: string) => statoPartita(p).punteggi.find((x) => x.giocatoreId === id)!.rimanente;
+const gioca = (p: Partita, ...turni: InputTurno[]) => turni.reduce(registraTurno, p);
+
+describe('motore X01', () => {
+  it('converte "al meglio di"', () => {
+    expect(daAlMeglioDi(5)).toBe(3);
+    expect(daAlMeglioDi(3)).toBe(2);
+    expect(daAlMeglioDi(1)).toBe(1);
+    expect(daAlMeglioDi(4)).toBe(3);
+  });
+
+  it('alterna i giocatori e scala i punti', () => {
+    let p = partita();
+    expect(statoPartita(p).giocatoreDiTurnoId).toBe('anna');
+    p = gioca(p, tot(100), tot(60));
+    expect(rim(p, 'anna')).toBe(401);
+    expect(rim(p, 'bruno')).toBe(441);
+    expect(statoPartita(p).giocatoreDiTurnoId).toBe('anna');
+  });
+
+  it('rifiuta totali impossibili', () => {
+    expect(() => registraTurno(partita(), tot(181))).toThrow();
+    expect(() => registraTurno(partita(), tot(179))).toThrow();
+  });
+
+  it('fa bust se si va sotto zero o si resta a 1', () => {
+    let p = partita({ punteggioIniziale: 170 });
+    p = gioca(p, tot(140), tot(0)); // anna a 30
+    p = registraTurno(p, tot(40));
+    expect(rim(p, 'anna')).toBe(30);
+    expect(p.set[0].legs[0].turni[2].bust).toBe(true);
+    p = gioca(p, tot(0), tot(29));
+    expect(rim(p, 'anna')).toBe(30);
+  });
+
+  it('con le freccette fa bust se si arriva a zero senza doppio', () => {
+    let p = partita({ punteggioIniziale: 170 });
+    p = gioca(p, tot(150), tot(0)); // anna a 20
+    p = registraTurno(p, { tipo: 'freccette', freccette: [S(20)] });
+    expect(p.set[0].legs[0].turni[2].bust).toBe(true);
+    expect(rim(p, 'anna')).toBe(20);
+  });
+
+  it('chiude con le freccette e conta quelle al doppio', () => {
+    let p = partita({ punteggioIniziale: 170 });
+    p = gioca(p, tot(130), tot(0)); // anna a 40
+    p = registraTurno(p, { tipo: 'freccette', freccette: [S(20), D(10)] });
+    const t = p.set[0].legs[0].turni[2];
+    expect(t.chiusura).toBe(true);
+    expect(t.freccetteLanciate).toBe(2);
+    expect(t.freccetteAlDoppio).toBe(2);
+    expect(p.stato).toBe('finita');
+    expect(p.vincitoreId).toBe('anna');
+  });
+
+  it('chiede 3 freccette se non si chiude e rifiuta freccette dopo la chiusura', () => {
+    const p = partita({ punteggioIniziale: 170 });
+    expect(() => registraTurno(p, { tipo: 'freccette', freccette: [T(20)] })).toThrow();
+    expect(() => registraTurno(p, { tipo: 'freccette', freccette: [T(20), T(20), D(25), S(1)] })).toThrow();
+  });
+
+  it('non permette di chiudere punteggi impossibili o con troppe poche freccette', () => {
+    let p = partita({ punteggioIniziale: 301 });
+    p = gioca(p, tot(142), tot(0)); // anna a 159
+    expect(() => registraTurno(p, tot(159))).toThrow();
+    let q = partita({ punteggioIniziale: 170 });
+    expect(() => registraTurno(q, tot(170, { freccetteLanciate: 2 }))).toThrow();
+    q = registraTurno(q, tot(170, { freccetteLanciate: 3 }));
+    expect(q.stato).toBe('finita');
+  });
+
+  it('gestisce set e leg e fa ruotare chi inizia', () => {
+    // Primo a 2 leg per set, primo a 2 set
+    let p = partita({ punteggioIniziale: 170, legPerSet: 2, setPerPartita: 2 });
+    p = registraTurno(p, tot(170)); // anna vince leg 1
+    expect(statoPartita(p).numeroLeg).toBe(2);
+    expect(statoPartita(p).giocatoreDiTurnoId).toBe('bruno');
+    p = registraTurno(p, tot(170)); // bruno vince leg 2
+    expect(statoPartita(p).giocatoreDiTurnoId).toBe('anna');
+    p = registraTurno(p, tot(170)); // anna vince leg 3 e il set 1
+    expect(statoPartita(p).numeroSet).toBe(2);
+    expect(statoPartita(p).numeroLeg).toBe(1);
+    expect(statoPartita(p).giocatoreDiTurnoId).toBe('bruno');
+    expect(statoPartita(p).punteggi[0].setVinti).toBe(1);
+    p = gioca(p, tot(0), tot(170)); // anna vince leg 1 del set 2
+    p = registraTurno(p, tot(170)); // leg 5, inizia anna: vince set 2 e partita
+    expect(p.stato).toBe('finita');
+    expect(p.vincitoreId).toBe('anna');
+  });
+
+  it('annulla anche a cavallo di leg e set', () => {
+    let p = partita({ punteggioIniziale: 170, legPerSet: 1, setPerPartita: 2 });
+    p = registraTurno(p, tot(170)); // anna vince set 1
+    expect(statoPartita(p).numeroSet).toBe(2);
+    p = annullaUltimoTurno(p);
+    expect(statoPartita(p).numeroSet).toBe(1);
+    expect(rim(p, 'anna')).toBe(170);
+    expect(p.set[0].vincitoreId).toBeUndefined();
+    p = gioca(p, tot(170), tot(0), tot(170)); // anna vince la partita
+    expect(p.stato).toBe('finita');
+    p = annullaUltimoTurno(p);
+    expect(p.stato).toBe('in_corso');
+    expect(p.vincitoreId).toBeUndefined();
+    expect(annullaUltimoTurno(partita())).toEqual(partita());
+  });
+
+  it('funziona anche in solitario', () => {
+    let p = partita({ punteggioIniziale: 301 }, ['anna']);
+    p = gioca(p, tot(180), tot(81));
+    expect(rim(p, 'anna')).toBe(40);
+    p = registraTurno(p, tot(40, { freccetteLanciate: 1 }));
+    expect(p.stato).toBe('finita');
+  });
+});
