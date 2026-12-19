@@ -1,0 +1,113 @@
+import type { Giocatore, Partita } from '@dartcave/core';
+import { randomUUID } from 'node:crypto';
+import { unlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+let file: string;
+let sqlite: DatabaseSync;
+
+// Esegue le query su un vero file SQLite. Solo il ponte nativo di Expo è simulato.
+vi.mock('expo-sqlite', () => ({
+  openDatabaseAsync: async () => {
+    sqlite = new DatabaseSync(file);
+    return {
+      getFirstAsync: async (sql: string, ...args: string[]) => sqlite.prepare(sql).get(...args) ?? null,
+      getAllAsync: async (sql: string) => sqlite.prepare(sql).all(),
+      runAsync: async (sql: string, ...args: string[]) => sqlite.prepare(sql).run(...args),
+      execAsync: async (sql: string) => sqlite.exec(sql),
+      closeAsync: async () => sqlite.close(),
+      withTransactionAsync: async (operazione: () => Promise<void>) => {
+        sqlite.exec('BEGIN');
+        try {
+          await operazione();
+          sqlite.exec('COMMIT');
+        } catch (errore) {
+          sqlite.exec('ROLLBACK');
+          throw errore;
+        }
+      },
+    };
+  },
+}));
+
+beforeEach(() => {
+  file = join(tmpdir(), `dart-cave-${randomUUID()}.db`);
+  vi.resetModules();
+});
+
+afterEach(() => {
+  if (sqlite?.isOpen) sqlite.close();
+  unlinkSync(file);
+});
+
+const fra: Giocatore = { id: randomUUID(), nome: "D'Amico", creatoIl: '2026-01-01T10:00:00Z' };
+const partita: Partita = {
+  id: randomUUID(), versioneFormato: 1, creataIl: '2026-01-02T10:00:00Z',
+  stato: 'in_corso', origine: 'locale',
+  impostazioni: { punteggioIniziale: 501, legPerSet: 3, setPerPartita: 1, formatoScelto: 'primoA' },
+  giocatori: [{ id: fra.id, nome: fra.nome }],
+  set: [{ legs: [{ iniziaGiocatoreId: fra.id, turni: [{
+    giocatoreId: fra.id, punteggio: 180, rimanentePrima: 501, bust: false,
+    freccetteLanciate: 3, freccette: Array(3).fill({ settore: 20, moltiplicatore: 3 }),
+    freccetteAlDoppio: 0, chiusura: false,
+  }] }] }],
+};
+
+it('conserva giocatori e partita completa alla riapertura del file', async () => {
+  const storage = await import('./index');
+  expect(await storage.caricaPartita(partita.id)).toBeUndefined();
+  await storage.salvaGiocatore(fra);
+  await storage.salvaPartita(partita);
+  sqlite.close();
+  vi.resetModules();
+  const riaperto = await import('./index');
+  expect(await riaperto.elencoGiocatori()).toEqual([fra]);
+  expect(await riaperto.caricaPartita(partita.id)).toEqual(partita);
+});
+
+it('ordina e aggiorna i giocatori senza alterare i nomi storici', async () => {
+  const s = await import('./index');
+  const altro = { ...fra, id: randomUUID(), nome: 'Anna' };
+  const nuovo = { ...fra, nome: 'Zeno', colore: '#123456' };
+  await s.salvaPartita(partita);
+  await s.salvaGiocatore(fra);
+  await s.salvaGiocatore(altro);
+  await s.salvaGiocatore(nuovo);
+  expect(await s.elencoGiocatori()).toEqual([altro, nuovo]);
+  await s.eliminaGiocatore(fra.id);
+  expect(await s.elencoGiocatori()).toEqual([altro]);
+  expect(await s.elencoPartite()).toEqual([partita]);
+});
+
+it('rispetta la sequenza di scritture e letture senza duplicare le partite', async () => {
+  const s = await import('./index');
+  const seconda = { ...partita, id: randomUUID(), creataIl: '2026-02-01T10:00:00Z', origine: 'online' } as const;
+  const aggiornata = { ...partita, stato: 'abbandonata' } as const;
+  const [, , , lettura] = await Promise.all([
+    s.salvaPartita(partita), s.salvaPartita(seconda), s.salvaPartita(aggiornata), s.caricaPartita(partita.id),
+  ]);
+  expect(lettura).toEqual(aggiornata);
+  expect(await s.elencoPartite()).toEqual([seconda, aggiornata]);
+});
+
+it('propaga gli errori senza bloccare la coda o perdere dati', async () => {
+  const s = await import('./index');
+  await s.salvaPartita(partita);
+  sqlite.exec('PRAGMA query_only = ON');
+  await expect(s.salvaPartita({ ...partita, stato: 'finita' })).rejects.toThrow();
+  sqlite.exec('PRAGMA query_only = OFF');
+  expect(await s.caricaPartita(partita.id)).toEqual(partita);
+});
+
+it('rifiuta uno schema futuro senza sovrascriverlo', async () => {
+  const s = await import('./index');
+  sqlite = new DatabaseSync(file);
+  sqlite.exec('PRAGMA user_version = 99');
+  sqlite.close();
+  await expect(s.elencoPartite()).rejects.toThrow('non supportata');
+  sqlite = new DatabaseSync(file);
+  expect(sqlite.prepare('PRAGMA user_version').get()?.user_version).toBe(99);
+});
