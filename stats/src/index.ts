@@ -2,3 +2,4 @@
 export * from './partita';
 export * from './giocatore';
 export * from './periodi';
+export * from './wrapped';

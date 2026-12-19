@@ -41,6 +41,7 @@ export default function Layout() {
         <Stack.Screen name="fine-partita" options={{ title: 'FINE PARTITA', headerBackVisible: false }} />
         <Stack.Screen name="storico" options={{ title: 'STORICO' }} />
         <Stack.Screen name="statistiche" options={{ title: 'STATISTICHE' }} />
+        <Stack.Screen name="wrapped" options={{ title: 'WRAPPED' }} />
       </Stack>
     </>
   );

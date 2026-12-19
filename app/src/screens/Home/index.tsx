@@ -73,6 +73,9 @@ export default function HomeSchermata() {
         <Link href="/anteprima-feste" asChild>
           <CardAzione titolo="Animazioni" descrizione="Prova le feste" icona="star" />
         </Link>
+        <Link href="/wrapped" asChild>
+          <CardAzione titolo="Wrapped" descrizione="Il tuo anno nella Dart Cave" icona="gift" />
+        </Link>
 
         {dati && dati !== 'errore' && <UltimaPartita partita={dati.ultima} />}
       </Schermata>
