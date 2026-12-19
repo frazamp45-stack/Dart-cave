@@ -11,7 +11,7 @@ Calcola le statistiche a partire dalle freccette salvate, **totali** e **per ann
 - partite e leg vinti/persi, statistiche contro ogni amico
 
 ## ✅ Fatto
-- (niente ancora)
+- Riepilogo di una partita (`riepilogoPartita`): media, freccette, leg e set, turno e chiusura migliore, 180, % chiusura
 
 ## 📋 Da fare
 - Elenco definitivo delle statistiche (da decidere con Fra)
