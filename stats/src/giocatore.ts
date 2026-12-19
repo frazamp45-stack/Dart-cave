@@ -8,6 +8,10 @@ export interface FiltroStatistiche {
   punteggioIniziale?: PunteggioIniziale;
   /** Solo le partite contro questo giocatore. */
   avversarioId?: string;
+  /** Solo le partite iniziate da questa data (inclusa)... */
+  da?: Date;
+  /** ...fino a questa data (esclusa). */
+  a?: Date;
 }
 
 export interface StatisticheGiocatore {
@@ -52,7 +56,9 @@ export function partiteFiltrate(partite: Partita[], giocatoreId: string, f: Filt
       p.giocatori.some((g) => g.id === giocatoreId) &&
       (f.anno === undefined || new Date(p.creataIl).getFullYear() === f.anno) &&
       (f.punteggioIniziale === undefined || p.impostazioni.punteggioIniziale === f.punteggioIniziale) &&
-      (f.avversarioId === undefined || p.giocatori.some((g) => g.id === f.avversarioId)),
+      (f.avversarioId === undefined || p.giocatori.some((g) => g.id === f.avversarioId)) &&
+      (f.da === undefined || new Date(p.creataIl) >= f.da) &&
+      (f.a === undefined || new Date(p.creataIl) < f.a),
   );
 }
 

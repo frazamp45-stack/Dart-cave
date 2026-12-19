@@ -18,6 +18,11 @@ Calcola le statistiche a partire dalle freccette salvate, **totali** e **per ann
   - filtro per **anno**, tipo di partita (501/301/170) e **avversario**
 - `anniGiocati` (per il selettore dell'anno) e `bilancioAvversari` (testa a testa con ogni amico)
 
+- Filtro anche per intervallo di date (`da`, `a`)
+- **Andamento** per mese o settimana (`andamento`), per i grafici
+- **Classifica** tra giocatori per categoria (`classifica`): media, prime 9, 180, % chiusura, chiusura migliore, partite vinte, % vittorie; con minimo di partite e parità
+- **Settimane in testa** (`settimaneInTesta`): ogni settimana chi è primo nelle ultime N settimane (default 4)
+
 ## 📋 Da fare
 - Statistiche in più dalla lista di Fra (F3)
-- Andamento nel tempo (media per mese) per i grafici
+- Calcoli del Wrapped
