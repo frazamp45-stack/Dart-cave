@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { creaPartita, nuovoId, type Partita } from '@dartcave/core';
 import { riepilogoPartita } from '@dartcave/stats';
 import { caricaPartita, salvaPartita } from '@/storage';
-import { colori, raggio, spazi } from '@/ui/tema';
+import { colori, font, raggio, spazi } from '@/ui/tema';
 import { Tasto } from '../Gioco/Tasto';
 
 /** Riepilogo a fine partita (compito C4). Si apre con il parametro `id`. */
@@ -91,13 +91,13 @@ const stili = StyleSheet.create({
   schermo: { flex: 1, backgroundColor: colori.sfondo, alignItems: 'center', justifyContent: 'center', gap: spazi.m },
   tenue: { color: colori.testoTenue },
   contenuto: { padding: spazi.l, gap: spazi.l, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  etichetta: { color: colori.testoTenue, textAlign: 'center', fontWeight: '700', letterSpacing: 2 },
-  vincitore: { color: colori.primario, textAlign: 'center', fontSize: 44, fontWeight: '800', textTransform: 'uppercase', marginTop: -spazi.m },
+  etichetta: { color: colori.testoTenue, textAlign: 'center', fontFamily: font.medio, fontSize: 20, letterSpacing: 2 },
+  vincitore: { color: colori.primario, textAlign: 'center', fontSize: 64, fontFamily: font.titolo, textTransform: 'uppercase', marginTop: -spazi.m },
   tabella: { backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.m, gap: spazi.s },
   riga: { flexDirection: 'row', alignItems: 'center' },
   cella: { flex: 1, textAlign: 'right', paddingLeft: spazi.s },
   nomeRiga: { flex: 1.6, textAlign: 'left', color: colori.testoTenue },
-  intestazione: { color: colori.testo, fontWeight: '700', textTransform: 'uppercase' },
-  valore: { color: colori.testo, fontSize: 18, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  intestazione: { color: colori.testo, fontFamily: font.titolo, fontSize: 20, textTransform: 'uppercase' },
+  valore: { color: colori.testo, fontSize: 24, fontFamily: font.numero },
   bottoni: { flexDirection: 'row', gap: spazi.s },
 });

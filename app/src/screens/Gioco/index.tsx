@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import {
@@ -7,10 +7,12 @@ import {
   creaPartita,
   eChiudibile,
   eTotaleValido,
+  etichettaFreccetta,
   minimoFreccettePerChiudere,
   nuovoId,
   registraTurno,
   statoPartita,
+  suggerisciChiusura,
   valoreFreccetta,
   type Freccetta,
   type InputTurno,
@@ -18,13 +20,12 @@ import {
 } from '@dartcave/core';
 import { mediaTreFreccette, turniPartita } from '@dartcave/stats';
 import { caricaPartita, salvaPartita } from '@/storage';
-import { colori, raggio, spazi } from '@/ui/tema';
+import { colori, coloriGiocatori, font, raggio, spazi } from '@/ui/tema';
 import { DomandaChiusura, type RispostaChiusura } from './DomandaChiusura';
-import { SchedaGiocatore } from './SchedaGiocatore';
-import { TastierinoFreccette } from './TastierinoFreccette';
-import { TastierinoTotale } from './TastierinoTotale';
-
-type Modo = 'totale' | 'freccette';
+import { useEffetti } from './effetti';
+import { Festa, livelloFesta, type LivelloFesta } from './Festa';
+import { SchedeGiocatori, type DatiScheda } from './SchedeGiocatori';
+import { Tastiera, type Modo } from './Tastiera';
 
 /**
  * Schermata di gioco (compito C3).
@@ -40,6 +41,9 @@ export default function GiocoSchermata() {
   const [freccette, setFreccette] = useState<Freccetta[]>([]);
   const [domanda, setDomanda] = useState<{ punteggio: number; chiude: boolean; minimo: 1 | 2 | 3 } | null>(null);
   const [errore, setErrore] = useState<string>();
+  const [festa, setFesta] = useState<{ livello: LivelloFesta; punteggio: number; colore: string; n: number } | null>(null);
+  const [impulso, setImpulso] = useState<{ id: string; n: number } | null>(null);
+  const effetti = useEffetti();
 
   useEffect(() => {
     (async () => {
@@ -51,13 +55,15 @@ export default function GiocoSchermata() {
     })();
   }, [id]);
 
-  // A partita finita si passa al riepilogo.
+  // A partita finita si passa al riepilogo, dopo l'eventuale festa.
   const finita = partita !== null && partita.stato !== 'in_corso';
   useEffect(() => {
-    if (finita) router.replace({ pathname: '/fine-partita', params: { id: partita!.id } });
-  }, [finita, partita]);
+    if (!finita) return;
+    const t = setTimeout(() => router.replace({ pathname: '/fine-partita', params: { id: partita!.id } }), festa ? 2600 : 0);
+    return () => clearTimeout(t);
+  }, [finita, partita, festa]);
 
-  if (!partita || finita) {
+  if (!partita) {
     return (
       <View style={stili.caricamento}>
         <ActivityIndicator color={colori.primario} />
@@ -65,12 +71,35 @@ export default function GiocoSchermata() {
     );
   }
 
+  const coloreDi = (gid: string) => coloriGiocatori[partita.giocatori.findIndex((g) => g.id === gid) % coloriGiocatori.length];
   const stato = statoPartita(partita);
-  const attivo = stato.punteggi.find((p) => p.giocatoreId === stato.giocatoreDiTurnoId)!;
-  const turni = turniPartita(partita);
   const set = partita.set[partita.set.length - 1];
   const leg = set.legs[set.legs.length - 1];
-  const rimanenteLive = attivo.rimanente - freccette.reduce((n, f) => n + valoreFreccetta(f), 0);
+  // A partita finita resta evidenziato chi ha vinto.
+  const attivoId = stato.giocatoreDiTurnoId ?? partita.vincitoreId ?? partita.giocatori[0].id;
+  const attivo = stato.punteggi.find((p) => p.giocatoreId === attivoId)!;
+  const nomeAttivo = partita.giocatori.find((g) => g.id === attivoId)!.nome;
+  const coloreAttivo = coloreDi(attivoId);
+  const turni = turniPartita(partita);
+  const sommaFreccette = freccette.reduce((n, f) => n + valoreFreccetta(f), 0);
+  const rimanenteAttivo = attivo.rimanente - (modo === 'freccette' ? sommaFreccette : 0);
+  const chiusura = !finita ? suggerisciChiusura(rimanenteAttivo, (3 - (modo === 'freccette' ? freccette.length : 0)) as 1 | 2 | 3) : null;
+
+  const schede: DatiScheda[] = partita.giocatori.map((g) => {
+    const p = stato.punteggi.find((x) => x.giocatoreId === g.id)!;
+    const suoi = leg.turni.filter((t) => t.giocatoreId === g.id);
+    const ultimo = suoi[suoi.length - 1];
+    return {
+      id: g.id,
+      nome: g.nome,
+      colore: coloreDi(g.id),
+      punteggio: p,
+      media: mediaTreFreccette(turni.filter((t) => t.giocatoreId === g.id)),
+      ultimo: ultimo ? (ultimo.bust ? 'BUST' : String(ultimo.punteggio)) : undefined,
+      freccetteLeg: suoi.reduce((n, t) => n + t.freccetteLanciate, 0),
+      rimanente: g.id === attivoId ? rimanenteAttivo : p.rimanente,
+    };
+  });
 
   async function aggiorna(nuova: Partita) {
     setPartita(nuova);
@@ -82,7 +111,16 @@ export default function GiocoSchermata() {
 
   function prova(input: InputTurno) {
     try {
-      void aggiorna(registraTurno(partita!, input));
+      const nuova = registraTurno(partita!, input);
+      // Il turno appena inserito è l'ultimo del leg corrente, o di quello appena chiuso.
+      const turno = [...nuova.set.flatMap((s) => s.legs)].reverse().find((l) => l.turni.length > 0)!.turni.slice(-1)[0];
+      const livello = turno.bust ? null : livelloFesta(turno.punteggio, turno.chiusura);
+      if (livello) {
+        setFesta({ livello, punteggio: turno.punteggio, colore: coloreDi(turno.giocatoreId), n: Date.now() });
+        effetti(livello);
+      }
+      setImpulso({ id: turno.giocatoreId, n: Date.now() });
+      void aggiorna(nuova);
     } catch (e) {
       setErrore(e instanceof Error ? e.message : 'Inserimento non valido');
       setFreccette([]);
@@ -109,12 +147,12 @@ export default function GiocoSchermata() {
   }
 
   function aggiungiFreccetta(f: Freccetta) {
+    if (finita) return;
     setErrore(undefined);
     const nuove = [...freccette, f];
     const dopo = attivo.rimanente - nuove.reduce((n, x) => n + valoreFreccetta(x), 0);
     // Il turno finisce dopo 3 freccette, con un bust (sotto 2) o con la chiusura.
-    const fineTurno = nuove.length === 3 || dopo < 2;
-    if (fineTurno) prova({ tipo: 'freccette', freccette: nuove });
+    if (nuove.length === 3 || dopo < 2) prova({ tipo: 'freccette', freccette: nuove });
     else setFreccette(nuove);
   }
 
@@ -125,66 +163,51 @@ export default function GiocoSchermata() {
   }
 
   const imp = partita.impostazioni;
-  const titolo = [
-    String(imp.punteggioIniziale),
-    imp.setPerPartita > 1 ? `Set ${stato.numeroSet}` : null,
-    `Leg ${stato.numeroLeg}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const formato = imp.setPerPartita > 1 ? `PRIMO A ${imp.setPerPartita} SET` : imp.formatoScelto === 'alMeglioDi' ? `AL MEGLIO DI ${imp.legPerSet * 2 - 1} LEG` : `PRIMO A ${imp.legPerSet} LEG`;
+  const dettaglio = [String(imp.punteggioIniziale), imp.setPerPartita > 1 ? `SET ${stato.numeroSet}` : null, `LEG ${stato.numeroLeg}`].filter(Boolean).join(' · ');
 
   return (
     <SafeAreaView edges={['bottom']} style={stili.schermo}>
-      <Stack.Screen options={{ title: titolo }} />
+      <Stack.Screen options={{ title: formato }} />
       <View style={stili.colonna}>
-        <View style={stili.schede}>
-          {partita.giocatori.map((g) => {
-            const p = stato.punteggi.find((x) => x.giocatoreId === g.id)!;
-            const ultimo = [...leg.turni].reverse().find((t) => t.giocatoreId === g.id);
-            const eAttivo = g.id === attivo.giocatoreId;
-            return (
-              <SchedaGiocatore
-                key={g.id}
-                nome={g.nome}
-                punteggio={p}
-                attivo={eAttivo}
-                media={mediaTreFreccette(turni.filter((t) => t.giocatoreId === g.id))}
-                ultimoTurno={ultimo ? (ultimo.bust ? 'BUST' : `+${ultimo.punteggio}`) : undefined}
-                freccetteRimaste={(3 - (eAttivo && modo === 'freccette' ? freccette.length : 0)) as 1 | 2 | 3}
-                rimanenteLive={eAttivo && modo === 'freccette' ? rimanenteLive : undefined}
-                mostraSet={imp.setPerPartita > 1}
-              />
-            );
-          })}
+        <View style={{ gap: spazi.m }}>
+          <Text style={stili.dettaglio}>{dettaglio}</Text>
+          <SchedeGiocatori schede={schede} attivoId={attivoId} mostraSet={imp.setPerPartita > 1} impulso={impulso} />
+          <View style={stili.turno}>
+            <Text style={[stili.tocca, { color: coloreAttivo, fontSize: nomeAttivo.length > 9 ? 30 : 38 }]} numberOfLines={1} adjustsFontSizeToFit>
+              {(finita ? `VINCE ${nomeAttivo}!` : `TOCCA A ${nomeAttivo}!`).toUpperCase()}
+            </Text>
+            {chiusura && (
+              <View style={[stili.chiusura, { borderColor: coloreAttivo }]}>
+                <Text style={stili.chiusuraTesto}>{chiusura.map(etichettaFreccetta).join(' ')}</Text>
+              </View>
+            )}
+          </View>
         </View>
 
-        <View style={stili.selettore}>
-          {(['totale', 'freccette'] as const).map((m) => (
-            <Pressable
-              key={m}
-              onPress={() => {
-                setModo(m);
-                setFreccette([]);
-                setValore('');
-                setErrore(undefined);
-              }}
-              style={[stili.opzione, modo === m && stili.opzioneAttiva]}
-            >
-              <Text style={[stili.opzioneTesto, modo === m && { color: colori.testoSuChiaro }]}>{m === 'totale' ? 'TOTALE' : 'FRECCETTE'}</Text>
-            </Pressable>
-          ))}
-        </View>
-
-        {modo === 'totale' ? (
-          <TastierinoTotale valore={valore} onCambia={(v) => (setValore(v), setErrore(undefined))} onInvia={inviaTotale} onAnnulla={annulla} errore={errore} />
-        ) : (
-          <>
-            {errore ? <Text style={stili.errore}>{errore}</Text> : null}
-            <TastierinoFreccette freccette={freccette} onFreccetta={aggiungiFreccetta} onAnnulla={annulla} />
-          </>
-        )}
+        <Tastiera
+          modo={modo}
+          onCambiaModo={(m) => {
+            setModo(m);
+            setFreccette([]);
+            setValore('');
+            setErrore(undefined);
+          }}
+          colore={coloreAttivo}
+          freccette={freccette}
+          onFreccetta={aggiungiFreccetta}
+          valore={valore}
+          onCambiaValore={(v) => {
+            setValore(v);
+            setErrore(undefined);
+          }}
+          onInvia={inviaTotale}
+          onAnnulla={annulla}
+          errore={errore}
+        />
       </View>
 
+      {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={festa.colore} onFine={() => setFesta(null)} />}
       {domanda && <DomandaChiusura chiude={domanda.chiude} minimo={domanda.minimo} onRisposta={rispondi} onChiudi={() => setDomanda(null)} />}
     </SafeAreaView>
   );
@@ -204,11 +227,10 @@ function partitaDiProva(): Partita {
 const stili = StyleSheet.create({
   caricamento: { flex: 1, backgroundColor: colori.sfondo, alignItems: 'center', justifyContent: 'center' },
   schermo: { flex: 1, backgroundColor: colori.sfondo },
-  colonna: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', padding: spazi.m, gap: spazi.m, justifyContent: 'space-between' },
-  schede: { flexDirection: 'row', flexWrap: 'wrap', gap: spazi.s },
-  selettore: { flexDirection: 'row', backgroundColor: colori.superficie, borderRadius: raggio.bottone, padding: 4 },
-  opzione: { flex: 1, paddingVertical: spazi.s, borderRadius: raggio.bottone, alignItems: 'center' },
-  opzioneAttiva: { backgroundColor: colori.primario },
-  opzioneTesto: { color: colori.testoTenue, fontWeight: '700' },
-  errore: { color: colori.rosso, textAlign: 'center', fontWeight: '600' },
+  colonna: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: spazi.m, paddingTop: spazi.s, gap: spazi.m, justifyContent: 'space-between' },
+  dettaglio: { color: colori.testoTenue, fontFamily: font.medio, fontSize: 18, textAlign: 'center', letterSpacing: 1, marginBottom: -spazi.s },
+  turno: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, marginTop: spazi.s },
+  tocca: { fontFamily: font.titolo, fontSize: 38, flexShrink: 1 },
+  chiusura: { borderWidth: 2, borderRadius: raggio.bottone, paddingHorizontal: 12, paddingVertical: 2 },
+  chiusuraTesto: { color: colori.testo, fontFamily: font.numero, fontSize: 22 },
 });
