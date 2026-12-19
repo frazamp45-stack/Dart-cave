@@ -26,8 +26,13 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **C3** Schermata di gioco: schede giocatori con punti rimasti, media e chiusura suggerita; inserimento per **totale** o **freccetta per freccetta**; annulla; domanda "freccette al doppio" vicino alla chiusura
 - **C4** Fine partita: vincitore, tabella con leg/set, media, % chiusura, chiusura e turno migliore, 180; bottoni Rivincita e Home
 
+- **Nuova grafica partita**: schede giocatore colorate (piena per chi tira), numeri grandi in Barlow Condensed, "TOCCA A …!", chiusura suggerita, barra di inserimento con INVIA, tastierino Singolo/Doppio/Triplo/Bull/25/Mancato, punteggi rapidi
+- **Feste** sui punteggi (`screens/Gioco/Festa.tsx`): 90+, 120+, 140+, 160+, checkout 100+, Big Fish (170 = T20 T20 BULL con freccette animate), 180 (tre freccette sul T20). Non bloccano i tocchi
+- Jingle originali (`assets/suoni/`) e vibrazione
+
 ## 📋 Da fare
 - Compiti M4–M7 dell'amico
+- Suoni scelti dal telefono, canzoni di ingresso, prematch: fatti (Claude), vedi sotto
 
 ## M1 — Componenti in `src/ui/`
 
@@ -50,3 +55,11 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - I punti, il turno, il set e il leg arrivano da `statoPartita`. Riprendi apre `/gioco` con l’ID originale. L’ultima partita locale finita rimanda a `/fine-partita`.
 - La barra è nella Home. Le rotte M4–M7 restano provvisorie. Il bersaglio è un’illustrazione della Home, il logo definitivo resta da scegliere.
 - Verificato su web con un turno da 60 punti e riapertura a 441–501. Ripetere su Expo Go per iOS e Android. Per servire l’export web statico occorrono gli stessi header COOP e COEP configurati per Metro in `app/metro.config.js`.
+
+## Suoni, prematch e animazioni (Claude)
+
+- `src/suoni/`: scelta di file audio dal telefono (expo-document-picker), copia nella memoria dell'app (expo-file-system, cartella `suoni/`), impostazioni in `suoni.json`. I file restano solo sul telefono, mai nel repo né nel cloud. Sul web l'audio vale solo finché la pagina è aperta.
+- Schermata `/suoni`: presentazione del prematch, canzone di ingresso per ogni giocatore (campo `canzoneIngresso` del giocatore), suoni personali per 180, Big Fish, checkout 70+ e punteggi 140+. Senza file personali suonano i jingle originali in `assets/suoni`.
+- Prematch (`screens/Gioco/Prematch.tsx`): parte solo a partita nuova e solo se c'è almeno un audio scelto. Benvenuto → ogni giocatore (pezzo comune + voce del nome + canzone, mentre scorrono le sue statistiche) → testa a testa (solo 2 giocatori, `testaATesta` in stats) → «Inizia X» + «Game on». Pezzi comuni in `suoni.json`, voce del giocatore nel campo `voce` del profilo. SALTA e AVANTI sempre disponibili.
+- Animazioni (`screens/Gioco/Festa.tsx`): 90+ festoni, 120+/140+ stelle, 160+ freccetta nel bersaglio, 180, chiusure 70/90/100/120+ (le freccette vere se inserite una per una), Big Fish con la canna da pesca. Prova: schermata `/anteprima-feste`.
+- Per Alessio: nella Home definitiva servono i link a `/suoni` (e `/anteprima-feste` finché serve); nella schermata Giocatori si può mostrare la canzone di ingresso.

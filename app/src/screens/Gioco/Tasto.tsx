@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
-import { colori } from '@/ui/tema';
+import { colori, caratteri } from '@/ui/tema';
 
 interface Props {
   testo: string;
@@ -31,7 +31,7 @@ export function Tasto({ testo, onPress, tipo = 'normale', disabilitato, style, p
       <Text
         style={[
           stili.testo,
-          piccolo && { fontSize: 18 },
+          piccolo && { fontSize: 22 },
           (tipo === 'primario' || tipo === 'attivo') && { color: colori.testoSuChiaro },
         ]}
       >
@@ -50,5 +50,5 @@ const stili = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  testo: { color: colori.testo, fontSize: 24, fontWeight: '700' },
+  testo: { color: colori.testo, fontSize: 28, fontFamily: caratteri.titolo },
 });

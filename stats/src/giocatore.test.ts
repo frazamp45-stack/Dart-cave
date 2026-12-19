@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { creaPartita, registraTurno, type Freccetta, type InputTurno, type Partita } from '@dartcave/core';
-import { anniGiocati, bilancioAvversari, statisticheGiocatore } from './giocatore';
+import { anniGiocati, bilancioAvversari, statisticheGiocatore, testaATesta } from './giocatore';
 
 const tot = (punteggio: number, extra: object = {}): InputTurno => ({ tipo: 'totale', punteggio, ...extra });
 const fr = (...f: [number, 1 | 2 | 3][]): InputTurno => ({ tipo: 'freccette', freccette: f.map(([settore, moltiplicatore]) => ({ settore, moltiplicatore }) as Freccetta) });
@@ -68,5 +68,22 @@ describe('statistiche giocatore', () => {
       { id: 'luca', nome: 'LUCA', partite: 2, vinte: 1, perse: 1 },
       { id: 'marco', nome: 'MARCO', partite: 1, vinte: 1, perse: 0 },
     ]);
+  });
+});
+
+describe('testa a testa', () => {
+  it('conta le sfide tra due giocatori, dalla più recente', () => {
+    const t = testaATesta(tutte, 'io', 'luca');
+    expect(t.partite).toBe(2);
+    expect(t.vinteA).toBe(1);
+    expect(t.vinteB).toBe(1);
+    expect(t.ultime).toEqual(['luca', 'io']);
+    expect(t.mediaA).toBeGreaterThan(0);
+  });
+
+  it('senza precedenti è tutto a zero', () => {
+    const t = testaATesta(tutte, 'luca', 'marco');
+    expect(t.partite).toBe(0);
+    expect(t.ultime).toEqual([]);
   });
 });

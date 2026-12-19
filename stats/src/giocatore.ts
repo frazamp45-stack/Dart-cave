@@ -129,3 +129,32 @@ export function bilancioAvversari(partite: Partita[], giocatoreId: string, filtr
   }
   return [...mappa.values()].sort((a, b) => b.partite - a.partite);
 }
+
+export interface TestaATesta {
+  partite: number;
+  vinteA: number;
+  vinteB: number;
+  /** Media a 3 freccette di ognuno, solo nelle sfide tra i due. */
+  mediaA: number;
+  mediaB: number;
+  /** Vincitore delle ultime sfide (id), dalla più recente; massimo 5. */
+  ultime: string[];
+}
+
+/** I precedenti tra due giocatori: vittorie, medie e ultimi risultati. */
+export function testaATesta(partite: Partita[], aId: string, bId: string): TestaATesta {
+  const scelte = partiteFiltrate(partite, aId, { avversarioId: bId }).sort((x, y) => y.creataIl.localeCompare(x.creataIl));
+  const a = statisticheGiocatore(partite, aId, { avversarioId: bId });
+  const b = statisticheGiocatore(partite, bId, { avversarioId: aId });
+  return {
+    partite: scelte.length,
+    vinteA: scelte.filter((p) => p.vincitoreId === aId).length,
+    vinteB: scelte.filter((p) => p.vincitoreId === bId).length,
+    mediaA: a.media,
+    mediaB: b.media,
+    ultime: scelte
+      .map((p) => p.vincitoreId)
+      .filter((v): v is string => !!v)
+      .slice(0, 5),
+  };
+}

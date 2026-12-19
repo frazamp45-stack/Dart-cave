@@ -22,6 +22,27 @@ export interface Giocatore {
   creatoIl: DataISO;
   /** Colore per riconoscerlo nelle schermate, es. "#E53935". */
   colore?: string;
+  /** Soprannome mostrato nel prematch, es. "The Queen of the Cave". */
+  soprannome?: string;
+  /**
+   * Canzone di ingresso per il prematch: un file audio scelto dal telefono.
+   * Resta solo su quel telefono (l'uri punta a un file locale).
+   */
+  canzoneIngresso?: AudioLocale;
+  /** La voce del presentatore per questo giocatore (file locali). */
+  voce?: {
+    /** Il nome annunciato, es. «Francescooo!». */
+    nome?: AudioLocale;
+    /** «Inizia Francesco!». */
+    inizia?: AudioLocale;
+  };
+}
+
+/** Un file audio scelto dall'utente e copiato nella memoria dell'app. */
+export interface AudioLocale {
+  uri: string;
+  /** Nome del file, da mostrare. */
+  nome: string;
 }
 
 // ---------------------------------------------------------------------------
