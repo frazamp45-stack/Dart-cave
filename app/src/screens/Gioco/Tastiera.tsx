@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { etichettaFreccetta, valoreFreccetta, type Freccetta, type Moltiplicatore, type Settore } from '@dartcave/core';
-import { colori, caratteri, raggio, spazi } from '@/ui/tema';
+import { colori, caratteri, raggio, spazi, testoSu } from '@/ui/tema';
 
 export type Modo = 'totale' | 'freccette';
 
@@ -17,6 +17,10 @@ interface Props {
   onInvia: () => void;
   onAnnulla: () => void;
   errore?: string;
+  /** true quando chi tira è sui doppi: compare il tasto MANCATO ×3. */
+  aiDoppi: boolean;
+  /** Tre freccette fuori (o tutte quelle rimaste nel turno). */
+  onMancatoTre: () => void;
 }
 
 const RAPIDI = [26, 41, 45, 60, 81, 85, 100, 140, 180];
@@ -89,7 +93,7 @@ function Tasto({ testo, onPress, stile, testoStile, etichetta, disabilitato }: {
   );
 }
 
-function TastieraFreccette({ colore, onFreccetta, onAnnulla }: Props) {
+function TastieraFreccette({ colore, onFreccetta, onAnnulla, aiDoppi, onMancatoTre, freccette }: Props) {
   const [molt, setMolt] = useState<Moltiplicatore>(1);
   const tira = (settore: Settore, m: Moltiplicatore = molt) => {
     onFreccetta({ settore, moltiplicatore: settore === 0 ? 1 : m });
@@ -123,18 +127,32 @@ function TastieraFreccette({ colore, onFreccetta, onAnnulla }: Props) {
       <View style={stili.riga}>
         <Tasto testo="↶" etichetta="ANNULLA" onPress={onAnnulla} />
         <Tasto testo="MANCATO" etichetta="MISS" onPress={() => tira(0)} stile={{ flex: 2 }} testoStile={{ fontSize: 30 }} />
+        {aiDoppi && (
+          <Tasto
+            testo={freccette.length === 0 ? 'MANCATO ×3' : `MANCATO ×${3 - freccette.length}`}
+            etichetta="MISS3"
+            onPress={onMancatoTre}
+            stile={{ flex: 2, backgroundColor: colore }}
+            testoStile={{ fontSize: 26, color: testoSu(colore) }}
+          />
+        )}
       </View>
     </View>
   );
 }
 
-function TastieraTotale({ valore, onCambiaValore, onAnnulla, colore }: Props) {
+function TastieraTotale({ valore, onCambiaValore, onAnnulla, colore, aiDoppi, onMancatoTre }: Props) {
   const aggiungi = (c: string) => {
     const nuovo = (valore + c).replace(/^0+(?=\d)/, '');
     if (Number(nuovo) <= 180) onCambiaValore(nuovo);
   };
   return (
     <View>
+      {aiDoppi ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="MISS3" onPress={onMancatoTre} style={({ pressed }) => [stili.mancatoTre, { backgroundColor: colore }, pressed && { opacity: 0.7 }]}>
+          <Text style={[stili.mancatoTreTesto, { color: testoSu(colore) }]}>MANCATO ×3</Text>
+        </Pressable>
+      ) : (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={stili.rapidi} keyboardShouldPersistTaps="always">
         {RAPIDI.map((n) => (
           <Pressable key={n} accessibilityRole="button" accessibilityLabel={`Rapido ${n}`} onPress={() => onCambiaValore(String(n))} style={({ pressed }) => [stili.rapido, { borderColor: colore }, pressed && { backgroundColor: colore }]}>
@@ -142,6 +160,7 @@ function TastieraTotale({ valore, onCambiaValore, onAnnulla, colore }: Props) {
           </Pressable>
         ))}
       </ScrollView>
+      )}
       {[
         ['1', '2', '3'],
         ['4', '5', '6'],
@@ -181,5 +200,7 @@ const stili = StyleSheet.create({
   tastoTesto: { fontFamily: caratteri.titolo, fontSize: 38, color: colori.testo },
   rapidi: { gap: spazi.s, paddingVertical: 4 },
   rapido: { borderWidth: 2, borderRadius: raggio.bottone, paddingHorizontal: 14, paddingVertical: 4 },
+  mancatoTre: { borderRadius: raggio.bottone, height: 40, alignItems: 'center', justifyContent: 'center' },
+  mancatoTreTesto: { fontFamily: caratteri.titolo, fontSize: 24 },
   rapidoTesto: { fontFamily: caratteri.numero, fontSize: 22, color: colori.testo },
 });

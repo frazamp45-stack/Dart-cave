@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { colori, caratteri } from '@/ui/tema';
+import { colori, caratteri, testoSu } from '@/ui/tema';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Bersaglio, Freccetta } from './Bersaglio';
 
@@ -22,7 +22,7 @@ export function livelloFesta(punteggio: number, chiusura: boolean): LivelloFesta
 }
 
 /** Durata di ogni festa, in millisecondi. */
-const DURATE: Record<LivelloFesta, number> = { '90': 1000, '120': 1200, '140': 1500, '160': 1800, chiusura: 2000, bigfish: 4200, '180': 2800 };
+const DURATE: Record<LivelloFesta, number> = { '90': 1000, '120': 1200, '140': 1500, '160': 1700, chiusura: 2000, bigfish: 4200, '180': 2800 };
 
 /** Stelle, raggio dell'esplosione e grandezza della scritta per i livelli "a stelle". */
 const STELLE: Partial<Record<LivelloFesta, { quante: number; raggio: number; scritta: number; anelli: number }>> = {
@@ -57,6 +57,8 @@ export function Festa({ livello, punteggio, colore, onFine }: Props) {
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {livello === '180' ? (
         <Lancio colore={colore} bersagli={[T20, T20, T20]} scritta="180!" />
+      ) : livello === '160' ? (
+        <Fascia colore={colore} punteggio={punteggio} />
       ) : livello === 'bigfish' ? (
         <>
           <Lancio colore={colore} bersagli={[T20, T20, BULL]} sparisceDopo={1150} />
@@ -71,6 +73,54 @@ export function Festa({ livello, punteggio, colore, onFine }: Props) {
           <Scritta testo={livello === 'chiusura' ? `CHECKOUT ${punteggio}!` : `${punteggio}!`} colore={colore} dimensione={STELLE[livello]!.scritta} />
         </>
       )}
+    </View>
+  );
+}
+
+/**
+ * 160+: due fasce oblique (una bianca, una del colore del giocatore) entrano
+ * da sinistra come una grafica TV, il punteggio sbatte dentro e poi tutto
+ * esce a destra.
+ */
+function Fascia({ colore, punteggio }: { colore: string; punteggio: number }) {
+  const { width: W } = useWindowDimensions();
+  const bianca = useRef(new Animated.Value(0)).current;
+  const piena = useRef(new Animated.Value(0)).current;
+  const numero = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const entra = (v: Animated.Value, ritardo: number) =>
+      Animated.sequence([
+        Animated.delay(ritardo),
+        Animated.timing(v, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+        Animated.delay(1000 - ritardo),
+        Animated.timing(v, { toValue: 2, duration: 260, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+      ]);
+    Animated.parallel([
+      entra(bianca, 0),
+      entra(piena, 90),
+      Animated.sequence([
+        Animated.delay(300),
+        Animated.spring(numero, { toValue: 1, friction: 5, tension: 160, useNativeDriver: true }),
+      ]),
+    ]).start();
+  }, [bianca, piena, numero]);
+  const corsa = (v: Animated.Value) => ({
+    transform: [{ rotate: '-8deg' }, { translateX: v.interpolate({ inputRange: [0, 1, 2], outputRange: [-W * 1.6, 0, W * 1.6] }) }],
+  });
+  return (
+    <View style={stili.centro}>
+      <Animated.View style={[stili.fascia, { width: W * 1.5, height: 190, backgroundColor: '#FFFFFF' }, corsa(bianca)]} />
+      <Animated.View style={[stili.fascia, { width: W * 1.5, height: 160, backgroundColor: colore }, corsa(piena)]}>
+        <Animated.Text
+          style={[
+            stili.scritta,
+            { fontSize: 130, color: testoSu(colore), textShadowColor: 'transparent' },
+            { transform: [{ scale: numero.interpolate({ inputRange: [0, 1], outputRange: [2.2, 1] }) }], opacity: numero.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }) },
+          ]}
+        >
+          {punteggio}
+        </Animated.Text>
+      </Animated.View>
     </View>
   );
 }
@@ -393,6 +443,7 @@ function StelleRitardate({ colore }: { colore: string }) {
 }
 
 const stili = StyleSheet.create({
+  fascia: { position: 'absolute', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 20, elevation: 12 },
   centro: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   velo: { backgroundColor: '#000000CC' },
   scritta: { fontFamily: caratteri.titolo, textAlign: 'center', textShadowColor: '#000', textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 } },

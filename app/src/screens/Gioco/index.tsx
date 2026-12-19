@@ -166,6 +166,18 @@ export default function GiocoSchermata() {
     else setFreccette(nuove);
   }
 
+  /** Sui doppi: tutte le freccette rimaste del turno fuori. */
+  function mancatoTre() {
+    if (finita) return;
+    setErrore(undefined);
+    if (modo === 'freccette') {
+      const fuori: Freccetta[] = Array.from({ length: 3 - freccette.length }, () => ({ settore: 0, moltiplicatore: 1 }));
+      return prova({ tipo: 'freccette', freccette: [...freccette, ...fuori] });
+    }
+    setValore('');
+    prova({ tipo: 'totale', punteggio: 0, freccetteAlDoppio: 3 });
+  }
+
   function annulla() {
     setErrore(undefined);
     if (modo === 'freccette' && freccette.length > 0) return setFreccette(freccette.slice(0, -1));
@@ -214,6 +226,8 @@ export default function GiocoSchermata() {
           onInvia={inviaTotale}
           onAnnulla={annulla}
           errore={errore}
+          aiDoppi={!finita && rimanenteAttivo <= 50 && eChiudibile(rimanenteAttivo)}
+          onMancatoTre={mancatoTre}
         />
       </View>
 
