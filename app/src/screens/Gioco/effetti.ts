@@ -19,7 +19,7 @@ const EVENTO: Record<LivelloFesta, EventoSuono | null> = {
 };
 
 /** Un suono personale dura al massimo quanto la sua festa, più un po'. */
-const MASSIMO_MS = 8000;
+const MASSIMO_MS = 10000;
 
 /**
  * Suoni e vibrazione per le feste. Se nella schermata Suoni è stato scelto
