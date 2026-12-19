@@ -20,7 +20,15 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 ## ✅ Fatto
 - Progetto Expo creato, navigazione tra tutte le schermate (per ora segnaposto)
 - Tema provvisorio scuro
-- Salvataggio provvisorio in memoria, con le funzioni definitive (`salvaPartita`, `elencoPartite`, ...)
+- M2: giocatori e partite persistenti con `expo-sqlite` in `dart-cave.db`. Le sei funzioni pubbliche restano invariate.
 
 ## 📋 Da fare
-- Tutti i compiti M1–M7 e C3–C4 del piano
+- M1, M3–M7 e C3–C4 del piano
+
+## M2 — Salvataggio locale
+
+- Ogni salvataggio inserisce o aggiorna per ID. Le partite conservano il JSON completo, inclusi i nomi originali, anche se il profilo cambia o viene eliminato.
+- Le operazioni sono eseguite in ordine. Per riprendere una partita si usa `caricaPartita(id)`. Un ID assente restituisce `undefined`, mentre un errore SQLite va gestito dalla schermata.
+- Lo schema SQLite usa `PRAGMA user_version` (1), indipendente da `versioneFormato` della partita. I dati precedenti erano solo in memoria.
+- `npm test` usa file SQLite temporanei tramite `node:sqlite` e simula il ponte Expo. Test eseguiti con Node 24.
+- Prova su dispositivo da completare con le schermate integrate: salvare un turno, chiudere e riaprire l'app, ricaricare lo stesso ID e verificare punteggio e storico su iOS e Android.

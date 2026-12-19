@@ -37,6 +37,7 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 - Piano di lavoro con i compiti divisi tra Claude, l'amico e Fra
 - **A1** Progetto Expo con navigazione tra tutte le schermate (segnaposto)
 - **A2** Formato dati condiviso (`core/src/types.ts`)
+- **M2** Salvataggio locale di giocatori e partite con SQLite (`app/src/storage/`)
 
 ### 🔨 In corso
 - (niente per ora)
@@ -45,6 +46,6 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
 - 🤖 Claude: motore X01 (C1), chiusure (C2), schermata di gioco (C3), fine partita (C4), statistiche (C5)
-- 🧑‍💻 Amico: tema (M1), salvataggio (M2), Home (M3), Giocatori (M4), Nuova partita (M5), Storico (M6), Statistiche (M7)
+- 🧑‍💻 Amico: tema (M1), Home (M3), Giocatori (M4), Nuova partita (M5), Storico (M6), Statistiche (M7)
 - 🎯 Fra: screenshot di Target (F1), stile (F2), lista statistiche (F3), test con Expo Go (F4)
 - Dopo: online, Wrapped
