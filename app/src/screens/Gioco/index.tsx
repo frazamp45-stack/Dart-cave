@@ -42,7 +42,7 @@ export default function GiocoSchermata() {
   const [freccette, setFreccette] = useState<Freccetta[]>([]);
   const [domanda, setDomanda] = useState<{ punteggio: number; chiude: boolean; minimo: 1 | 2 | 3 } | null>(null);
   const [errore, setErrore] = useState<string>();
-  const [festa, setFesta] = useState<{ livello: LivelloFesta; punteggio: number; colore: string; freccette?: Freccetta[]; n: number } | null>(null);
+  const [festa, setFesta] = useState<{ livello: LivelloFesta; punteggio: number; colore: string; freccette?: Freccetta[]; numeroFreccette: 1 | 2 | 3; n: number } | null>(null);
   const [coloriProfilo, setColoriProfilo] = useState<Record<string, string | undefined>>({});
   const [impulso, setImpulso] = useState<{ id: string; n: number } | null>(null);
   const effetti = useEffetti();
@@ -126,7 +126,7 @@ export default function GiocoSchermata() {
       const turno = [...nuova.set.flatMap((s) => s.legs)].reverse().find((l) => l.turni.length > 0)!.turni.slice(-1)[0];
       const livello = turno.bust ? null : livelloFesta(turno.punteggio, turno.chiusura);
       if (livello) {
-        setFesta({ livello, punteggio: turno.punteggio, colore: coloreDi(turno.giocatoreId), freccette: turno.freccette, n: Date.now() });
+        setFesta({ livello, punteggio: turno.punteggio, colore: coloreDi(turno.giocatoreId), freccette: turno.freccette, numeroFreccette: turno.freccetteLanciate, n: Date.now() });
         effetti(livello);
       }
       setImpulso({ id: turno.giocatoreId, n: Date.now() });
@@ -231,7 +231,7 @@ export default function GiocoSchermata() {
         />
       </View>
 
-      {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={festa.colore} freccette={festa.freccette} onFine={() => setFesta(null)} />}
+      {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={festa.colore} freccette={festa.freccette} numeroFreccette={festa.numeroFreccette} onFine={() => setFesta(null)} />}
       {domanda && <DomandaChiusura chiude={domanda.chiude} minimo={domanda.minimo} onRisposta={rispondi} onChiudi={() => setDomanda(null)} />}
     </SafeAreaView>
   );

@@ -7,10 +7,10 @@ import { useEffetti } from './effetti';
 
 /** Ogni festa con un punteggio di esempio. */
 const ESEMPI: { livello: LivelloFesta; punteggio: number; nome: string }[] = [
-  { livello: '90', punteggio: 95, nome: '90+ (lavagna)' },
+  { livello: '90', punteggio: 95, nome: '90+' },
   { livello: '120', punteggio: 125, nome: '120+' },
   { livello: '140', punteggio: 140, nome: '140+' },
-  { livello: '160', punteggio: 165, nome: '160+ (aletta)' },
+  { livello: '160', punteggio: 165, nome: '160+' },
   { livello: '180', punteggio: 180, nome: '180' },
   { livello: 'co70', punteggio: 76, nome: 'Chiusura 70+' },
   { livello: 'co90', punteggio: 96, nome: 'Chiusura 90+' },
@@ -35,7 +35,7 @@ export default function AnteprimaFeste() {
 
   useEffect(() => {
     if (livello) {
-      const t = setTimeout(() => avvia(livello as LivelloFesta), 300);
+      const t = setTimeout(() => avvia(livello as LivelloFesta), 900);
       return () => clearTimeout(t);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

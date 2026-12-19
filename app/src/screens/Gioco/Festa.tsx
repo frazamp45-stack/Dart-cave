@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { suggerisciChiusura, type Freccetta as DatiFreccetta } from '@dartcave/core';
-import { colori, caratteri, testoSu } from '@/ui/tema';
+import { colori, caratteri, coloriGiocatori, testoSu } from '@/ui/tema';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { Bersaglio, Freccetta, puntoFreccetta } from './Bersaglio';
 
@@ -30,7 +30,7 @@ export function livelloFesta(punteggio: number, chiusura: boolean): LivelloFesta
 
 /** Durata di ogni festa, in millisecondi: più è importante, più dura. */
 export const DURATE: Record<LivelloFesta, number> = {
-  '90': 2100,
+  '90': 1500,
   '120': 1200,
   '140': 1500,
   '160': 2300,
@@ -54,6 +54,8 @@ interface Props {
   colore: string;
   /** Le freccette del turno, se inserite una per una (per le chiusure). */
   freccette?: DatiFreccetta[];
+  /** Con quante freccette si è chiuso (per le chiusure inserite a totale). */
+  numeroFreccette?: 1 | 2 | 3;
   onFine: () => void;
 }
 
@@ -61,7 +63,7 @@ interface Props {
  * Animazione sopra la partita. Non blocca i tocchi: si può continuare a
  * inserire punteggi mentre gira.
  */
-export function Festa({ livello, punteggio, colore, freccette, onFine }: Props) {
+export function Festa({ livello, punteggio, colore, freccette, numeroFreccette, onFine }: Props) {
   const durata = DURATE[livello];
   const fine = useRef(onFine);
   fine.current = onFine;
@@ -81,8 +83,9 @@ export function Festa({ livello, punteggio, colore, freccette, onFine }: Props) 
         </>
       ) : livello === '90' ? (
         <>
-          <Velo durata={durata} />
-          <Lavagna punteggio={punteggio} />
+          <Coriandoli colore={colore} />
+          <Stelle quante={12} colore={colore} raggio={130} />
+          <Scritta testo={`${punteggio}!`} colore={colore} dimensione={64} />
         </>
       ) : livello === 'bigfish' ? (
         <>
@@ -90,7 +93,7 @@ export function Festa({ livello, punteggio, colore, freccette, onFine }: Props) 
           <Pesca colore={colore} ritardo={1250} />
         </>
       ) : livello === 'co70' || livello === 'co90' || livello === 'co100' || livello === 'co120' ? (
-        <Chiusura livello={livello} punteggio={punteggio} colore={colore} freccette={freccette} />
+        <Chiusura livello={livello} punteggio={punteggio} colore={colore} freccette={freccette} numeroFreccette={numeroFreccette} />
       ) : (
         <>
           {Array.from({ length: STELLE[livello]!.anelli }, (_, i) => (
@@ -104,68 +107,57 @@ export function Festa({ livello, punteggio, colore, freccette, onFine }: Props) 
   );
 }
 
-/**
- * 90+: la lavagna da pub. Il gesso scrive il punteggio, poi il cancellino
- * lo pulisce.
- */
-function Lavagna({ punteggio }: { punteggio: number }) {
-  const { width: W } = useWindowDimensions();
-  const larghezza = Math.min(W * 0.86, 380);
-  const altezza = larghezza * 0.55;
-  const entra = useRef(new Animated.Value(0)).current;
-  const scrive = useRef(new Animated.Value(0)).current;
-  const cancella = useRef(new Animated.Value(0)).current;
+/** Festoni: coriandoli e stelle filanti colorati che cadono dall'alto. */
+function Coriandoli({ colore, quanti = 40 }: { colore: string; quanti?: number }) {
+  const { width: W, height: H } = useWindowDimensions();
+  const v = useRef(new Animated.Value(0)).current;
+  const pezzi = useMemo(() => {
+    const tinte = [colore, ...coloriGiocatori, '#FFFFFF'];
+    return Array.from({ length: quanti }, (_, i) => {
+      // pseudo-casuale ma sempre uguale: niente salti tra un disegno e l'altro
+      const caso = (k: number) => (((i + 1) * (k * 7919 + 104729)) % 997) / 997;
+      const filante = i % 4 === 0;
+      return {
+        x: ((i * 37) % quanti) / quanti * W + caso(1) * 10,
+        ritardo: caso(2) * 0.25,
+        caduta: H * (0.55 + caso(3) * 0.45),
+        ondeggia: (caso(4) - 0.5) * 80,
+        giri: (caso(5) - 0.5) * 1440,
+        tinta: tinte[i % tinte.length],
+        w: filante ? 5 : 8 + caso(6) * 6,
+        h: filante ? 26 + caso(7) * 18 : 10 + caso(7) * 6,
+      };
+    });
+  }, [W, H, colore, quanti]);
   useEffect(() => {
-    Animated.sequence([
-      Animated.timing(entra, { toValue: 1, duration: 300, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }),
-      Animated.timing(scrive, { toValue: 1, duration: 520, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      Animated.delay(350),
-      Animated.timing(cancella, { toValue: 1, duration: 380, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      Animated.timing(entra, { toValue: 0, duration: 200, useNativeDriver: true }),
-    ]).start();
-  }, [entra, scrive, cancella]);
-  const interno = larghezza - 24;
-  // Una copertura del colore della lavagna scorre via (scrittura) e poi torna (cancellino).
-  const copriScrittura = scrive.interpolate({ inputRange: [0, 1], outputRange: [0, interno] });
-  const copriCancella = cancella.interpolate({ inputRange: [0, 1], outputRange: [-interno, 0] });
+    Animated.timing(v, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  }, [v]);
   return (
-    <View style={stili.centro}>
-      <Animated.View
-        style={[
-          stili.lavagna,
-          { width: larghezza, height: altezza },
-          { opacity: entra, transform: [{ rotate: '-3deg' }, { scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] },
-        ]}
-      >
-        <View style={[stili.lavagnaInterno, { overflow: 'hidden' }]}>
-          <Text style={[stili.gesso, { fontSize: altezza * 0.62 }]}>{punteggio}</Text>
-          <Animated.View style={[stili.copri, { transform: [{ translateX: copriScrittura }] }]} />
-          <Animated.View style={[stili.copri, { transform: [{ translateX: copriCancella }] }]} />
-          {/* Il gessetto segue la scrittura */}
+    <>
+      {pezzi.map((p, i) => {
+        const t = v.interpolate({ inputRange: [0, p.ritardo, 1], outputRange: [0, 0, 1] });
+        return (
           <Animated.View
-            style={[
-              stili.gessetto,
-              {
-                top: altezza * 0.45,
-                opacity: scrive.interpolate({ inputRange: [0, 0.05, 0.95, 1], outputRange: [0, 1, 1, 0] }),
-                transform: [{ translateX: copriScrittura }, { rotate: '-35deg' }, { translateY: scrive.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [10, -20, 14, -16, 0] }) }],
-              },
-            ]}
+            key={i}
+            style={{
+              position: 'absolute',
+              left: p.x,
+              top: -30,
+              width: p.w,
+              height: p.h,
+              borderRadius: 2,
+              backgroundColor: p.tinta,
+              opacity: t.interpolate({ inputRange: [0, 0.05, 0.85, 1], outputRange: [0, 1, 1, 0] }),
+              transform: [
+                { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [0, p.caduta] }) },
+                { translateX: t.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, p.ondeggia, -p.ondeggia / 2] }) },
+                { rotate: t.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${p.giri}deg`] }) },
+              ],
+            }}
           />
-          {/* Il cancellino */}
-          <Animated.View
-            style={[
-              stili.cancellino,
-              {
-                top: altezza * 0.3,
-                opacity: cancella.interpolate({ inputRange: [0, 0.05, 0.95, 1], outputRange: [0, 1, 1, 0] }),
-                transform: [{ translateX: cancella.interpolate({ inputRange: [0, 1], outputRange: [-40, interno - 40] }) }],
-              },
-            ]}
-          />
-        </View>
-      </Animated.View>
-    </View>
+        );
+      })}
+    </>
   );
 }
 
@@ -286,10 +278,11 @@ const LIVELLI_CHIUSURA = {
  * bersaglio, il doppio finale si accende del colore del giocatore e compare
  * il punteggio chiuso. Più è alta la chiusura, più è grande la festa.
  */
-function Chiusura({ livello, punteggio, colore, freccette }: { livello: keyof typeof LIVELLI_CHIUSURA; punteggio: number; colore: string; freccette?: DatiFreccetta[] }) {
+function Chiusura({ livello, punteggio, colore, freccette, numeroFreccette = 3 }: { livello: keyof typeof LIVELLI_CHIUSURA; punteggio: number; colore: string; freccette?: DatiFreccetta[]; numeroFreccette?: 1 | 2 | 3 }) {
   const cfg = LIVELLI_CHIUSURA[livello];
-  // Le freccette vere se inserite una per una, altrimenti la chiusura consigliata.
-  const percorso = (freccette?.filter((f) => f.settore !== 0) ?? suggerisciChiusura(punteggio, 3) ?? []).slice(-3);
+  // Le freccette vere se inserite una per una, altrimenti la chiusura consigliata
+  // con lo stesso numero di freccette (1, 2 o 3) che ha usato il giocatore.
+  const percorso = (freccette?.filter((f) => f.settore !== 0) ?? suggerisciChiusura(punteggio, numeroFreccette) ?? suggerisciChiusura(punteggio, 3) ?? []).slice(-3);
   const doppio = percorso[percorso.length - 1];
   const tempoLancio = 150 + percorso.length * 280 + 200;
   return (
@@ -695,12 +688,6 @@ const stili = StyleSheet.create({
   fascia: { position: 'absolute', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 20, elevation: 12 },
   centro: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   velo: { backgroundColor: '#000000CC' },
-  lavagna: { backgroundColor: '#6B4423', borderRadius: 10, padding: 12, shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 24, elevation: 14 },
-  lavagnaInterno: { flex: 1, backgroundColor: '#24382E', borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
-  gesso: { fontFamily: caratteri.medio, color: '#F2F0E6', opacity: 0.92, transform: [{ rotate: '-4deg' }], textShadowColor: '#FFFFFF55', textShadowRadius: 6 },
-  copri: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#24382E' },
-  gessetto: { position: 'absolute', left: -6, width: 12, height: 44, borderRadius: 3, backgroundColor: '#F7F5EC' },
-  cancellino: { position: 'absolute', left: 0, width: 80, height: 50, borderRadius: 6, backgroundColor: '#8A5A2B', borderBottomWidth: 14, borderBottomColor: '#3B3B3B' },
   scrittaAletta: { position: 'absolute', fontFamily: caratteri.titolo, textAlign: 'center' },
   scritta: { fontFamily: caratteri.titolo, textAlign: 'center', textShadowColor: '#000', textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 } },
 });
