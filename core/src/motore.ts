@@ -224,7 +224,21 @@ function applicaTurno(p: Partita, turno: Turno): Partita {
 /** Chi inizia ruota a ogni leg, contando tutti i leg della partita. */
 function chiIniziaProssimoLeg(p: Partita, sets: Partita['set']): string {
   const legGiocati = sets.reduce((n, s) => n + s.legs.length, 0);
-  return p.giocatori[legGiocati % p.giocatori.length].id;
+  // Si parte da chi ha iniziato il primo leg (deciso con "Chi tira per primo?").
+  const primo = Math.max(0, p.giocatori.findIndex((g) => g.id === sets[0].legs[0].iniziaGiocatoreId));
+  return p.giocatori[(primo + legGiocati) % p.giocatori.length].id;
+}
+
+/**
+ * Decide chi tira per primo (bull, moneta o scelta). Si può fare solo prima
+ * del primo turno; poi chi inizia ruota a ogni leg partendo da lui.
+ */
+export function scegliChiInizia(p: Partita, giocatoreId: string): Partita {
+  if (!p.giocatori.some((g) => g.id === giocatoreId)) throw new Error('Giocatore non in partita');
+  if (p.set.length > 1 || p.set[0].legs.length > 1 || p.set[0].legs[0].turni.length > 0) {
+    throw new Error('La partita è già iniziata');
+  }
+  return { ...p, set: [{ legs: [nuovoLeg(giocatoreId)] }] };
 }
 
 function nuovoLeg(iniziaGiocatoreId: string): Leg {
