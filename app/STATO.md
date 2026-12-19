@@ -30,4 +30,5 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - Jingle originali (`assets/suoni/`) e vibrazione
 
 ## 📋 Da fare
-- Compiti M1–M7 dell'amico
+- Compiti M1, M3–M7 dell'amico
+- Suoni scelti dal telefono, canzoni di ingresso per giocatore, prematch saltabile (Claude)
