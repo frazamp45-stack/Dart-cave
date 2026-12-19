@@ -19,7 +19,8 @@ import {
   type Partita,
 } from '@dartcave/core';
 import { mediaTreFreccette, turniPartita } from '@dartcave/stats';
-import { caricaPartita, salvaPartita } from '@/storage';
+import { caricaPartita, elencoGiocatori, salvaPartita } from '@/storage';
+import { assegnaColori } from './colori';
 import { colori, coloriGiocatori, caratteri, raggio, spazi } from '@/ui/tema';
 import { DomandaChiusura, type RispostaChiusura } from './DomandaChiusura';
 import { useEffetti } from './effetti';
@@ -42,8 +43,16 @@ export default function GiocoSchermata() {
   const [domanda, setDomanda] = useState<{ punteggio: number; chiude: boolean; minimo: 1 | 2 | 3 } | null>(null);
   const [errore, setErrore] = useState<string>();
   const [festa, setFesta] = useState<{ livello: LivelloFesta; punteggio: number; colore: string; n: number } | null>(null);
+  const [coloriProfilo, setColoriProfilo] = useState<Record<string, string | undefined>>({});
   const [impulso, setImpulso] = useState<{ id: string; n: number } | null>(null);
   const effetti = useEffetti();
+
+  // Ogni giocatore usa il colore scelto nel suo profilo.
+  useEffect(() => {
+    elencoGiocatori()
+      .then((lista) => setColoriProfilo(Object.fromEntries(lista.map((g) => [g.id, g.colore]))))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -71,7 +80,8 @@ export default function GiocoSchermata() {
     );
   }
 
-  const coloreDi = (gid: string) => coloriGiocatori[partita.giocatori.findIndex((g) => g.id === gid) % coloriGiocatori.length];
+  const coloriPartita = assegnaColori(partita.giocatori.map((g) => coloriProfilo[g.id]), coloriGiocatori);
+  const coloreDi = (gid: string) => coloriPartita[Math.max(0, partita.giocatori.findIndex((g) => g.id === gid))];
   const stato = statoPartita(partita);
   const set = partita.set[partita.set.length - 1];
   const leg = set.legs[set.legs.length - 1];
