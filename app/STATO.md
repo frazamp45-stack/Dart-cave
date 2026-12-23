@@ -30,8 +30,10 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **Feste** sui punteggi (`screens/Gioco/Festa.tsx`): 90+, 120+, 140+, 160+, checkout 100+, Big Fish (170 = T20 T20 BULL con freccette animate), 180 (tre freccette sul T20). Non bloccano i tocchi
 - Jingle originali (`assets/suoni/`) e vibrazione
 
+- **M4** Creazione, modifica e cancellazione con conferma, colore e soprannome. Le modifiche conservano ID e audio. Lo storico mantiene i nomi originali.
+
 ## 📋 Da fare
-- Compiti M4–M7 dell'amico
+- Compiti M5–M7 dell'amico
 - Suoni scelti dal telefono, canzoni di ingresso, prematch: fatti (Claude), vedi sotto
 
 ## M1 — Componenti in `src/ui/`
@@ -53,7 +55,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 
 - La Home aggiorna i dati da SQLite quando torna in primo piano nel navigatore. Mostra la partita locale in corso creata più di recente e permette di espandere le altre. Le partite abbandonate e quelle online sono escluse.
 - I punti, il turno, il set e il leg arrivano da `statoPartita`. Riprendi apre `/gioco` con l’ID originale. L’ultima partita locale finita rimanda a `/fine-partita`.
-- La barra è nella Home. Le rotte M4–M7 restano provvisorie. Il bersaglio è un’illustrazione della Home, il logo definitivo resta da scegliere.
+- La barra è nella Home. Il bersaglio è un’illustrazione della Home, il logo definitivo resta da scegliere.
 - Verificato su web con un turno da 60 punti e riapertura a 441–501. Ripetere su Expo Go per iOS e Android. Per servire l’export web statico occorrono gli stessi header COOP e COEP configurati per Metro in `app/metro.config.js`.
 
 ## Suoni, prematch e animazioni (Claude)
