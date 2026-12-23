@@ -14,6 +14,7 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 | Fine partita | `/fine-partita` | `src/screens/FinePartita` | C4 | Claude |
 | Storico | `/storico` | `src/screens/Storico` | M6 | Amico |
 | Statistiche | `/statistiche` | `src/screens/Statistiche` | M7 | Amico |
+| Sfida online | `/online` | `src/screens/Online` | Fase 2 | Amico |
 
 Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvataggio (M2, Amico).
 
@@ -34,7 +35,10 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **M6** Storico ordinato per data di creazione, ricerca per nome storico, filtro per stato, ripresa locale e accesso ai riepiloghi.
 - **M7** Statistiche personali per mese, anno e punteggio. Andamento degli ultimi sei periodi giocati, bilancio per avversario, doppi e classifica locale per categoria.
 
+- **Fase 2** Sala privata, duello, riepiloghi e statistiche online. [Configurazione e collaudo](../online/STATO.md).
+
 ## 📋 Da fare
+- Verificare registrazioni esterne e Realtime su due telefoni.
 - Verifiche su iOS e Android della fase locale M1–M7
 - Suoni scelti dal telefono, canzoni di ingresso, prematch: fatti (Claude), vedi sotto
 
