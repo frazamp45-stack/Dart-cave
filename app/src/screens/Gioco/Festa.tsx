@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { suggerisciChiusura, type Freccetta as DatiFreccetta } from '@dartcave/core';
-import { colori, caratteri, coloriGiocatori, testoSu } from '@/ui/tema';
-import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { etichettaFreccetta, suggerisciChiusura, type Freccetta as DatiFreccetta } from '@dartcave/core';
+import { colori, caratteri, coloriGiocatori } from '@/ui/tema';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Bersaglio, Freccetta, puntoFreccetta } from './Bersaglio';
 import { freccettePerTotale } from './freccettePerTotale';
 
@@ -51,8 +51,8 @@ export const DURATE: Record<LivelloFesta, number> = {
 };
 
 /**
- * Cosa si aggiunge a ogni gradino. Tutte (tranne 160+ e Big Fish, che hanno
- * la loro scena) partono dalle freccette che arrivano sul bersaglio.
+ * Cosa si aggiunge a ogni gradino. Tutte (tranne il Big Fish, che ha la sua
+ * scena) partono dalle freccette che arrivano sul bersaglio.
  */
 const GRADINI: Partial<Record<LivelloFesta, { titolo?: string; anelli: number; stelle: number; festoni: number; scritta: number; lampo?: boolean }>> = {
   '90': { anelli: 0, stelle: 0, festoni: 24, scritta: 64 },
@@ -60,6 +60,7 @@ const GRADINI: Partial<Record<LivelloFesta, { titolo?: string; anelli: number; s
   co70: { titolo: 'CHECKOUT', anelli: 0, stelle: 18, festoni: 0, scritta: 54 },
   '140': { anelli: 1, stelle: 26, festoni: 32, scritta: 78 },
   co90: { titolo: 'CHECKOUT', anelli: 1, stelle: 26, festoni: 0, scritta: 58 },
+  '160': { anelli: 1, stelle: 30, festoni: 36, scritta: 84 },
   co100: { titolo: 'TON CHECKOUT', anelli: 1, stelle: 34, festoni: 32, scritta: 48, lampo: true },
   co120: { titolo: 'HIGH FINISH', anelli: 2, stelle: 46, festoni: 40, scritta: 64, lampo: true },
 };
@@ -95,11 +96,6 @@ export function Festa({ livello, punteggio, colore, freccette, numeroFreccette, 
           <Lancio colore={colore} freccette={[T20, T20, T20]} evidenzia={[T20]} coloreEvidenza={colore} scritta="180!" sparisceDopo={durata - 450} />
           <StelleRitardate colore={colore} quante={56} ritardo={1100} />
           <CoriandoliRitardati colore={colore} quanti={50} ritardo={1100} />
-        </>
-      ) : livello === '160' ? (
-        <>
-          <Velo durata={durata} />
-          <Aletta colore={colore} />
         </>
       ) : livello === 'bigfish' ? (
         <>
@@ -178,111 +174,7 @@ function Coriandoli({ colore, quanti = 40 }: { colore: string; quanti?: number }
 }
 
 /**
- * 160+: una freccetta enorme entra girando su se stessa e si ferma con
- * "160+" stampato sull'aletta.
- */
-function Aletta({ colore }: { colore: string }) {
-  const { width: W, height: H } = useWindowDimensions();
-  const larghezza = Math.min(W * 0.84, 400);
-  const altezza = larghezza * 0.5;
-  // Il bersaglio visto di lato, sul bordo destro dello schermo.
-  const spessore = 48;
-  const facciaX = W - spessore;
-  const altezzaBersaglio = Math.min(H * 0.5, 420);
-  const vola = useRef(new Animated.Value(0)).current;
-  const scritta = useRef(new Animated.Value(0)).current;
-  const colpo = useRef(new Animated.Value(0)).current;
-  const via = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.sequence([
-      Animated.timing(vola, { toValue: 1, duration: 850, easing: Easing.in(Easing.quad), useNativeDriver: true }),
-      // L'impatto: bersaglio e freccetta vibrano, poi esce la scritta.
-      Animated.parallel([
-        Animated.timing(colpo, { toValue: 1, duration: 420, easing: Easing.linear, useNativeDriver: true }),
-        Animated.timing(scritta, { toValue: 1, duration: 260, delay: 80, easing: Easing.out(Easing.back(2)), useNativeDriver: true }),
-      ]),
-      Animated.delay(550),
-      Animated.timing(via, { toValue: 1, duration: 250, useNativeDriver: true }),
-    ]).start();
-  }, [vola, scritta, colpo, via]);
-  const vibra = colpo.interpolate({ inputRange: [0, 0.15, 0.3, 0.45, 0.6, 0.8, 1], outputRange: [0, 6, -5, 4, -2, 1, 0] });
-  const strisce = ['#1E1E1E', '#C62828', '#EFE3C2', '#1E9E57', '#1E1E1E', '#C62828', '#1E9E57', '#EFE3C2', '#1E1E1E'];
-  // Il giro su se stessa: l'aletta si schiaccia e si ribalta più volte, rallentando.
-  const giro = vola.interpolate({
-    inputRange: [0, 0.12, 0.25, 0.37, 0.5, 0.62, 0.75, 0.87, 1],
-    outputRange: [1, 0.05, -1, -0.05, 1, 0.05, -1, -0.05, 1],
-  });
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, { opacity: via.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
-      {/* Bersaglio di profilo */}
-      <Animated.View style={{ position: 'absolute', left: facciaX, top: H / 2 - altezzaBersaglio / 2, transform: [{ translateX: vibra.interpolate({ inputRange: [-6, 6], outputRange: [-2, 2] }) }] }}>
-        <Svg width={spessore} height={altezzaBersaglio}>
-          <Rect x={12} y={0} width={spessore - 12} height={altezzaBersaglio} rx={6} fill="#16171B" stroke="#000" strokeWidth={2} />
-          {strisce.map((c, i) => (
-            <Rect key={i} x={0} y={(altezzaBersaglio / strisce.length) * i} width={14} height={altezzaBersaglio / strisce.length} fill={c} />
-          ))}
-          <Rect x={0} y={0} width={14} height={altezzaBersaglio} fill="none" stroke="#9AA3AD" strokeWidth={1.5} />
-        </Svg>
-      </Animated.View>
-      <Animated.View
-        style={{
-          position: 'absolute',
-          // la punta (in fondo a destra del disegno) entra di poco nel bersaglio
-          left: facciaX - larghezza * 0.97,
-          top: H / 2 - altezza / 2,
-          width: larghezza,
-          height: altezza,
-          transform: [
-            { translateX: vola.interpolate({ inputRange: [0, 1], outputRange: [-W * 1.2, 0] }) },
-            { translateY: vibra.interpolate({ inputRange: [-6, 6], outputRange: [-5, 5] }) },
-            { scaleY: giro },
-          ],
-        }}
-      >
-        <Svg width={larghezza} height={altezza} viewBox="0 0 320 160">
-          <Defs>
-            <LinearGradient id="barile" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#E4E8EC" />
-              <Stop offset="0.5" stopColor="#8A939C" />
-              <Stop offset="1" stopColor="#3A4048" />
-            </LinearGradient>
-          </Defs>
-          {/* Aletta */}
-          <Path d="M 4 2 L 150 62 L 150 98 L 4 158 Q 26 80 4 2 Z" fill={colore} stroke="#101114" strokeWidth={4} />
-          <Path d="M 4 2 L 150 62 L 150 80 L 14 80 Q 22 40 4 2 Z" fill="#FFFFFF" opacity={0.15} />
-          {/* Fusto */}
-          <Rect x={140} y={72} width={50} height={16} rx={4} fill="#2B2B2B" />
-          {/* Barile con le zigrinature */}
-          <Rect x={186} y={64} width={86} height={32} rx={10} fill="url(#barile)" stroke="#1A1E23" strokeWidth={2} />
-          {[200, 212, 224, 236, 248, 260].map((x) => (
-            <Rect key={x} x={x} y={66} width={3} height={28} fill="#00000040" />
-          ))}
-          {/* Punta */}
-          <Path d="M 270 72 L 318 80 L 270 88 Z" fill="#D9DDE2" stroke="#1A1E23" strokeWidth={1.5} />
-        </Svg>
-        <Animated.Text
-          style={[
-            stili.scrittaAletta,
-            {
-              left: 0,
-              width: larghezza * 0.42,
-              top: altezza * 0.3,
-              fontSize: altezza * 0.3,
-              color: testoSu(colore),
-              opacity: scritta,
-              transform: [{ scale: scritta.interpolate({ inputRange: [0, 1], outputRange: [2, 1] }) }],
-            },
-          ]}
-        >
-          160+
-        </Animated.Text>
-      </Animated.View>
-    </Animated.View>
-  );
-}
-
-/**
- * Punteggi 90+, 120+, 140+ e chiusure 70+, 90+, 100+, 120+: le freccette
+ * Punteggi 90+, 120+, 140+, 160+ e chiusure 70+, 90+, 100+, 120+: le freccette
  * del turno volano sul bersaglio e le zone colpite si accendono del colore
  * del giocatore. Poi, secondo il gradino, anelli, stelle, festoni e lampo.
  */
@@ -301,6 +193,8 @@ function Colpo({ livello, punteggio, colore, freccette, numeroFreccette = 3 }: {
         : freccettePerTotale(punteggio)
   ).slice(-3);
   const evidenzia = chiusura ? percorso.slice(-1) : percorso;
+  // Solo le freccette inserite davvero: il percorso consigliato non è detto sia quello tirato.
+  const dettaglio = chiusura && vere?.length ? freccette!.map(etichettaFreccetta).join('  ') : undefined;
   const tempoLancio = 150 + percorso.length * 280 + 200;
   return (
     <>
@@ -311,23 +205,10 @@ function Colpo({ livello, punteggio, colore, freccette, numeroFreccette = 3 }: {
           <AnelloRitardato key={i} colore={colore} ritardo={tempoLancio + i * 220} />
         ))}
         {cfg.stelle > 0 && <StelleRitardate colore={colore} quante={cfg.stelle} ritardo={tempoLancio} />}
-        <Scritta testo={chiusura ? `${cfg.titolo} ${punteggio}!` : `${punteggio}!`} colore={chiusura ? colori.primario : colore} dimensione={cfg.scritta} ritardo={tempoLancio} basso resta={Math.max(500, DURATE[livello] - tempoLancio - 800)} />
+        <Scritta testo={chiusura ? `${cfg.titolo} ${punteggio}!` : `${punteggio}!`} colore={chiusura ? colori.primario : colore} dimensione={cfg.scritta} ritardo={tempoLancio} basso resta={Math.max(500, DURATE[livello] - tempoLancio - 800)} dettaglio={dettaglio} />
       </View>
     </>
   );
-}
-
-/** Scurisce la partita dietro l'animazione, poi sparisce. */
-function Velo({ durata }: { durata: number }) {
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.sequence([
-      Animated.timing(v, { toValue: 1, duration: 180, useNativeDriver: true }),
-      Animated.delay(Math.max(0, durata - 600)),
-      Animated.timing(v, { toValue: 0, duration: 300, useNativeDriver: true }),
-    ]).start();
-  }, [v, durata]);
-  return <Animated.View style={[StyleSheet.absoluteFill, stili.velo, { opacity: v }]} />;
 }
 
 function AnelloRitardato({ colore, ritardo }: { colore: string; ritardo: number }) {
@@ -339,7 +220,8 @@ function AnelloRitardato({ colore, ritardo }: { colore: string; ritardo: number 
   return via ? <Anello colore={colore} ritardo={0} /> : null;
 }
 
-function Scritta({ testo, colore, dimensione, ritardo = 0, basso, resta = 500 }: { testo: string; colore: string; dimensione: number; ritardo?: number; basso?: boolean | `${number}%`; resta?: number }) {
+/** Il testo grande della festa; `dettaglio` è una riga più piccola sotto (es. le freccette della chiusura). */
+function Scritta({ testo, colore, dimensione, ritardo = 0, basso, resta = 500, dettaglio }: { testo: string; colore: string; dimensione: number; ritardo?: number; basso?: boolean | `${number}%`; resta?: number; dettaglio?: string }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.sequence([
@@ -363,6 +245,9 @@ function Scritta({ testo, colore, dimensione, ritardo = 0, basso, resta = 500 }:
       >
         {testo}
       </Animated.Text>
+      {dettaglio && (
+        <Animated.Text style={[stili.scritta, stili.dettaglio, { opacity: v.interpolate({ inputRange: [0, 0.2, 1, 2], outputRange: [0, 1, 1, 0] }) }]}>{dettaglio}</Animated.Text>
+      )}
     </View>
   );
 }
@@ -656,7 +541,7 @@ function Pesca({ colore, ritardo }: { colore: string; ritardo: number }) {
           <Circle cx={lato / 2} cy={lato / 2 - RM * 1.4} r={9} fill={colore} stroke="#101114" strokeWidth={2} />
         </Svg>
       </Animated.View>
-      <Scritta testo="BIG FISH!" colore={colori.primario} dimensione={92} ritardo={1700} basso="2%" />
+      <Scritta testo="BIG FISH!" colore={colori.primario} dimensione={92} ritardo={1700} basso="2%" dettaglio="170  ·  T20  T20  BULL" />
     </Animated.View>
   );
 }
@@ -707,10 +592,9 @@ function StelleRitardate({ colore, quante = 40, ritardo = 1100 }: { colore: stri
 }
 
 const stili = StyleSheet.create({
-  fascia: { position: 'absolute', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 20, elevation: 12 },
   centro: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   velo: { backgroundColor: '#000000CC' },
-  scrittaAletta: { position: 'absolute', fontFamily: caratteri.titolo, textAlign: 'center' },
+  dettaglio: { color: '#FFFFFF', fontSize: 34, marginTop: 4 },
   scritta: { fontFamily: caratteri.titolo, textAlign: 'center', textShadowColor: '#000', textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 } },
 });
 

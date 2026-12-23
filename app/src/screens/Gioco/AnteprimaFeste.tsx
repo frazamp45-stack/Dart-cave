@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
+import type { Freccetta } from '@dartcave/core';
 import { colori, caratteri, coloriGiocatori, raggio, spazi } from '@/ui/tema';
 import { Festa, type LivelloFesta } from './Festa';
 import { useEffetti } from './effetti';
 
+const T = (settore: Freccetta['settore']): Freccetta => ({ settore, moltiplicatore: 3 });
+const D = (settore: Freccetta['settore']): Freccetta => ({ settore, moltiplicatore: 2 });
+
 /** Ogni festa con un punteggio di esempio, nell'ordine della scala (dalla più piccola). */
-const ESEMPI: { livello: LivelloFesta; punteggio: number; nome: string }[] = [
+const ESEMPI: { livello: LivelloFesta; punteggio: number; nome: string; freccette?: Freccetta[] }[] = [
   { livello: '90', punteggio: 95, nome: '1 · Punteggio 90+' },
   { livello: '120', punteggio: 125, nome: '2 · Punteggio 120+' },
-  { livello: 'co70', punteggio: 76, nome: '3 · Chiusura 70+' },
+  { livello: 'co70', punteggio: 76, nome: '3 · Chiusura 70+', freccette: [T(20), D(8)] },
   { livello: '140', punteggio: 140, nome: '4 · Punteggio 140+' },
-  { livello: 'co90', punteggio: 96, nome: '5 · Chiusura 90+' },
+  { livello: 'co90', punteggio: 96, nome: '5 · Chiusura 90+', freccette: [T(20), D(18)] },
   { livello: '160', punteggio: 165, nome: '6 · Punteggio 160+' },
-  { livello: 'co100', punteggio: 116, nome: '7 · Chiusura 100+' },
-  { livello: 'co120', punteggio: 141, nome: '8 · Chiusura 120+' },
+  { livello: 'co100', punteggio: 116, nome: '7 · Chiusura 100+', freccette: [T(20), T(16), D(4)] },
+  { livello: 'co120', punteggio: 141, nome: '8 · Chiusura 120+', freccette: [T(20), T(19), D(12)] },
   { livello: '180', punteggio: 180, nome: '9 · 180' },
   { livello: 'bigfish', punteggio: 170, nome: '10 · Big Fish' },
 ];
@@ -22,14 +26,14 @@ const ESEMPI: { livello: LivelloFesta; punteggio: number; nome: string }[] = [
 /** Schermata di prova: fa partire ogni animazione con un tocco. */
 export default function AnteprimaFeste() {
   const { livello } = useLocalSearchParams<{ livello?: string }>();
-  const [festa, setFesta] = useState<{ livello: LivelloFesta; punteggio: number; n: number } | null>(null);
+  const [festa, setFesta] = useState<{ livello: LivelloFesta; punteggio: number; freccette?: Freccetta[]; n: number } | null>(null);
   const effetti = useEffetti();
   const colore = coloriGiocatori[0];
 
   const avvia = (l: LivelloFesta) => {
     const e = ESEMPI.find((x) => x.livello === l);
     if (!e) return;
-    setFesta({ livello: e.livello, punteggio: e.punteggio, n: Date.now() });
+    setFesta({ livello: e.livello, punteggio: e.punteggio, freccette: e.freccette, n: Date.now() });
     effetti(e.livello);
   };
 
@@ -52,7 +56,7 @@ export default function AnteprimaFeste() {
           </Pressable>
         ))}
       </ScrollView>
-      {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={colore} onFine={() => setFesta(null)} />}
+      {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={colore} freccette={festa.freccette} onFine={() => setFesta(null)} />}
     </View>
   );
 }

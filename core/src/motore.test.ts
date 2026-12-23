@@ -131,11 +131,11 @@ describe('motore X01', () => {
   });
 
   it('chi tira per primo: inizia lui e poi si alterna da lui', () => {
-    let p = scegliChiInizia(partita({ punteggioIniziale: 101, legPerSet: 3 }, ['anna', 'bruno', 'carla']), 'bruno');
+    let p = scegliChiInizia(partita({ punteggioIniziale: 170, legPerSet: 3 }, ['anna', 'bruno', 'carla']), 'bruno');
     expect(statoPartita(p).giocatoreDiTurnoId).toBe('bruno');
-    p = gioca(p, tot(101, { freccetteLanciate: 3 }));
+    p = gioca(p, tot(170, { freccetteLanciate: 3 }));
     expect(p.set[0].legs[1].iniziaGiocatoreId).toBe('carla');
-    p = gioca(p, tot(101, { freccetteLanciate: 3 }));
+    p = gioca(p, tot(170, { freccetteLanciate: 3 }));
     expect(p.set[0].legs[2].iniziaGiocatoreId).toBe('anna');
   });
 
