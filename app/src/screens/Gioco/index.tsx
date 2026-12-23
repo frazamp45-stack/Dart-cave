@@ -292,8 +292,8 @@ function partitaDiProva(): Partita {
     id: nuovoId(),
     impostazioni: { punteggioIniziale: 501, legPerSet: 2, setPerPartita: 1, formatoScelto: 'alMeglioDi' },
     giocatori: [
-      { id: nuovoId(), nome: 'Giocatore 1' },
-      { id: nuovoId(), nome: 'Giocatore 2' },
+      { id: nuovoId(), nome: 'Francesco' },
+      { id: nuovoId(), nome: 'Alessio' },
     ],
   });
 }

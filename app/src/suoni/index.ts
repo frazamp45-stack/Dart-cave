@@ -49,14 +49,37 @@ function cartellaSuoni(): Directory {
   return d;
 }
 
+function salvateWeb(): ImpostazioniSuoni {
+  try {
+    // Un audio di una visita precedente non si apre più: lo si toglie.
+    return JSON.parse(globalThis.localStorage?.getItem(CHIAVE_WEB) ?? '{}', (_, v) =>
+      typeof v?.uri === 'string' && !ancoraBuoni.has(v.uri) ? undefined : v,
+    ) as ImpostazioniSuoni;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * L'anteprima web può avere già dentro gli audio del presentatore
+ * (`anteprima-web.py --audio`): la pagina ne elenca gli indirizzi in
+ * `__dcAudio`. Quelli scelti a mano vincono.
+ */
+function conPreinstallati(suoni: ImpostazioniSuoni): ImpostazioniSuoni {
+  const indirizzi = (globalThis as { __dcAudio?: string[] }).__dcAudio ?? [];
+  const tutti: ImpostazioniSuoni = { ...suoni, voci: { ...suoni.voci } };
+  for (const uri of indirizzi) {
+    const nome = uri.slice(uri.lastIndexOf('/') + 1);
+    const posto = abbinaFile(nome);
+    if (posto?.tipo === 'evento') tutti[posto.evento] ??= { uri, nome };
+    else if (posto) tutti.voci![posto.chi] = { [posto.quale]: { uri, nome }, ...tutti.voci![posto.chi] };
+  }
+  return tutti;
+}
+
 export async function caricaImpostazioniSuoni(): Promise<ImpostazioniSuoni> {
   try {
-    if (web) {
-      // Un audio di una visita precedente non si apre più: lo si toglie.
-      return JSON.parse(globalThis.localStorage?.getItem(CHIAVE_WEB) ?? '{}', (_, v) =>
-        typeof v?.uri === 'string' && v.uri.startsWith('blob:') && !ancoraBuoni.has(v.uri) ? undefined : v,
-      ) as ImpostazioniSuoni;
-    }
+    if (web) return conPreinstallati(salvateWeb());
     const f = fileImpostazioni();
     if (!f.exists) return {};
     return JSON.parse(await f.text()) as ImpostazioniSuoni;
