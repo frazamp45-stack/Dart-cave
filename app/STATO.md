@@ -32,8 +32,10 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 
 - **M4** Creazione, modifica e cancellazione con conferma, colore e soprannome. Le modifiche conservano ID e audio. Lo storico mantiene i nomi originali.
 
+- **M5** Selezione dei profili in ordine, 501/301/170, leg e set nei due formati. La scelta iniziale avviene in Gioco dopo il salvataggio.
+
 ## 📋 Da fare
-- Compiti M5–M7 dell'amico
+- Compiti M6–M7 dell'amico
 - Suoni scelti dal telefono, canzoni di ingresso, prematch: fatti (Claude), vedi sotto
 
 ## M1 — Componenti in `src/ui/`
