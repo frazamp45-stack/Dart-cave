@@ -3,6 +3,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import { nuovoId, type AudioLocale } from '@dartcave/core';
+import { precaricaWeb, suonaWeb } from './audioWeb';
 import { abbinaFile, chiaveNome, type EventoPresentatore } from './abbina';
 
 /**
@@ -74,6 +75,10 @@ function conPreinstallati(suoni: ImpostazioniSuoni): ImpostazioniSuoni {
     if (posto?.tipo === 'evento') tutti[posto.evento] ??= { uri, nome };
     else if (posto) tutti.voci![posto.chi] = { [posto.quale]: { uri, nome }, ...tutti.voci![posto.chi] };
   }
+  precaricaWeb([
+    ...Object.entries(tutti).flatMap(([chiave, a]) => (chiave === 'voci' ? [] : [(a as AudioLocale).uri])),
+    ...Object.values(tutti.voci!).flatMap((v) => [v.nome, v.inizia].flatMap((a) => (a ? [a.uri] : []))),
+  ]);
   return tutti;
 }
 
@@ -172,6 +177,7 @@ export function eliminaAudio(audio: AudioLocale | undefined): void {
 // ---------------------------------------------------------------------------
 
 let corrente: AudioPlayer | null = null;
+let fermaWeb: (() => void) | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let modoImpostato = false;
 
@@ -181,6 +187,18 @@ let modoImpostato = false;
  */
 export function suona(audio: AudioLocale, opzioni: { massimoMs?: number; allaFine?: () => void } = {}): void {
   ferma();
+  if (web) {
+    let finito = false;
+    const fine = () => {
+      if (finito) return;
+      finito = true;
+      ferma();
+      opzioni.allaFine?.();
+    };
+    fermaWeb = suonaWeb(audio.uri, fine);
+    if (opzioni.massimoMs) timer = setTimeout(fine, opzioni.massimoMs);
+    return;
+  }
   if (!modoImpostato) {
     modoImpostato = true;
     // Su iPhone suona anche con il tasto silenzioso attivo.
@@ -196,7 +214,8 @@ export function suona(audio: AudioLocale, opzioni: { massimoMs?: number; allaFin
     opzioni.allaFine?.();
   };
   player.addListener('playbackStatusUpdate', (stato) => {
-    if (stato.didJustFinish) fine();
+    // Un file che non si apre non deve bloccare la fila.
+    if (stato.didJustFinish || stato.error) fine();
   });
   player.play();
   if (opzioni.massimoMs) timer = setTimeout(fine, opzioni.massimoMs);
@@ -223,6 +242,8 @@ export function suonaInFila(audio: (AudioLocale | undefined)[], opzioni: { massi
 export function ferma(): void {
   if (timer) clearTimeout(timer);
   timer = undefined;
+  fermaWeb?.();
+  fermaWeb = undefined;
   const p = corrente;
   corrente = null;
   if (p) {

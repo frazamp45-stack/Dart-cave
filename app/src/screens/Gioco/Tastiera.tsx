@@ -21,6 +21,8 @@ interface Props {
   aiDoppi: boolean;
   /** Tre freccette fuori (o tutte quelle rimaste nel turno). */
   onMancatoTre: () => void;
+  /** Schermo molto basso: numeri più piccoli. */
+  piccola: boolean;
 }
 
 const RAPIDI = [26, 41, 45, 60, 81, 85, 100, 140, 180];
@@ -93,7 +95,7 @@ function Tasto({ testo, onPress, stile, testoStile, etichetta, disabilitato }: {
   );
 }
 
-function TastieraFreccette({ colore, onFreccetta, onAnnulla, aiDoppi, onMancatoTre, freccette }: Props) {
+function TastieraFreccette({ colore, onFreccetta, onAnnulla, aiDoppi, onMancatoTre, freccette, piccola }: Props) {
   const [molt, setMolt] = useState<Moltiplicatore>(1);
   const tira = (settore: Settore, m: Moltiplicatore = molt) => {
     onFreccetta({ settore, moltiplicatore: settore === 0 ? 1 : m });
@@ -105,8 +107,8 @@ function TastieraFreccette({ colore, onFreccetta, onAnnulla, aiDoppi, onMancatoT
     </Pressable>
   );
   return (
-    <View>
-      <View style={stili.riga}>
+    <View style={stili.tasti}>
+      <View style={[stili.riga, stili.schede]}>
         {scheda(1, 'Singolo')}
         {scheda(2, 'Doppio')}
         {scheda(3, 'Triplo')}
@@ -118,15 +120,15 @@ function TastieraFreccette({ colore, onFreccetta, onAnnulla, aiDoppi, onMancatoT
         </Pressable>
       </View>
       {NUMERI.map((r) => (
-        <View key={r[0]} style={stili.riga}>
+        <View key={r[0]} style={[stili.riga, stili.fila]}>
           {r.map((n) => (
-            <Tasto key={n} testo={String(n)} onPress={() => tira(n)} />
+            <Tasto key={n} testo={String(n)} onPress={() => tira(n)} testoStile={piccola ? stili.testoPiccolo : undefined} />
           ))}
         </View>
       ))}
-      <View style={stili.riga}>
+      <View style={[stili.riga, stili.fila]}>
         <Tasto testo="↶" etichetta="ANNULLA" onPress={onAnnulla} />
-        <Tasto testo="MANCATO" etichetta="MISS" onPress={() => tira(0)} stile={{ flex: 2 }} testoStile={{ fontSize: 30 }} />
+        <Tasto testo="MANCATO" etichetta="MISS" onPress={() => tira(0)} stile={{ flex: 2 }} testoStile={{ fontSize: piccola ? 24 : 30 }} />
         {aiDoppi && (
           <Tasto
             testo={freccette.length === 0 ? 'MANCATO ×3' : `MANCATO ×${3 - freccette.length}`}
@@ -147,13 +149,13 @@ function TastieraTotale({ valore, onCambiaValore, onAnnulla, colore, aiDoppi, on
     if (Number(nuovo) <= 180) onCambiaValore(nuovo);
   };
   return (
-    <View>
+    <View style={stili.tasti}>
       {aiDoppi ? (
         <Pressable accessibilityRole="button" accessibilityLabel="MISS3" onPress={onMancatoTre} style={({ pressed }) => [stili.mancatoTre, { backgroundColor: colore }, pressed && { opacity: 0.7 }]}>
           <Text style={[stili.mancatoTreTesto, { color: testoSu(colore) }]}>MANCATO ×3</Text>
         </Pressable>
       ) : (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={stili.rapidi} keyboardShouldPersistTaps="always">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={stili.rapidiFascia} contentContainerStyle={stili.rapidi} keyboardShouldPersistTaps="always">
         {RAPIDI.map((n) => (
           <Pressable key={n} accessibilityRole="button" accessibilityLabel={`Rapido ${n}`} onPress={() => onCambiaValore(String(n))} style={({ pressed }) => [stili.rapido, { borderColor: colore }, pressed && { backgroundColor: colore }]}>
             <Text style={stili.rapidoTesto}>{n}</Text>
@@ -166,13 +168,13 @@ function TastieraTotale({ valore, onCambiaValore, onAnnulla, colore, aiDoppi, on
         ['4', '5', '6'],
         ['7', '8', '9'],
       ].map((r) => (
-        <View key={r[0]} style={stili.riga}>
+        <View key={r[0]} style={[stili.riga, stili.fila]}>
           {r.map((c) => (
             <Tasto key={c} testo={c} onPress={() => aggiungi(c)} />
           ))}
         </View>
       ))}
-      <View style={stili.riga}>
+      <View style={[stili.riga, stili.fila]}>
         <Tasto testo="↶" etichetta="ANNULLA" onPress={onAnnulla} />
         <Tasto testo="0" onPress={() => aggiungi('0')} />
         <Tasto testo="⌫" etichetta="Cancella" onPress={() => onCambiaValore(valore.slice(0, -1))} disabilitato={!valore} />
@@ -182,7 +184,12 @@ function TastieraTotale({ valore, onCambiaValore, onAnnulla, colore, aiDoppi, on
 }
 
 const stili = StyleSheet.create({
-  contenitore: { gap: spazi.s },
+  // Riempie lo spazio che resta: le file di tasti si stringono fino a 34 punti.
+  contenitore: { gap: spazi.s, flex: 1, maxHeight: 400 },
+  tasti: { flex: 1 },
+  fila: { flex: 1, minHeight: 34, maxHeight: 60 },
+  schede: { flexShrink: 0 },
+  rapidiFascia: { flexGrow: 0, flexShrink: 0 },
   barra: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: raggio.bottone, padding: 6, minHeight: 64 },
   cambio: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: '#E3E3E3' },
   cambioTesto: { fontFamily: caratteri.titolo, fontSize: 22, color: colori.testoSuChiaro },
@@ -196,8 +203,9 @@ const stili = StyleSheet.create({
   riga: { flexDirection: 'row' },
   scheda: { flex: 1, height: 52, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
   schedaTesto: { color: colori.testoTenue, fontWeight: '700', fontSize: 15, textAlign: 'center', lineHeight: 17 },
-  tasto: { flex: 1, height: 60, alignItems: 'center', justifyContent: 'center', borderColor: colori.linea, borderTopWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth },
+  tasto: { flex: 1, alignItems: 'center', justifyContent: 'center', borderColor: colori.linea, borderTopWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth },
   tastoTesto: { fontFamily: caratteri.titolo, fontSize: 38, color: colori.testo },
+  testoPiccolo: { fontSize: 28 },
   rapidi: { gap: spazi.s, paddingVertical: 4 },
   rapido: { borderWidth: 2, borderRadius: raggio.bottone, paddingHorizontal: 14, paddingVertical: 4 },
   mancatoTre: { borderRadius: raggio.bottone, height: 40, alignItems: 'center', justifyContent: 'center' },

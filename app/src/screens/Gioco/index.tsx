@@ -30,7 +30,7 @@ import { colori, coloriGiocatori, caratteri, raggio, spazi } from '@/ui/tema';
 import { DomandaChiusura, type RispostaChiusura } from './DomandaChiusura';
 import { useEffetti } from './effetti';
 import { DURATE, Festa, livelloFesta, type LivelloFesta } from './Festa';
-import { SchedeGiocatori, type DatiScheda } from './SchedeGiocatori';
+import { SchedeGiocatori, type DatiScheda, type Densita } from './SchedeGiocatori';
 import { Tastiera, type Modo } from './Tastiera';
 
 /**
@@ -55,6 +55,9 @@ export default function GiocoSchermata() {
   const [storico, setStorico] = useState<Partita[]>([]);
   const [impulso, setImpulso] = useState<{ id: string; n: number } | null>(null);
   const effetti = useEffetti();
+  // Quanto spazio c'è davvero: sugli schermi più bassi schede e tasti si stringono.
+  const [altezza, setAltezza] = useState(0);
+  const densita: Densita = altezza >= 750 || altezza === 0 ? 'comoda' : altezza >= 560 ? 'compatta' : 'minima';
 
   // Profili (colore e canzone di ingresso) e suoni scelti dal telefono.
   useEffect(() => {
@@ -214,12 +217,12 @@ export default function GiocoSchermata() {
   return (
     <SafeAreaView edges={['bottom']} style={stili.schermo}>
       <Stack.Screen options={{ title: formato, headerShown: !mostraPrematch && !mostraChiInizia }} />
-      <View style={stili.colonna}>
-        <View style={{ gap: spazi.m }}>
-          <Text style={stili.dettaglio}>{dettaglio}</Text>
-          <SchedeGiocatori schede={schede} attivoId={attivoId} mostraSet={imp.setPerPartita > 1} impulso={impulso} />
+      <View style={[stili.colonna, densita !== 'comoda' && { gap: spazi.s }]} onLayout={(e) => setAltezza(e.nativeEvent.layout.height)}>
+        <View style={{ gap: densita === 'comoda' ? spazi.m : spazi.s }}>
+          {densita !== 'minima' && <Text style={stili.dettaglio}>{dettaglio}</Text>}
+          <SchedeGiocatori densita={densita} schede={schede} attivoId={attivoId} mostraSet={imp.setPerPartita > 1} impulso={impulso} />
           <View style={stili.turno}>
-            <Text style={[stili.tocca, { color: coloreAttivo, fontSize: nomeAttivo.length > 9 ? 30 : 38 }]} numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={[stili.tocca, { color: coloreAttivo, fontSize: densita !== 'comoda' ? 28 : nomeAttivo.length > 9 ? 30 : 38 }]} numberOfLines={1} adjustsFontSizeToFit>
               {(finita ? `VINCE ${nomeAttivo}!` : `TOCCA A ${nomeAttivo}!`).toUpperCase()}
             </Text>
             {chiusura && (
@@ -251,6 +254,7 @@ export default function GiocoSchermata() {
           errore={errore}
           aiDoppi={!finita && rimanenteAttivo <= 50 && eChiudibile(rimanenteAttivo)}
           onMancatoTre={mancatoTre}
+          piccola={densita === 'minima'}
         />
       </View>
 
