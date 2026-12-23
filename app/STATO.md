@@ -34,8 +34,10 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 
 - **M5** Selezione dei profili in ordine, 501/301/170, leg e set nei due formati. La scelta iniziale avviene in Gioco dopo il salvataggio.
 
+- **M6** Storico ordinato per data di creazione, ricerca per nome storico, filtro per stato, ripresa locale e accesso ai riepiloghi.
+
 ## 📋 Da fare
-- Compiti M6–M7 dell'amico
+- Compito M7 dell'amico
 - Suoni scelti dal telefono, canzoni di ingresso, prematch: fatti (Claude), vedi sotto
 
 ## M1 — Componenti in `src/ui/`
