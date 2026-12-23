@@ -14,7 +14,7 @@ accetta file o cartelle che iniziano con "_":
 Se ricarichi la pagina si riparte dalla Home.
 
 Con --audio mette nell'anteprima anche gli audio del presentatore (nomi come in
-src/suoni/abbina.ts). La cartella deve stare FUORI dal repo, che è pubblico.
+src/suoni/abbina.ts, in .mp3: gli artifact rifiutano .m4a). La cartella deve stare FUORI dal repo, che è pubblico.
 """
 import glob
 import json
