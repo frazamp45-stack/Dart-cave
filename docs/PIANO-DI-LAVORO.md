@@ -1,7 +1,7 @@
 # Piano di lavoro
 
 Obiettivo della prima fase: **un'app che funziona in locale** (stesso telefono, più giocatori) con partite 501/301/170 double out e le prime statistiche.
-Ci lavorano **Claude e l'amico in contemporanea**, su parti separate. L'online viene dopo.
+Ci lavorano **Claude e l'amico in contemporanea**, su parti separate. La fase 2 è in collaudo.
 
 Legenda: 🤖 Claude · 🧑‍💻 Amico · 🎯 Fra · ⛓️ dipende da
 
@@ -57,9 +57,9 @@ Appena sono su `main`, si parte in due.
 
 Finché una parte non è pronta, si usa una versione finta (dati di esempio) per non bloccarsi.
 
-## Fase 2 e 3 (dopo)
+## Fasi 2 e 3
 
-- Online con Supabase (`online/`) 🧑‍💻
+- ✅ [Online con Supabase](../online/STATO.md) 🧑‍💻 Account, amici, partite 1 contro 1 e sincronizzazione. Restano le conferme e-mail esterne e la prova su due telefoni.
 - Statistiche avanzate e confronto contro ogni amico (`stats/`) 🤖
 - Wrapped di fine anno (`wrapped/`) 🤖, con la lista delle card scelta da 🎯
 - Pubblicazione su App Store e Play Store

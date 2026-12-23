@@ -49,6 +49,7 @@ _Ultimo aggiornamento: 23 dicembre 2026_
 - **M5** Configurazione delle partite locali
 - **M6** Storico con filtri e riepiloghi
 - **M7** Statistiche e classifica locale
+- **Fase 2** [Multiplayer privato](online/STATO.md) con account, amici, partite e statistiche online su Supabase Free.
 
 ### 🔨 In corso
 - (niente per ora)
@@ -57,6 +58,6 @@ _Ultimo aggiornamento: 23 dicembre 2026_
 Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
 - 🤖 Claude: andamento nel tempo per i grafici, poi Wrapped
-- 🧑‍💻 Amico: verifica su dispositivo e multiplayer online in fase 2
+- 🧑‍💻 Amico: configurazione e-mail esterne e prova online su due dispositivi
 - 🎯 Fra: screenshot di Target (F1), stile (F2), lista statistiche (F3), test con Expo Go (F4)
-- Dopo: online, Wrapped
+- Dopo: Wrapped
