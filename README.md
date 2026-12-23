@@ -48,6 +48,8 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 
 - **M4** Profili locali
 
+- **M5** Configurazione delle partite locali
+
 ### 🔨 In corso
 - (niente per ora)
 
@@ -55,6 +57,6 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
 - 🤖 Claude: andamento nel tempo per i grafici, poi Wrapped
-- 🧑‍💻 Amico: Nuova partita (M5), Storico (M6), Statistiche (M7)
+- 🧑‍💻 Amico: Storico (M6), Statistiche (M7)
 - 🎯 Fra: screenshot di Target (F1), stile (F2), lista statistiche (F3), test con Expo Go (F4)
 - Dopo: online, Wrapped

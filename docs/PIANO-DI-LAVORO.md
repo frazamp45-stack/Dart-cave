@@ -36,7 +36,7 @@ Appena sono su `main`, si parte in due.
 | ✅ M2 | Salvataggio sul telefono con SQLite: giocatori e partite (funzioni `salvaPartita`, `elencoPartite`, `salvaGiocatore`, ...) | A2 | `app/src/storage/` |
 | ✅ M3 | Home e ripresa delle partite locali | M1, M2, C1, C3, C4 | `app/src/screens/Home/` |
 | ✅ M4 | Schermata Giocatori: crea, rinomina, elimina, scegli il colore e il soprannome (campi `colore` e `soprannome` del giocatore: partita e prematch li usano già) | M1, M2 | `app/src/screens/Giocatori/` |
-| M5 | Schermata Nuova partita: scegli giocatori, 501/301/170, set e leg, chi inizia | M1, M2 | `app/src/screens/NuovaPartita/` |
+| ✅ M5 | Schermata Nuova partita: scegli giocatori, 501/301/170, set e leg, chi inizia | M1, M2 | `app/src/screens/NuovaPartita/` |
 | M6 | Schermata Storico partite | M2 | `app/src/screens/Storico/` |
 | M7 | Schermata Statistiche (grafica, usa le funzioni di `stats/`) | M1, C5 | `app/src/screens/Statistiche/` |
 
