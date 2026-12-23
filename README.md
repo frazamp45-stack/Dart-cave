@@ -28,14 +28,14 @@ Chi fa cosa e in che ordine: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md
 
 ## Stato generale
 
-_Ultimo aggiornamento: 19 dicembre 2026_
+_Ultimo aggiornamento: 23 dicembre 2026_
 
 ### ✅ Fatto
 - Repository creato con la struttura delle cartelle
 - File `STATO.md` per ogni parte
 - Guida alla collaborazione
 - Piano di lavoro con i compiti divisi tra Claude, l'amico e Fra
-- **A1** Progetto Expo con navigazione tra tutte le schermate (segnaposto)
+- **A1** Progetto Expo con navigazione tra le schermate
 - **A2** Formato dati condiviso (`core/src/types.ts`)
 - **C1** Motore di gioco 501/301/170 double out con set e leg
 - **C2** Suggerimenti di chiusura
@@ -45,12 +45,10 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 - **M1** Componenti grafici riutilizzabili con il tema provvisorio La Caverna (F2 da confermare)
 - **M2** Salvataggio locale di giocatori e partite con SQLite (`app/src/storage/`)
 - **M3** Home con ripresa delle partite locali, ultimo riepilogo e navigazione
-
 - **M4** Profili locali
-
 - **M5** Configurazione delle partite locali
-
 - **M6** Storico con filtri e riepiloghi
+- **M7** Statistiche e classifica locale
 
 ### 🔨 In corso
 - (niente per ora)
@@ -59,6 +57,6 @@ _Ultimo aggiornamento: 19 dicembre 2026_
 Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
 - 🤖 Claude: andamento nel tempo per i grafici, poi Wrapped
-- 🧑‍💻 Amico: Statistiche (M7)
+- 🧑‍💻 Amico: verifica su dispositivo e multiplayer online in fase 2
 - 🎯 Fra: screenshot di Target (F1), stile (F2), lista statistiche (F3), test con Expo Go (F4)
 - Dopo: online, Wrapped

@@ -38,7 +38,7 @@ Appena sono su `main`, si parte in due.
 | ✅ M4 | Schermata Giocatori: crea, rinomina, elimina, scegli il colore e il soprannome (campi `colore` e `soprannome` del giocatore: partita e prematch li usano già) | M1, M2 | `app/src/screens/Giocatori/` |
 | ✅ M5 | Schermata Nuova partita: scegli giocatori, 501/301/170, set e leg, chi inizia | M1, M2 | `app/src/screens/NuovaPartita/` |
 | ✅ M6 | Schermata Storico partite | M2 | `app/src/screens/Storico/` |
-| M7 | Schermata Statistiche (grafica, usa le funzioni di `stats/`) | M1, C5 | `app/src/screens/Statistiche/` |
+| ✅ M7 | Schermata Statistiche (grafica, usa le funzioni di `stats/`) | M1, C5 | `app/src/screens/Statistiche/` |
 
 ### 🎯 Fra
 
