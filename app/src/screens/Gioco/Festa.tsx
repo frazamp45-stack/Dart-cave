@@ -4,6 +4,7 @@ import { suggerisciChiusura, type Freccetta as DatiFreccetta } from '@dartcave/c
 import { colori, caratteri, coloriGiocatori, testoSu } from '@/ui/tema';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { Bersaglio, Freccetta, puntoFreccetta } from './Bersaglio';
+import { freccettePerTotale } from './freccettePerTotale';
 
 export type LivelloFesta = '90' | '120' | '140' | '160' | 'co70' | 'co90' | 'co100' | 'co120' | 'bigfish' | '180';
 
@@ -28,23 +29,39 @@ export function livelloFesta(punteggio: number, chiusura: boolean): LivelloFesta
   return null;
 }
 
-/** Durata di ogni festa, in millisecondi: più è importante, più dura. */
+/**
+ * La scala unica, dalla festa più piccola alla più grande. Punteggi e
+ * chiusure stanno sulla stessa scala: ogni gradino aggiunge qualcosa al
+ * precedente e dura un po' di più.
+ */
+export const SCALA: LivelloFesta[] = ['90', '120', 'co70', '140', 'co90', '160', 'co100', 'co120', '180', 'bigfish'];
+
+/** Durata di ogni festa, in millisecondi: cresce lungo la scala. */
 export const DURATE: Record<LivelloFesta, number> = {
-  '90': 1500,
-  '120': 1200,
-  '140': 2100,
-  '160': 2300,
-  co70: 1800,
-  co90: 2100,
-  co100: 2500,
-  co120: 2900,
+  '90': 2000,
+  '120': 2150,
+  co70: 2250,
+  '140': 2400,
+  co90: 2500,
+  '160': 2600,
+  co100: 2750,
+  co120: 3000,
+  '180': 3200,
   bigfish: 4600,
-  '180': 2800,
 };
 
-/** Stelle, raggio dell'esplosione e grandezza della scritta per i livelli "a stelle". */
-const STELLE: Partial<Record<LivelloFesta, { quante: number; raggio: number; scritta: number; anelli: number }>> = {
-  '120': { quante: 18, raggio: 160, scritta: 72, anelli: 0 },
+/**
+ * Cosa si aggiunge a ogni gradino. Tutte (tranne 160+ e Big Fish, che hanno
+ * la loro scena) partono dalle freccette che arrivano sul bersaglio.
+ */
+const GRADINI: Partial<Record<LivelloFesta, { titolo?: string; anelli: number; stelle: number; festoni: number; scritta: number; lampo?: boolean }>> = {
+  '90': { anelli: 0, stelle: 0, festoni: 24, scritta: 64 },
+  '120': { anelli: 0, stelle: 18, festoni: 24, scritta: 70 },
+  co70: { titolo: 'CHECKOUT', anelli: 0, stelle: 18, festoni: 0, scritta: 54 },
+  '140': { anelli: 1, stelle: 26, festoni: 32, scritta: 78 },
+  co90: { titolo: 'CHECKOUT', anelli: 1, stelle: 26, festoni: 0, scritta: 58 },
+  co100: { titolo: 'TON CHECKOUT', anelli: 1, stelle: 34, festoni: 32, scritta: 48, lampo: true },
+  co120: { titolo: 'HIGH FINISH', anelli: 2, stelle: 46, festoni: 40, scritta: 64, lampo: true },
 };
 
 interface Props {
@@ -74,41 +91,36 @@ export function Festa({ livello, punteggio, colore, freccette, numeroFreccette, 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {livello === '180' ? (
-        <Lancio colore={colore} freccette={[T20, T20, T20]} evidenzia={[T20]} scritta="180!" />
+        <>
+          <Lancio colore={colore} freccette={[T20, T20, T20]} evidenzia={[T20]} coloreEvidenza={colore} scritta="180!" sparisceDopo={durata - 450} />
+          <StelleRitardate colore={colore} quante={56} ritardo={1100} />
+          <CoriandoliRitardati colore={colore} quanti={50} ritardo={1100} />
+        </>
       ) : livello === '160' ? (
         <>
           <Velo durata={durata} />
           <Aletta colore={colore} />
         </>
-      ) : livello === '140' ? (
-        <>
-          <Velo durata={durata} />
-          <Cifre testo={String(punteggio)} colore={colore} />
-        </>
-      ) : livello === '90' ? (
-        <>
-          <Coriandoli colore={colore} />
-          <Stelle quante={12} colore={colore} raggio={130} />
-          <Scritta testo={`${punteggio}!`} colore={colore} dimensione={64} />
-        </>
       ) : livello === 'bigfish' ? (
         <>
-          <Lancio colore={colore} freccette={[T20, T20, BULL]} evidenzia={[T20, BULL]} sparisceDopo={1150} />
+          <Lancio colore={colore} freccette={[T20, T20, BULL]} evidenzia={[T20, BULL]} coloreEvidenza={colore} sparisceDopo={1150} />
           <Pesca colore={colore} ritardo={1250} />
         </>
-      ) : livello === 'co70' || livello === 'co90' || livello === 'co100' || livello === 'co120' ? (
-        <Chiusura livello={livello} punteggio={punteggio} colore={colore} freccette={freccette} numeroFreccette={numeroFreccette} />
       ) : (
-        <>
-          {Array.from({ length: STELLE[livello]!.anelli }, (_, i) => (
-            <Anello key={i} colore={colore} ritardo={i * 220} />
-          ))}
-          <Stelle quante={STELLE[livello]!.quante} colore={colore} raggio={STELLE[livello]!.raggio} />
-          <Scritta testo={`${punteggio}!`} colore={colore} dimensione={STELLE[livello]!.scritta} />
-        </>
+        <Colpo livello={livello} punteggio={punteggio} colore={colore} freccette={freccette} numeroFreccette={numeroFreccette} />
       )}
     </View>
   );
+}
+
+/** I festoni, ma solo dopo `ritardo` ms (quando arriva l'ultima freccetta). */
+function CoriandoliRitardati({ colore, quanti, ritardo }: { colore: string; quanti: number; ritardo: number }) {
+  const [via, setVia] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setVia(true), ritardo);
+    return () => clearTimeout(t);
+  }, [ritardo]);
+  return via ? <Coriandoli colore={colore} quanti={quanti} /> : null;
 }
 
 /** Festoni: coriandoli e stelle filanti colorati che cadono dall'alto. */
@@ -270,124 +282,36 @@ function Aletta({ colore }: { colore: string }) {
 }
 
 /**
- * 140+: tre freccette si piantano una per cifra nel punteggio. Ogni cifra
- * compare al colpo con un tremolio, poi tutto sparisce insieme.
+ * Punteggi 90+, 120+, 140+ e chiusure 70+, 90+, 100+, 120+: le freccette
+ * del turno volano sul bersaglio e le zone colpite si accendono del colore
+ * del giocatore. Poi, secondo il gradino, anelli, stelle, festoni e lampo.
  */
-function Cifre({ testo, colore }: { testo: string; colore: string }) {
-  const { width: W, height: H } = useWindowDimensions();
-  const cifre = testo.split('');
-  const dimensione = Math.min(190, (W * 0.86) / (cifre.length * 0.56));
-  const larghezzaCifra = dimensione * 0.56;
-  const sinistra = (W - larghezzaCifra * cifre.length) / 2;
-  const alto = H * 0.42 - dimensione / 2;
-  const colpi = useRef(cifre.map(() => new Animated.Value(0))).current;
-  const via = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.sequence([
-      Animated.stagger(
-        330,
-        colpi.map((c) => Animated.timing(c, { toValue: 1, duration: 620, easing: Easing.linear, useNativeDriver: true })),
-      ),
-      Animated.delay(450),
-      Animated.timing(via, { toValue: 1, duration: 300, useNativeDriver: true }),
-    ]).start();
-  }, [colpi, via]);
-
-  const lunghezza = dimensione * 1.05;
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, { opacity: via.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
-      {cifre.map((c, i) => {
-        const v = colpi[i];
-        // 0–0.4 volo, 0.4 colpo, poi tremolio fino a 1.
-        const vola = v.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' });
-        const vibra = v.interpolate({ inputRange: [0.4, 0.5, 0.6, 0.7, 0.8, 1], outputRange: [0, 7, -6, 4, -2, 0], extrapolate: 'clamp' });
-        const x = sinistra + larghezzaCifra * i + larghezzaCifra / 2;
-        const y = alto + dimensione * 0.55;
-        return (
-          <View key={i} style={StyleSheet.absoluteFill}>
-            <Animated.Text
-              style={[
-                stili.scritta,
-                {
-                  position: 'absolute',
-                  left: sinistra + larghezzaCifra * i,
-                  top: alto,
-                  width: larghezzaCifra,
-                  fontSize: dimensione,
-                  lineHeight: dimensione * 1.05,
-                  color: colore,
-                  opacity: v.interpolate({ inputRange: [0, 0.39, 0.4], outputRange: [0, 0, 1], extrapolate: 'clamp' }),
-                  transform: [
-                    { translateX: vibra },
-                    { scale: v.interpolate({ inputRange: [0.4, 0.5, 1], outputRange: [1.35, 0.95, 1], extrapolate: 'clamp' }) },
-                  ],
-                },
-              ]}
-            >
-              {c}
-            </Animated.Text>
-            {/* La freccetta: la punta è al centro del contenitore, il corpo va in basso a destra. */}
-            <Animated.View
-              style={{
-                position: 'absolute',
-                left: x - lunghezza,
-                top: y - 17,
-                width: lunghezza * 2,
-                height: 34,
-                transform: [
-                  { translateX: vola.interpolate({ inputRange: [0, 1], outputRange: [W * 0.55, 0] }) },
-                  { translateY: vola.interpolate({ inputRange: [0, 1], outputRange: [H * 0.8, 0] }) },
-                  { translateX: vibra.interpolate({ inputRange: [-7, 7], outputRange: [-3, 3] }) },
-                  { rotate: '-125deg' },
-                ],
-              }}
-            >
-              <Svg width={lunghezza} height={34} viewBox="0 0 160 28">
-                <Path d="M 2 0 L 52 9 L 52 19 L 2 28 Q 12 14 2 0 Z" fill={colore} stroke="#101114" strokeWidth={2.5} />
-                <Rect x={48} y={11} width={26} height={6} rx={2} fill="#2B2B2B" />
-                <Rect x={72} y={7} width={52} height={14} rx={5} fill="#B8C0C8" stroke="#1A1E23" strokeWidth={1.5} />
-                {[82, 92, 102, 112].map((k) => (
-                  <Rect key={k} x={k} y={8} width={2} height={12} fill="#00000040" />
-                ))}
-                <Path d="M 122 10 L 160 14 L 122 18 Z" fill="#D9DDE2" stroke="#1A1E23" strokeWidth={1} />
-              </Svg>
-            </Animated.View>
-          </View>
-        );
-      })}
-    </Animated.View>
-  );
-}
-
-/** Quanto è grande una chiusura: più è alta, più roba si vede. */
-const LIVELLI_CHIUSURA = {
-  co70: { anelli: 0, stelle: 0, titolo: 'CHECKOUT' },
-  co90: { anelli: 1, stelle: 0, titolo: 'CHECKOUT' },
-  co100: { anelli: 1, stelle: 30, titolo: 'TON CHECKOUT' },
-  co120: { anelli: 2, stelle: 46, titolo: 'HIGH FINISH' },
-} as const;
-
-/**
- * Chiusure 70+, 90+, 100+, 120+: le freccette del turno volano sul
- * bersaglio, il doppio finale si accende del colore del giocatore e compare
- * il punteggio chiuso. Più è alta la chiusura, più è grande la festa.
- */
-function Chiusura({ livello, punteggio, colore, freccette, numeroFreccette = 3 }: { livello: keyof typeof LIVELLI_CHIUSURA; punteggio: number; colore: string; freccette?: DatiFreccetta[]; numeroFreccette?: 1 | 2 | 3 }) {
-  const cfg = LIVELLI_CHIUSURA[livello];
-  // Le freccette vere se inserite una per una, altrimenti la chiusura consigliata
-  // con lo stesso numero di freccette (1, 2 o 3) che ha usato il giocatore.
-  const percorso = (freccette?.filter((f) => f.settore !== 0) ?? suggerisciChiusura(punteggio, numeroFreccette) ?? suggerisciChiusura(punteggio, 3) ?? []).slice(-3);
-  const doppio = percorso[percorso.length - 1];
+function Colpo({ livello, punteggio, colore, freccette, numeroFreccette = 3 }: { livello: LivelloFesta; punteggio: number; colore: string; freccette?: DatiFreccetta[]; numeroFreccette?: 1 | 2 | 3 }) {
+  const cfg = GRADINI[livello]!;
+  const chiusura = !!cfg.titolo;
+  const vere = freccette?.filter((f) => f.settore !== 0);
+  // Le freccette vere se inserite una per una; a totale, per una chiusura il
+  // percorso consigliato con lo stesso numero di freccette, per un punteggio
+  // tre freccette plausibili che fanno quel totale.
+  const percorso = (
+    vere && vere.length
+      ? vere
+      : chiusura
+        ? (suggerisciChiusura(punteggio, numeroFreccette) ?? suggerisciChiusura(punteggio, 3) ?? [])
+        : freccettePerTotale(punteggio)
+  ).slice(-3);
+  const evidenzia = chiusura ? percorso.slice(-1) : percorso;
   const tempoLancio = 150 + percorso.length * 280 + 200;
   return (
     <>
-      <Lancio colore={colore} freccette={percorso} evidenzia={doppio ? [doppio] : []} coloreEvidenza={colore} sparisceDopo={DURATE[livello] - 450} />
+      <Lancio colore={colore} freccette={percorso} evidenzia={evidenzia} coloreEvidenza={colore} sparisceDopo={DURATE[livello] - 450} lampo={!!cfg.lampo} />
+      {cfg.festoni > 0 && <CoriandoliRitardati colore={colore} quanti={cfg.festoni} ritardo={tempoLancio} />}
       <View style={stili.centro}>
         {Array.from({ length: cfg.anelli }, (_, i) => (
           <AnelloRitardato key={i} colore={colore} ritardo={tempoLancio + i * 220} />
         ))}
         {cfg.stelle > 0 && <StelleRitardate colore={colore} quante={cfg.stelle} ritardo={tempoLancio} />}
-        <Scritta testo={`${cfg.titolo} ${punteggio}!`} colore={colori.primario} dimensione={livello === 'co120' ? 64 : 54} ritardo={tempoLancio} basso />
+        <Scritta testo={chiusura ? `${cfg.titolo} ${punteggio}!` : `${punteggio}!`} colore={chiusura ? colori.primario : colore} dimensione={cfg.scritta} ritardo={tempoLancio} basso resta={Math.max(500, DURATE[livello] - tempoLancio - 800)} />
       </View>
     </>
   );
@@ -415,13 +339,13 @@ function AnelloRitardato({ colore, ritardo }: { colore: string; ritardo: number 
   return via ? <Anello colore={colore} ritardo={0} /> : null;
 }
 
-function Scritta({ testo, colore, dimensione, ritardo = 0, basso }: { testo: string; colore: string; dimensione: number; ritardo?: number; basso?: boolean | `${number}%` }) {
+function Scritta({ testo, colore, dimensione, ritardo = 0, basso, resta = 500 }: { testo: string; colore: string; dimensione: number; ritardo?: number; basso?: boolean | `${number}%`; resta?: number }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.sequence([
       Animated.delay(ritardo),
       Animated.spring(v, { toValue: 1, friction: 4, tension: 120, useNativeDriver: true }),
-      Animated.delay(500),
+      Animated.delay(resta),
       Animated.timing(v, { toValue: 2, duration: 350, useNativeDriver: true }),
     ]).start();
   }, [v, ritardo]);
@@ -523,6 +447,7 @@ function Lancio({
   scritta,
   stelle,
   sparisceDopo = 2350,
+  lampo: conLampo = true,
 }: {
   colore: string;
   freccette: DatiFreccetta[];
@@ -531,6 +456,8 @@ function Lancio({
   scritta?: string;
   stelle?: boolean;
   sparisceDopo?: number;
+  /** Il flash bianco quando arriva l'ultima freccetta (dal 100+ in su). */
+  lampo?: boolean;
 }) {
   const bersagli = freccette.map((f) => puntoFreccetta(f) ?? { x: 0, y: 0 });
   const { width, height } = useWindowDimensions();
@@ -547,6 +474,7 @@ function Lancio({
       280,
       lanci.map((l) => Animated.timing(l, { toValue: 1, duration: 320, easing: Easing.in(Easing.quad), useNativeDriver: true })),
     ).start(() => {
+      if (!conLampo) return;
       Animated.sequence([
         Animated.timing(lampo, { toValue: 1, duration: 120, useNativeDriver: true }),
         Animated.timing(lampo, { toValue: 0, duration: 400, useNativeDriver: true }),

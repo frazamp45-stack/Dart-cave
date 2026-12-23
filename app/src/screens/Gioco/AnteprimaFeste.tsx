@@ -5,18 +5,18 @@ import { colori, caratteri, coloriGiocatori, raggio, spazi } from '@/ui/tema';
 import { Festa, type LivelloFesta } from './Festa';
 import { useEffetti } from './effetti';
 
-/** Ogni festa con un punteggio di esempio. */
+/** Ogni festa con un punteggio di esempio, nell'ordine della scala (dalla più piccola). */
 const ESEMPI: { livello: LivelloFesta; punteggio: number; nome: string }[] = [
-  { livello: '90', punteggio: 95, nome: '90+' },
-  { livello: '120', punteggio: 125, nome: '120+' },
-  { livello: '140', punteggio: 140, nome: '140+' },
-  { livello: '160', punteggio: 165, nome: '160+' },
-  { livello: '180', punteggio: 180, nome: '180' },
-  { livello: 'co70', punteggio: 76, nome: 'Chiusura 70+' },
-  { livello: 'co90', punteggio: 96, nome: 'Chiusura 90+' },
-  { livello: 'co100', punteggio: 116, nome: 'Chiusura 100+' },
-  { livello: 'co120', punteggio: 141, nome: 'Chiusura 120+' },
-  { livello: 'bigfish', punteggio: 170, nome: 'Big Fish' },
+  { livello: '90', punteggio: 95, nome: '1 · Punteggio 90+' },
+  { livello: '120', punteggio: 125, nome: '2 · Punteggio 120+' },
+  { livello: 'co70', punteggio: 76, nome: '3 · Chiusura 70+' },
+  { livello: '140', punteggio: 140, nome: '4 · Punteggio 140+' },
+  { livello: 'co90', punteggio: 96, nome: '5 · Chiusura 90+' },
+  { livello: '160', punteggio: 165, nome: '6 · Punteggio 160+' },
+  { livello: 'co100', punteggio: 116, nome: '7 · Chiusura 100+' },
+  { livello: 'co120', punteggio: 141, nome: '8 · Chiusura 120+' },
+  { livello: '180', punteggio: 180, nome: '9 · 180' },
+  { livello: 'bigfish', punteggio: 170, nome: '10 · Big Fish' },
 ];
 
 /** Schermata di prova: fa partire ogni animazione con un tocco. */
