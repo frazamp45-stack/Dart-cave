@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import type { AudioLocale, Giocatore } from '@dartcave/core';
-import { elencoGiocatori, salvaGiocatore } from '@/storage';
+import type { AudioLocale, Giocatore, Partita } from '@dartcave/core';
+import { elencoGiocatori, elencoPartite, salvaGiocatore } from '@/storage';
 import {
   caricaImpostazioniSuoni,
+  caricaInBlocco,
   eliminaAudio,
   ferma,
   salvaImpostazioniSuoni,
   scegliAudio,
   suona,
+  voceDi,
   type EventoSuono,
   type ImpostazioniSuoni,
 } from '@/suoni';
-import { colori, caratteri, coloriGiocatori, raggio, spazi } from '@/ui/tema';
+import { chiaveNome } from '@/suoni/abbina';
+import { colori, caratteri, coloriGiocatori, raggio, spazi, testoSu } from '@/ui/tema';
+import { Prematch } from '../Gioco/Prematch';
 
 /** I pezzi comuni del presentatore, in ordine di prematch. */
 const PRESENTATORE: { evento: EventoSuono; nome: string; esempio: string }[] = [
@@ -44,10 +48,16 @@ export default function SuoniSchermata() {
   const [suoni, setSuoni] = useState<ImpostazioniSuoni>({});
   const [giocatori, setGiocatori] = useState<Giocatore[]>([]);
   const [inProva, setInProva] = useState<string | null>(null);
+  const [esito, setEsito] = useState<string>();
+  const [storico, setStorico] = useState<Partita[]>([]);
+  /** Chi entra nel prematch di prova (chiavi dei nomi), nell'ordine dei tocchi. */
+  const [sfidanti, setSfidanti] = useState<string[]>([]);
+  const [prematch, setPrematch] = useState(false);
 
   useEffect(() => {
     void caricaImpostazioniSuoni().then(setSuoni);
     void elencoGiocatori().then(setGiocatori).catch(() => {});
+    void elencoPartite().then(setStorico).catch(() => {});
     return () => ferma();
   }, []);
 
@@ -80,6 +90,29 @@ export default function SuoniSchermata() {
     if (!aggiornato.voce!.nome && !aggiornato.voce!.inizia) delete aggiornato.voce;
     setGiocatori((lista) => lista.map((x) => (x.id === g.id ? aggiornato : x)));
     await salvaGiocatore(aggiornato);
+  };
+
+  const caricaTutti = async () => {
+    try {
+      const r = await caricaInBlocco(suoni);
+      if (!r) return;
+      setSuoni(r.suoni);
+      setEsito(
+        `${r.caricati} audio al loro posto.` + (r.ignorati.length ? ` Non riconosciuti: ${r.ignorati.join(', ')}.` : ''),
+      );
+    } catch (e) {
+      avvisa(e);
+    }
+  };
+
+  // I nomi con una voce: dai profili e dagli audio caricati in blocco.
+  const nomi = [
+    ...giocatori.map((g) => ({ chiave: chiaveNome(g.nome), nome: g.nome, profilo: g as Giocatore | undefined })),
+    ...Object.entries(suoni.voci ?? {}).filter(([, v]) => v.nome || v.inizia).map(([c]) => ({ chiave: c, nome: c.replace(/(^|-)(.)/g, (_, t, l) => (t ? ' ' : '') + l.toUpperCase()), profilo: undefined })),
+  ].filter((x, i, tutti) => tutti.findIndex((y) => y.chiave === x.chiave) === i);
+  const coloreNome = (c: string) => {
+    const i = nomi.findIndex((x) => x.chiave === c);
+    return nomi[i].profilo?.colore ?? coloriGiocatori[i % coloriGiocatori.length];
   };
 
   const prova = (chiave: string, audio: AudioLocale) => {
@@ -122,10 +155,53 @@ export default function SuoniSchermata() {
     </View>
   );
 
+  if (prematch) {
+    const inGara = sfidanti.map((c) => {
+      const { nome, profilo } = nomi.find((x) => x.chiave === c)!;
+      const voce = voceDi(suoni, nome, profilo?.voce);
+      return { id: profilo?.id ?? c, nome, soprannome: profilo?.soprannome, colore: coloreNome(c), canzone: profilo?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
+    });
+    return (
+      <View style={stili.schermo}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <Prematch giocatori={inGara} iniziaId={inGara[0].id} storico={storico} suoni={suoni} onFine={() => setPrematch(false)} />
+      </View>
+    );
+  }
+
   return (
     <ScrollView style={stili.schermo} contentContainerStyle={stili.contenuto}>
-      <Stack.Screen options={{ title: 'SUONI' }} />
+      <Stack.Screen options={{ title: 'SUONI', headerShown: true }} />
       <Text style={stili.nota}>I file audio si scelgono dal telefono e restano solo su questo telefono.</Text>
+
+      <Bottone testo="CARICA TUTTI GLI AUDIO" onPress={() => void caricaTutti()} />
+      <Text style={stili.nota}>{esito ?? 'Seleziona insieme tutti i file del presentatore: vanno al loro posto da soli.'}</Text>
+
+      {nomi.length > 1 && (
+        <>
+          <Text style={stili.sezione}>PROVA IL PREMATCH</Text>
+          <Text style={stili.nota}>Scegli almeno due sfidanti. Il primo che tocchi inizia.</Text>
+          <View style={stili.nomi}>
+            {nomi.map(({ chiave, nome }) => {
+              const scelto = sfidanti.includes(chiave);
+              const c = coloreNome(chiave);
+              return (
+                <Pressable
+                  key={chiave}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Sfidante ${nome}`}
+                  accessibilityState={{ selected: scelto }}
+                  onPress={() => setSfidanti((l) => (scelto ? l.filter((x) => x !== chiave) : [...l, chiave]))}
+                  style={[stili.nome, { borderColor: c }, scelto && { backgroundColor: c }]}
+                >
+                  <Text style={[stili.tastoTesto, scelto && { color: testoSu(c) }]}>{nome.toUpperCase()}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Bottone testo="PARTI" spento={sfidanti.length < 2} onPress={() => { ferma(); setInProva(null); setPrematch(true); }} />
+        </>
+      )}
 
       <Text style={stili.sezione}>PRESENTATORE</Text>
       {PRESENTATORE.map((e) => riga(e.evento, e.nome, suoni[e.evento], e.esempio, (a) => cambiaEvento(e.evento, a)))}
@@ -136,14 +212,22 @@ export default function SuoniSchermata() {
         <View key={g.id} style={{ gap: spazi.xs }}>
           <Text style={[stili.nomeGiocatore, { color: g.colore ?? coloriGiocatori[i % coloriGiocatori.length] }]}>{g.nome.toUpperCase()}</Text>
           {riga(`c-${g.id}`, 'Canzone di ingresso', g.canzoneIngresso, 'Nessuna', (a) => cambiaGiocatore(g, 'canzone', a))}
-          {riga(`n-${g.id}`, 'Voce: nome', g.voce?.nome, `«${g.nome}!»`, (a) => cambiaGiocatore(g, 'nome', a))}
-          {riga(`i-${g.id}`, 'Voce: inizia', g.voce?.inizia, `«Inizia ${g.nome}!»`, (a) => cambiaGiocatore(g, 'inizia', a))}
+          {riga(`n-${g.id}`, 'Voce: nome', g.voce?.nome, suoni.voci?.[chiaveNome(g.nome)]?.nome ? '♪ dal caricamento' : `«${g.nome}!»`, (a) => cambiaGiocatore(g, 'nome', a))}
+          {riga(`i-${g.id}`, 'Voce: inizia', g.voce?.inizia, suoni.voci?.[chiaveNome(g.nome)]?.inizia ? '♪ dal caricamento' : `«Inizia ${g.nome}!»`, (a) => cambiaGiocatore(g, 'inizia', a))}
         </View>
       ))}
 
       <Text style={stili.sezione}>FESTE</Text>
       {EVENTI.map((e) => riga(e.evento, e.nome, suoni[e.evento], e.predefinito, (a) => cambiaEvento(e.evento, a)))}
     </ScrollView>
+  );
+}
+
+function Bottone({ testo, onPress, spento }: { testo: string; onPress: () => void; spento?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={testo} disabled={spento} onPress={onPress} style={({ pressed }) => [stili.bottone, spento && { opacity: 0.35 }, pressed && { opacity: 0.7 }]}>
+      <Text style={stili.bottoneTesto}>{testo}</Text>
+    </Pressable>
   );
 }
 
@@ -164,6 +248,10 @@ const stili = StyleSheet.create({
   riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.s, backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.m },
   rigaTitolo: { fontFamily: caratteri.titolo, fontSize: 24, color: colori.testo },
   rigaFile: { color: colori.testo, fontSize: 14 },
+  nomi: { flexDirection: 'row', flexWrap: 'wrap', gap: spazi.s },
+  nome: { height: 48, justifyContent: 'center', paddingHorizontal: spazi.l, borderWidth: 2, borderRadius: raggio.bottone },
+  bottone: { height: 60, borderRadius: raggio.bottone, backgroundColor: colori.primario, alignItems: 'center', justifyContent: 'center' },
+  bottoneTesto: { fontFamily: caratteri.titolo, fontSize: 26, color: testoSu(colori.primario) },
   tasto: { minWidth: 44, height: 44, borderRadius: raggio.bottone, backgroundColor: colori.superficieAlta, alignItems: 'center', justifyContent: 'center' },
   tastoLargo: { paddingHorizontal: spazi.m, backgroundColor: colori.primario },
   tastoTesto: { fontFamily: caratteri.titolo, fontSize: 18, color: colori.testo },

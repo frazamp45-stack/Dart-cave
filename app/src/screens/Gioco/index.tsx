@@ -22,14 +22,14 @@ import {
 } from '@dartcave/core';
 import { mediaTreFreccette, turniPartita } from '@dartcave/stats';
 import { caricaPartita, elencoGiocatori, elencoPartite, salvaPartita } from '@/storage';
-import { caricaImpostazioniSuoni, type ImpostazioniSuoni } from '@/suoni';
+import { caricaImpostazioniSuoni, voceDi, type ImpostazioniSuoni } from '@/suoni';
 import { ChiInizia } from './ChiInizia';
 import { Prematch } from './Prematch';
 import { assegnaColori } from './colori';
 import { colori, coloriGiocatori, caratteri, raggio, spazi } from '@/ui/tema';
 import { DomandaChiusura, type RispostaChiusura } from './DomandaChiusura';
 import { useEffetti } from './effetti';
-import { Festa, livelloFesta, type LivelloFesta } from './Festa';
+import { DURATE, Festa, livelloFesta, type LivelloFesta } from './Festa';
 import { SchedeGiocatori, type DatiScheda } from './SchedeGiocatori';
 import { Tastiera, type Modo } from './Tastiera';
 
@@ -79,7 +79,7 @@ export default function GiocoSchermata() {
   const finita = partita !== null && partita.stato !== 'in_corso';
   useEffect(() => {
     if (!finita) return;
-    const t = setTimeout(() => router.replace({ pathname: '/fine-partita', params: { id: partita!.id } }), festa ? 2600 : 0);
+    const t = setTimeout(() => router.replace({ pathname: '/fine-partita', params: { id: partita!.id } }), festa ? DURATE[festa.livello] + 300 : 0);
     return () => clearTimeout(t);
   }, [finita, partita, festa]);
 
@@ -198,8 +198,11 @@ export default function GiocoSchermata() {
   // Il prematch parte solo a partita nuova e solo se c'è almeno un audio scelto.
   const nessunTurno = partita.set.every((st) => st.legs.every((l) => l.turni.length === 0));
   const haAudio =
-    Object.values(suoni ?? {}).some((a) => !!a) ||
-    partita.giocatori.some((g) => profili[g.id]?.canzoneIngresso || profili[g.id]?.voce?.nome || profili[g.id]?.voce?.inizia);
+    Object.entries(suoni ?? {}).some(([chiave, a]) => chiave !== 'voci' && !!a) ||
+    partita.giocatori.some((g) => {
+      const voce = voceDi(suoni, g.nome, profili[g.id]?.voce);
+      return profili[g.id]?.canzoneIngresso || voce.nome || voce.inizia;
+    });
   // Prima di tutto si decide chi tira per primo (bull, moneta o scelta).
   const mostraChiInizia = !sceltaFatta && nessunTurno && partita.giocatori.length > 1 && !finita;
   const mostraPrematch = !mostraChiInizia && !prematchFatto && suoni !== null && nessunTurno && haAudio;
@@ -269,8 +272,8 @@ export default function GiocoSchermata() {
             soprannome: profili[g.id]?.soprannome,
             colore: coloreDi(g.id),
             canzone: profili[g.id]?.canzoneIngresso,
-            voceNome: profili[g.id]?.voce?.nome,
-            voceInizia: profili[g.id]?.voce?.inizia,
+            voceNome: voceDi(suoni, g.nome, profili[g.id]?.voce).nome,
+            voceInizia: voceDi(suoni, g.nome, profili[g.id]?.voce).inizia,
           }))}
           iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
           storico={storico}
