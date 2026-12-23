@@ -67,6 +67,9 @@ export default function HomeSchermata() {
           </Link>
         </View>
 
+        <Link href="/online" asChild>
+          <CardAzione titolo="Sfida online" descrizione="Amici e stanze private" icona="wifi" />
+        </Link>
         <Link href="/suoni" asChild>
           <CardAzione titolo="Suoni" descrizione="Ingressi e prematch" icona="music" />
         </Link>
