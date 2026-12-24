@@ -10,7 +10,8 @@ permissions:
 jobs:
   ios:
     if: github.event.repository.private == false
-    runs-on: macos-26
+    # Il Mac di compilazione può essere Intel. La destinazione rimane iPhone arm64.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       CI: '1'
