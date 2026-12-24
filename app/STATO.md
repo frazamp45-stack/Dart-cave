@@ -38,7 +38,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **Fase 2** Sala privata, duello, riepiloghi e statistiche online. [Configurazione e collaudo](../online/STATO.md).
 
 ## 📋 Da fare
-- Verificare registrazioni esterne e Realtime su due telefoni.
+- Provare conferma con codice, rientro dai link e Realtime su due telefoni.
 - Verifiche su iOS e Android della fase locale M1–M7
 - Suoni scelti dal telefono, canzoni di ingresso, prematch: fatti (Claude), vedi sotto
 

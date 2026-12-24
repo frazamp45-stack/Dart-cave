@@ -59,7 +59,7 @@ Finché una parte non è pronta, si usa una versione finta (dati di esempio) per
 
 ## Fasi 2 e 3
 
-- ✅ [Online con Supabase](../online/STATO.md) 🧑‍💻 Account, amici, partite 1 contro 1 e sincronizzazione. Restano le conferme e-mail esterne e la prova su due telefoni.
+- ✅ [Online con Supabase](../online/STATO.md) 🧑‍💻 Account, amici, partite 1 contro 1 e sincronizzazione. Conferma e-mail in app. Resta la prova su due telefoni.
 - Statistiche avanzate e confronto contro ogni amico (`stats/`) 🤖
 - Wrapped di fine anno (`wrapped/`) 🤖, con la lista delle card scelta da 🎯
 - Pubblicazione su App Store e Play Store

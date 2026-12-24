@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
-import type { Session } from '@supabase/supabase-js';
+import { isAuthError, type Session } from '@supabase/supabase-js';
 import { client } from '@/online/client';
 import { Bottone } from '@/ui/Bottone';
 import { Card } from '@/ui/Card';
@@ -28,31 +28,64 @@ export default function Online() {
   );
 }
 
+const options = { emailRedirectTo: 'dartcave://online' };
+
+type Passo = 'accesso' | 'registrazione' | 'conferma';
+
 function Accesso() {
-  const [nuovo, registra] = useState(false);
+  const [passo, cambia] = useState<Passo>('accesso');
   const [email, indirizzo] = useState('');
   const [password, segreto] = useState('');
+  const [codice, scrivi] = useState('');
   const [avviso, mostra] = useState('');
   const [attesa, attendi] = useState(false);
+  const blocco = useRef(false);
+  const nuovo = passo === 'registrazione';
+  const conferma = passo === 'conferma';
+  const destinatario = email.trim();
 
-  async function entra() {
+  function vai(a: Passo) {
+    cambia(a);
+    segreto('');
+    scrivi('');
+    mostra('');
+  }
+
+  async function entra(ripeti = false) {
+    if (blocco.current) return;
+    blocco.current = true;
     attendi(true);
     mostra('');
     try {
-      const credenziali = { email: email.trim(), password };
       const auth = client!.auth;
-      const { data, error } = nuovo ? await auth.signUp(credenziali) : await auth.signInWithPassword(credenziali);
-      if (error) {
-        mostra(error.code === 'email_address_not_authorized' ? 'Il servizio e-mail di prova accetta solo indirizzi del team. Contatta chi gestisce la sala.' : error.status === 429 ? 'Troppi tentativi. Riprova più tardi.' :
-          nuovo ? 'Registrazione non riuscita. Verifica e-mail e password.' : 'Controlla le credenziali e la conferma dell’e-mail.');
-      } else if (nuovo && !data.session) {
-        registra(false);
-        segreto('');
-        mostra('Controlla la posta. Conferma l’e-mail dal link, poi torna qui per accedere.');
+      const credenziali = { email: destinatario, password };
+      if (ripeti) {
+        const { error } = await auth.resend({ type: 'signup', email: destinatario, options });
+        if (error) throw error;
+        scrivi('');
+        mostra('Controlla la posta e usa l’ultima e-mail ricevuta.');
+      } else if (conferma) {
+        const { error } = await auth.verifyOtp({ email: destinatario, token: codice, type: 'email' });
+        if (error) throw error;
+      } else if (nuovo) {
+        const { data, error } = await auth.signUp({ ...credenziali, options });
+        if (error) throw error;
+        if (!data.session) vai('conferma');
+      } else {
+        const { error } = await auth.signInWithPassword(credenziali);
+        if (error?.code === 'email_not_confirmed') {
+          vai('conferma');
+          mostra('Se non hai un codice recente, richiedine uno nuovo.');
+        } else if (error) throw error;
       }
-    } catch {
-      mostra('Servizio non raggiungibile. Riprova.');
+    } catch (e) {
+      if (!isAuthError(e) || !e.status || e.status >= 500) mostra('Servizio non disponibile. Riprova tra poco.');
+      else if (e.status === 429) mostra('Troppi tentativi. Attendi prima di riprovare.');
+      else if (ripeti) mostra('Invio non riuscito. Verifica l’indirizzo o riprova più tardi.');
+      else if (conferma) mostra('Codice errato o scaduto. Usa l’ultimo ricevuto o richiedine uno nuovo.');
+      else mostra(nuovo ? 'Registrazione non riuscita. Verifica e-mail e password.' : 'Controlla e-mail e password.');
     } finally {
+      blocco.current = false;
       attendi(false);
     }
   }
@@ -61,16 +94,25 @@ function Accesso() {
     <>
       <Testo variante="etichetta" colore="secondario">Double out · 1 contro 1</Testo>
       <Testo variante="titolo">Sfida un amico</Testo>
-      <Testo colore="testoTenue">Invita un amico con il suo codice e giocate a distanza. Solo le partite online vengono salvate nel cloud.</Testo>
+      {!conferma && <Testo colore="testoTenue">Invita un amico con il suo codice e giocate a distanza. Solo le partite online vengono salvate nel cloud.</Testo>}
       <Card>
-        <Testo variante="sottotitolo">{nuovo ? 'Crea account' : 'Accedi'}</Testo>
-        <Campo titolo="E-mail" keyboardType="email-address" autoComplete="email" value={email} onChangeText={indirizzo} />
-        <Campo titolo="Password" secureTextEntry autoComplete={nuovo ? 'new-password' : 'current-password'}
-          placeholder={nuovo ? 'Almeno 8 caratteri' : 'Password'} value={password} onChangeText={segreto} />
+        <Testo variante="sottotitolo">{conferma ? 'Conferma e-mail' : nuovo ? 'Crea account' : 'Accedi'}</Testo>
+        {conferma ? <>
+          <Testo>Controlla la posta di {destinatario}. Inserisci il codice qui sotto. Se ricevi un link, aprilo e poi torna all’accesso per entrare con la password.</Testo>
+          <Campo titolo="Codice di conferma" keyboardType="number-pad" autoComplete="one-time-code"
+            maxLength={10} value={codice} editable={!attesa} onChangeText={(v) => scrivi(v.replace(/\D/g, ''))} />
+        </> : <>
+          <Campo titolo="E-mail" keyboardType="email-address" autoComplete="email" editable={!attesa} value={email} onChangeText={indirizzo} />
+          <Campo titolo="Password" secureTextEntry autoComplete={nuovo ? 'new-password' : 'current-password'}
+            placeholder={nuovo ? 'Almeno 8 caratteri' : 'Password'} editable={!attesa} value={password} onChangeText={segreto} />
+        </>}
         {!!avviso && <Testo accessibilityRole="alert">{avviso}</Testo>}
-        <Bottone testo={nuovo ? 'Registrati' : 'Entra'} disabled={attesa || !email.trim() || password.length < (nuovo ? 8 : 1)} onPress={entra} />
-        <Bottone variante="neutro" testo={nuovo ? 'Ho già un account' : 'Crea account'} disabled={attesa}
-          onPress={() => { registra(!nuovo); mostra(''); segreto(''); }} />
+        <Bottone testo={conferma ? 'Conferma ed entra' : nuovo ? 'Registrati' : 'Entra'}
+          disabled={attesa || !destinatario || (conferma ? codice.length < 6 : password.length < (nuovo ? 8 : 1))}
+          onPress={() => entra()} />
+        {conferma && <Bottone variante="neutro" testo="Invia di nuovo l’e-mail" disabled={attesa} onPress={() => entra(true)} />}
+        <Bottone variante="neutro" testo={conferma ? 'Torna all’accesso' : nuovo ? 'Ho già un account' : 'Crea account'}
+          disabled={attesa} onPress={() => vai(passo === 'accesso' ? 'registrazione' : 'accesso')} />
       </Card>
     </>
   );

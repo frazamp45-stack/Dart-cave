@@ -23,7 +23,7 @@ Non usare chiavi segrete o service_role nell’app. Senza configurazione la moda
 
 ## 📋 Attivazione per gli amici e collaudo
 
-Il [mittente di prova](https://supabase.com/docs/guides/auth/auth-smtp) invia conferme solo al team Supabase. Per provare in privato, il gestore può creare due account di test in Authentication → Users → Add user → Create new user usando indirizzi controllati e confermati dai rispettivi proprietari. Non aggiungere gli amici all’organizzazione per giocare. Per aprire le registrazioni esterne configurare SMTP con un mittente verificato, impostare Site URL in Authentication e provare il collegamento di conferma. Non salvare credenziali SMTP nel progetto.
+SMTP configurato. In Supabase, Site URL è dartcave://online e il modello Confirm sign up usa {{ .Token }}. Inserire il codice direttamente nella sala. Se arriva un link, aprirlo e poi accedere con la password. In Expo Go riaprire manualmente il progetto. Per riprendere la conferma, accedere e richiedere un nuovo messaggio.
 
 Su due telefoni con account distinti aprire Home → Sfida online. Creare i profili, scambiare un codice, accettare l’amicizia e avviare una 170. Provare 60, 45, 110. Controllare che entrambi vedano il primo giocatore vincere anche dopo il rientro dall’offline. Verificare riepilogo, statistiche e uscita dall’account.
 
