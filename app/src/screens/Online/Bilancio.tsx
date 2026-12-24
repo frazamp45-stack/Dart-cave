@@ -1,13 +1,13 @@
-import { statisticheGiocatore } from '@dartcave/stats';
+import { Confronto } from './Confronto';
 import { useState } from 'react';
 import { client } from '@/online/client';
 import { Bottone } from '@/ui/Bottone';
-import { Card } from '@/ui/Card';
+
 import { Testo } from '@/ui/Testo';
 import type { Partita } from '@dartcave/core';
 
 export function Bilancio({ utente }: { utente: string }) {
-  const [dati, mostra] = useState<ReturnType<typeof statisticheGiocatore>>();
+  const [dati, mostra] = useState<Partita[]>();
   const [errore, segnala] = useState(false);
   const [attesa, attendi] = useState(false);
 
@@ -27,7 +27,7 @@ export function Bilancio({ utente }: { utente: string }) {
         if (data.length < 50) break;
         dopo = data[data.length - 1].id;
       }
-      mostra(statisticheGiocatore(partite, utente));
+      mostra(partite);
     } catch {
       segnala(true);
     } finally {
@@ -35,18 +35,12 @@ export function Bilancio({ utente }: { utente: string }) {
     }
   }
 
-  return dati ? (
-    <Card>
-      <Testo variante="sottotitolo">Statistiche online</Testo>
-      <Testo>{dati.partiteGiocate} concluse · {dati.partiteVinte} vinte · {dati.partitePerse} perse</Testo>
-      <Testo>Media {dati.media.toFixed(2)} · {dati.centottanta} volte 180</Testo>
-      <Testo>Miglior chiusura · {dati.chiusuraMigliore}</Testo>
-      <Bottone variante="neutro" testo="Chiudi statistiche" onPress={() => mostra(undefined)} />
-    </Card>
-  ) : (
-    <>
-      {errore && <Testo accessibilityRole="alert">Statistiche non disponibili. Riprova.</Testo>}
-      <Bottone variante="neutro" testo="Statistiche online" disabled={attesa} onPress={calcola} />
-    </>
-  );
+  return <>
+    {dati && <Confronto utente={utente} partite={dati} />}
+    {errore && <Testo accessibilityRole="alert">Aggiornamento non riuscito. Riprova.</Testo>}
+    <Bottone variante="neutro" testo={attesa ? 'Caricamento…' : dati ? 'Aggiorna statistiche' : 'Statistiche online'}
+      disabled={attesa} onPress={calcola} />
+    {dati && <Bottone variante="neutro" testo="Chiudi statistiche" disabled={attesa}
+      onPress={() => { mostra(undefined); segnala(false); }} />}
+  </>;
 }
