@@ -58,6 +58,6 @@ _Ultimo aggiornamento: 23 dicembre 2026_
 Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
 - 🤖 Claude: andamento nel tempo per i grafici, poi Wrapped
-- 🧑‍💻 Amico: configurazione e-mail esterne e prova online su due dispositivi
+- 🧑‍💻 Amico: prova della conferma e-mail e partita online su due dispositivi
 - 🎯 Fra: screenshot di Target (F1), stile (F2), lista statistiche (F3), test con Expo Go (F4)
 - Dopo: Wrapped
