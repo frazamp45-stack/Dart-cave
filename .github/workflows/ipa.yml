@@ -12,7 +12,7 @@ jobs:
     if: github.event.repository.private == false
     # Il Mac di compilazione può essere Intel. La destinazione rimane iPhone arm64.
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       CI: '1'
       EXPO_PUBLIC_SUPABASE_URL: https://fbvmtmkxvwccykoyzveu.supabase.co
@@ -56,7 +56,7 @@ jobs:
           app=$(ls -d Payload/*.app)
           test -s "$app/main.jsbundle"
           exe=$(plutil -extract CFBundleExecutable raw "$app/Info.plist")
-          lipo -verify_arch arm64 "$app/$exe"
+          lipo "$app/$exe" -verify_arch arm64
           plutil -extract CFBundleIdentifier raw "$app/Info.plist"
           plutil -extract MinimumOSVersion raw "$app/Info.plist"
           zip -qry Dart-Cave.ipa Payload
