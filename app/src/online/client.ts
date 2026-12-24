@@ -46,17 +46,16 @@ export type Profilo = { id: string; nome: string; codice: string };
 export type Amico = { id: string; da: string; a: string; accettata: boolean; nome: string };
 export type Dati = { profilo: Profilo | null; amici: Amico[]; stanze: Stanza[] };
 
-export async function leggi(): Promise<Dati> {
+export async function leggi(stanza: string): Promise<Dati> {
   const db = client!;
-  const [p, a, attive, recenti] = await Promise.all([
+  const stanze = db.from('dc_stanze').select('*').order('aggiornata', { ascending: false });
+  const [p, a, visibili] = await Promise.all([
     db.from('dc_profili').select('*').maybeSingle<Profilo>(),
     db.rpc('dc_contatti'),
-    db.from('dc_stanze').select('*').in('fase', ['invito', 'in_corso']).order('aggiornata', { ascending: false }),
-    db.from('dc_stanze').select('*').in('fase', ['finita', 'abbandonata']).not('partita', 'is', null)
-      .order('aggiornata', { ascending: false }).limit(30),
+    stanza ? stanze.or('fase.in.(invito,in_corso),id.eq.' + stanza) : stanze.in('fase', ['invito', 'in_corso']),
   ]);
-  if (p.error || a.error || attive.error || recenti.error) throw new Error('Connessione non disponibile');
-  return { profilo: p.data, amici: a.data, stanze: [...attive.data, ...recenti.data] as Stanza[] };
+  if (p.error || a.error || visibili.error) throw new Error('Connessione non disponibile');
+  return { profilo: p.data, amici: a.data, stanze: visibili.data as Stanza[] };
 }
 
 export async function operazione(nome: string, parametri: Record<string, unknown>) {

@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import { client, leggi, type Dati } from './client';
 
 // Realtime notifica i cambiamenti. La fonte dei dati è sempre il server con RLS.
-export function useSincronizzazione() {
+export function useSincronizzazione(stanza: string) {
   const [dati, mostra] = useState<Dati>();
   const [live, impostaLive] = useState(false);
   const [errore, segnala] = useState(false);
@@ -20,7 +20,7 @@ export function useSincronizzazione() {
       if (occupato) { ripeti = true; return; }
       occupato = true;
       try {
-        const risposta = await leggi();
+        const risposta = await leggi(stanza);
         if (attivo) { mostra(risposta); segnala(false); offline = false; }
       } catch {
         if (attivo) { segnala(true); offline = true; }
@@ -50,6 +50,6 @@ export function useSincronizzazione() {
       app.remove();
       void client!.removeChannel(canale);
     };
-  }, []));
+  }, [stanza]));
   return { dati, live, errore, aggiorna: () => carica.current() };
 }

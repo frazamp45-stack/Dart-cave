@@ -1,3 +1,4 @@
+import { Archivio } from './Archivio';
 import { Bilancio } from './Bilancio';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
@@ -12,11 +13,12 @@ import { Campo } from './Campo';
 import { Duello } from './Duello';
 
 export function Sala({ utente }: { utente: string }) {
-  const { dati, live, errore, aggiorna } = useSincronizzazione();
+  const [stanza, apri] = useState('');
+  const [storico, mostraStorico] = useState(false);
+  const { dati, live, errore, aggiorna } = useSincronizzazione(stanza);
   const [nome, rinomina] = useState('');
   const [codice, scrivi] = useState('');
   const [sfidato, scegli] = useState('');
-  const [stanza, apri] = useState('');
   const [punti, imposta] = useState(501);
   const [leg, cambiaLeg] = useState(1);
   const [set, cambiaSet] = useState(1);
@@ -70,7 +72,7 @@ export function Sala({ utente }: { utente: string }) {
   const avversario = amici.find((a) => altro(a) === sfidato && a.accettata);
   const occupato = attesa || errore;
   const attive = stanze.filter((s) => s.fase === 'invito' || s.fase === 'in_corso');
-  const archivio = stanze.filter((s) => s.fase === 'finita' || s.fase === 'abbandonata');
+  if (storico) return <Archivio utente={utente} chiudi={() => mostraStorico(false)} />;
   return (
     <>
       {stato}
@@ -88,6 +90,7 @@ export function Sala({ utente }: { utente: string }) {
           <Testo selectable variante="sottotitolo" colore="primario">{profilo.codice}</Testo>
         </Card>
         <Bilancio utente={utente} />
+        <Bottone variante="neutro" testo="Storico online" onPress={() => mostraStorico(true)} />
         {!!attive.length && <Testo variante="etichetta">Stanze private</Testo>}
         {attive.map((s) => {
           const mio = s.host === utente;
@@ -138,11 +141,7 @@ export function Sala({ utente }: { utente: string }) {
             </>}
           </Card>
         ))}
-        {!!archivio.length && <Testo variante="etichetta">Ultime sfide</Testo>}
-        {archivio.map((s) => (
-          <Bottone key={s.id} variante="neutro" testo={s.partita!.giocatori.map((g) => g.nome).join(' · ') + ' · ' + s.punti}
-            onPress={() => apri(s.id)} />
-        ))}
+
       </>}
       <Bottone testo="Esci dall’account" variante="neutro" disabled={attesa} onPress={async () => {
         const { error } = await client!.auth.signOut({ scope: 'local' });
