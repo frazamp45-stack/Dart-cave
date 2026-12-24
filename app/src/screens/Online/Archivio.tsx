@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable } from 'react-native';
 import type { Stanza } from '../../../../online/gioco';
@@ -28,7 +29,9 @@ async function carica(utente: string, filtro: Filtro, dopo?: Cursore) {
   return pagina(data as Stanza[]);
 }
 
-export function Archivio({ utente, chiudi }: { utente: string; chiudi: () => void }) {
+type Props = { utente: string; chiudi: () => void; azioneRivincita: (stanza: Stanza) => ReactNode };
+
+export function Archivio({ utente, chiudi, azioneRivincita }: Props) {
   const [filtro, filtra] = useState<Filtro>('Tutte');
   const [passi, naviga] = useState<Cursore[]>([]);
   const [scelta, apri] = useState<Stanza>();
@@ -51,6 +54,7 @@ export function Archivio({ utente, chiudi }: { utente: string; chiudi: () => voi
   if (scelta) return <>
     <Bottone variante="neutro" testo="Torna allo storico online" onPress={() => apri(undefined)} />
     <Duello stanza={scelta} utente={utente} disabilitato invio={() => {}} />
+    {azioneRivincita(scelta)}
   </>;
 
   return <>

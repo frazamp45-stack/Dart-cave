@@ -1,3 +1,5 @@
+import type { Stanza } from '../../../../online/gioco';
+import { rivincita } from './rivincita';
 import { Archivio } from './Archivio';
 import { Bilancio } from './Bilancio';
 import { useRef, useState } from 'react';
@@ -56,15 +58,6 @@ export function Sala({ utente }: { utente: string }) {
     </>
   );
 
-  if (scelta?.partita) return (
-    <>
-      {stato}
-      <Duello key={scelta.id + ':' + scelta.revisione} stanza={scelta} utente={utente}
-        disabilitato={attesa || errore} invio={(c) => esegui(() => invia(c))} />
-      <Bottone testo="Torna alle stanze" variante="neutro" onPress={() => { apri(''); segnala(''); }} />
-    </>
-  );
-
   const profilo = dati?.profilo;
   const amici = dati?.amici ?? [];
   const stanze = dati?.stanze ?? [];
@@ -72,7 +65,62 @@ export function Sala({ utente }: { utente: string }) {
   const avversario = amici.find((a) => altro(a) === sfidato && a.accettata);
   const occupato = attesa || errore;
   const attive = stanze.filter((s) => s.fase === 'invito' || s.fase === 'in_corso');
-  if (storico) return <Archivio utente={utente} chiudi={() => mostraStorico(false)} />;
+
+  function entra(id: string) {
+    mostraStorico(false);
+    segnala('');
+    apri(id);
+  }
+
+  function schedaStanza(s: Stanza) {
+    const mio = s.host === utente;
+    const id = mio ? s.ospite : s.host;
+    const rivale = s.partita?.giocatori.find((g) => g.id === id)?.nome ?? amici.find((a) => altro(a) === id)?.nome;
+    return (
+      <Card key={s.id}>
+        <Testo variante="sottotitolo">{rivale} · {s.punti}</Testo>
+        <Testo>Primo a {s.leg} leg · {s.set_vittoria} set</Testo>
+        {s.fase === 'invito' ? <>
+          {mio ? <Testo>In attesa di risposta</Testo> :
+            <Bottone testo="Accetta sfida" disabled={occupato} onPress={() => esegui(async () => {
+              await invia({ id: s.id, revisione: s.revisione, azione: 'accetta' });
+              entra(s.id);
+            })} />}
+          <Bottone testo={mio ? 'Annulla invito' : 'Rifiuta'} variante="neutro" disabled={occupato}
+            onPress={() => esegui(() => invia({ id: s.id, revisione: s.revisione, azione: 'lascia' }))} />
+        </> : <Bottone testo="Entra in partita" icona="play" onPress={() => entra(s.id)} />}
+      </Card>
+    );
+  }
+
+  function azioneRivincita(fine: Stanza) {
+    const proposta = rivincita(fine, utente, amici, attive);
+    if (!proposta) return null;
+    if (proposta.tipo === 'stanza') return schedaStanza(proposta.stanza);
+    return (
+      <Card>
+        <Testo variante="sottotitolo">Rivincita con {proposta.nome}</Testo>
+        <Testo>{fine.punti} · Primo a {fine.leg} leg e {fine.set_vittoria} set · Inizi tu</Testo>
+        <Bottone testo="Invita alla rivincita" disabled={occupato}
+          onPress={() => esegui(() => operazione('dc_invita', proposta.parametri))} />
+      </Card>
+    );
+  }
+
+  if (scelta?.partita) return (
+    <>
+      {stato}
+      <Duello key={scelta.id + ':' + scelta.revisione} stanza={scelta} utente={utente}
+        disabilitato={attesa || errore} invio={(c) => esegui(() => invia(c))} />
+      {azioneRivincita(scelta)}
+      <Bottone testo="Torna alle stanze" variante="neutro" onPress={() => { apri(''); segnala(''); }} />
+    </>
+  );
+
+  if (storico) return <>
+    {stato}
+    <Archivio utente={utente} azioneRivincita={azioneRivincita} chiudi={() => mostraStorico(false)} />
+  </>;
   return (
     <>
       {stato}
@@ -92,26 +140,7 @@ export function Sala({ utente }: { utente: string }) {
         <Bilancio utente={utente} />
         <Bottone variante="neutro" testo="Storico online" onPress={() => mostraStorico(true)} />
         {!!attive.length && <Testo variante="etichetta">Stanze private</Testo>}
-        {attive.map((s) => {
-          const mio = s.host === utente;
-          const id = mio ? s.ospite : s.host;
-          const rivale = s.partita?.giocatori.find((g) => g.id === id)?.nome ?? amici.find((a) => altro(a) === id)?.nome;
-          return (
-            <Card key={s.id}>
-              <Testo variante="sottotitolo">{rivale} · {s.punti}</Testo>
-              <Testo>Primo a {s.leg} leg · {s.set_vittoria} set</Testo>
-              {s.fase === 'invito' ? <>
-                {mio ? <Testo>In attesa di risposta</Testo> :
-                  <Bottone testo="Accetta sfida" disabled={occupato} onPress={() => esegui(async () => {
-                    await invia({ id: s.id, revisione: s.revisione, azione: 'accetta' });
-                    apri(s.id);
-                  })} />}
-                <Bottone testo={mio ? 'Annulla invito' : 'Rifiuta'} variante="neutro" disabled={occupato}
-                  onPress={() => esegui(() => invia({ id: s.id, revisione: s.revisione, azione: 'lascia' }))} />
-              </> : <Bottone testo="Entra in partita" icona="play" onPress={() => apri(s.id)} />}
-            </Card>
-          );
-        })}
+        {attive.map(schedaStanza)}
         <Testo variante="etichetta">Amici e richieste</Testo>
         <Card>
           <Campo titolo="Codice amico" autoCapitalize="characters" value={codice} maxLength={12} onChangeText={scrivi} />
