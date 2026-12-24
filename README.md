@@ -51,6 +51,7 @@ _Ultimo aggiornamento: 23 dicembre 2026_
 - **M7** Statistiche e classifica locale
 - **Fase 2** [Multiplayer privato](online/STATO.md) con account, amici, partite e statistiche online su Supabase Free.
 - **Testa a testa online** Confronto tra amici per 501, 301 e 170, con gli ultimi cinque risultati.
+- **Storico online** Tutte le sfide giocate, con filtri per risultato e riepiloghi.
 
 ### 🔨 In corso
 - (niente per ora)

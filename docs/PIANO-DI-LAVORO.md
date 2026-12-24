@@ -61,6 +61,7 @@ Finché una parte non è pronta, si usa una versione finta (dati di esempio) per
 
 - ✅ [Online con Supabase](../online/STATO.md) 🧑‍💻 Account, amici, partite 1 contro 1 e sincronizzazione. Conferma e-mail in app. Resta la prova su due telefoni.
 - ✅ Testa a testa nella sala online 🧑‍💻 Interfaccia e filtri sulle funzioni già disponibili in stats/.
+- ✅ Storico online 🧑‍💻 Riepiloghi senza limite di 30 partite, filtri per esito e caricamento su richiesta.
 - Statistiche avanzate e confronto contro ogni amico (`stats/`) 🤖
 - Wrapped di fine anno (`wrapped/`) 🤖, con la lista delle card scelta da 🎯
 - Pubblicazione su App Store e Play Store
