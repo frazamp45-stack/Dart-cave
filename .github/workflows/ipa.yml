@@ -1,0 +1,70 @@
+name: Dart Cave IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [amico/ipa-ios]
+    paths: ['.github/workflows/ipa.yml', 'app/app.json']
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    if: github.event.repository.private == false
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      CI: '1'
+      EXPO_PUBLIC_SUPABASE_URL: https://fbvmtmkxvwccykoyzveu.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+          npm ci --no-audit --no-fund
+      - name: Genera il progetto nativo
+        working-directory: app
+        run: |
+          npx expo prebuild --platform ios --no-install
+          cd ios
+          pod install
+          ls -d *.xcworkspace
+      - name: Compila per iPhone
+        working-directory: app/ios
+        run: |
+          set -o pipefail
+          workspace=$(ls -d *.xcworkspace | head -1)
+          xcodebuild -workspace "$workspace" -scheme "${workspace%.xcworkspace}" \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" COMPILER_INDEX_STORE_ENABLE=NO \
+            build > "$RUNNER_TEMP/xcode.log" 2>&1 || {
+              grep -E 'error:|fatal error|BUILD FAILED' "$RUNNER_TEMP/xcode.log" | tail -40 || true
+              tail -80 "$RUNNER_TEMP/xcode.log"
+              exit 1
+            }
+      - name: Crea e controlla IPA
+        run: |
+          mkdir Payload
+          cp -R "$RUNNER_TEMP"/build/Build/Products/Release-iphoneos/*.app Payload/
+          app=$(ls -d Payload/*.app)
+          test -s "$app/main.jsbundle"
+          exe=$(plutil -extract CFBundleExecutable raw "$app/Info.plist")
+          lipo -verify_arch arm64 "$app/$exe"
+          plutil -extract CFBundleIdentifier raw "$app/Info.plist"
+          plutil -extract MinimumOSVersion raw "$app/Info.plist"
+          zip -qry Dart-Cave.ipa Payload
+          unzip -tq Dart-Cave.ipa
+          shasum -a 256 Dart-Cave.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dart-Cave-iOS
+          path: Dart-Cave.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1

@@ -8,6 +8,7 @@
     "scheme": "dartcave",
     "userInterfaceStyle": "dark",
     "ios": {
+      "bundleIdentifier": "it.dartcave.mobile",
       "icon": "./assets/expo.icon",
       "supportsTablet": true
     },
