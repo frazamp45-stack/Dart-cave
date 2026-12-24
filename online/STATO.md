@@ -9,6 +9,7 @@ Responsabile · Amico di Fra
 - La funzione `partita` verifica la sessione, la partecipazione, il turno e la revisione. Calcola il risultato usando `core/`. Un secondo invio con la stessa revisione viene respinto.
 - Realtime avvisa i partecipanti. La sala rilegge il database quando torna in primo piano, su richiesta e ogni 10 secondi in caso di errore o canale disconnesso. Se un tiro resta senza conferma, aggiornare prima di reinviarlo.
 - Le sfide online sono salvate nel formato condiviso. Sono disponibili le partite attive e gli ultimi 30 riepiloghi. Le statistiche su richiesta includono tutte le sfide finite dell’account. I dati locali di SQLite restano sul telefono.
+- In Sfida online → Statistiche online scegli il punteggio e un avversario. Il riepilogo personale include tutti i rivali del formato selezionato. Il confronto usa solo le sfide concluse tra voi. I risultati sono ordinati dal più recente, dal tuo punto di vista. Aggiorna statistiche rilegge lo storico senza perdere la selezione.
 
 ## Collegare una nuova copia
 
