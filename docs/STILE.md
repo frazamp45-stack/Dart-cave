@@ -25,6 +25,8 @@ Colori, caratteri, spazi e misure stanno solo in [`app/src/ui/tema.ts`](../app/s
 | `primarioVivo` | lo stesso, per testi e icone sullo sfondo | `#FF6A1F` |
 | `secondario` | petrolio: scelta attiva e statistiche | `#0B7A88` |
 | `secondarioVivo` | lo stesso, per testi, bordi e grafici | `#35BFD0` |
+| `online` | giocare a distanza: «Sfida online» in Home | `#0A7A3C` |
+| `bot` | il giocatore tirato dal telefono | `#5F6B78` |
 | `verde` · `rosso` | vittoria · sconfitta e bust | `#35C978` · `#D3122F` |
 | `pericolo` | cancellare, errori | `#FF7A7A` |
 
@@ -53,7 +55,7 @@ Tutti con `Testo`. **Archivo** per leggere e per i tasti, **Anton** per titoli e
 
 ## Pezzi pronti in `app/src/ui/`
 
-`Schermata` e `Gruppo`, `Testata` e `Intestazione`, `Testo`, `Bottone`, `BottoneIcona`, `Collegamento`, `Fila`, `Card`, `CardAzione`, `Scelta`, `Campo`, `SceltaGiocatore`, `Pallino`, `Dialogo`, `TastoRilievo`.
+`Schermata` e `Gruppo`, `Testata` e `Intestazione`, `Testo`, `Bottone`, `BottoneIcona`, `Collegamento`, `Fila`, `Card`, `CardAzione`, `Scelta`, `Campo`, `SceltaGiocatore`, `Pallino`, `Dialogo`, `TastoRilievo`, `FacciaBot`.
 
 ## Da decidere con Fra
 

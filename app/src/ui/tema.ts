@@ -21,6 +21,11 @@ export const colori = {
   secondarioVivo: '#35BFD0',
   /** Vittorie e chi è collegato. */
   verde: '#35C978',
+  /** Giocare a distanza: la sfida online in Home. */
+  online: '#0A7A3C',
+  suOnline: '#FFFFFF',
+  /** Il giocatore tirato dal telefono: acciaio, così non si confonde con le persone. */
+  bot: '#5F6B78',
   /** Sconfitte e bust. */
   rosso: '#D3122F',
   /** Cancellare, errori. */

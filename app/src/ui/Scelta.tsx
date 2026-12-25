@@ -9,15 +9,17 @@ type Props<T extends string | number> = {
   valore: T;
   scegli: (v: T) => void;
   etichetta?: (v: T) => string;
+  /** Quante voci per riga, tutte uguali. Se manca, ognuna è larga quanto il suo testo. */
+  perRiga?: number;
 };
 
-export function Scelta<T extends string | number>({ titolo, opzioni, valore, scegli, etichetta = String }: Props<T>) {
+export function Scelta<T extends string | number>({ titolo, opzioni, valore, scegli, etichetta = String, perRiga }: Props<T>) {
   return (
     <Gruppo titolo={titolo}>
       <View style={s.riga}>
         {opzioni.map((v) => (
           <Pressable key={v} accessibilityRole="radio" accessibilityState={{ checked: v === valore }}
-            onPress={() => scegli(v)} style={({ pressed }) => [s.voce, v === valore && s.attiva, pressed && s.premuta]}>
+            onPress={() => scegli(v)} style={({ pressed }) => [s.voce, !!perRiga && { flexBasis: `${Math.floor(100 / perRiga) - 3}%` as const }, v === valore && s.attiva, pressed && s.premuta]}>
             <Testo variante="bottone" colore={v === valore ? 'suSecondario' : 'testo'}>{etichetta(v)}</Testo>
           </Pressable>
         ))}

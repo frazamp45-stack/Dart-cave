@@ -18,6 +18,7 @@ Calcola le statistiche a partire dalle freccette salvate, **totali** e **per ann
   - filtro per **anno**, tipo di partita (501/301/170) e **avversario**
 - `anniGiocati` (per il selettore dell'anno) e `bilancioAvversari` (testa a testa con ogni amico)
 
+- Le partite contro i bot sono escluse da tutto, a meno di chiederle con `avversari: 'bot'` o `'tutti'`
 - Filtro anche per intervallo di date (`da`, `a`)
 - **Andamento** per mese o settimana (`andamento`), per i grafici
 - **Classifica** tra giocatori per categoria (`classifica`): media, prime 9, 180, % chiusura, chiusura migliore, partite vinte, % vittorie; con minimo di partite e parità

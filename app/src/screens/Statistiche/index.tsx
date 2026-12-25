@@ -18,6 +18,7 @@ import { useArchivio } from '@/ui/useArchivio';
 import { Azzera } from './Azzera';
 import { intervallo, partecipanti, type Periodo } from './filtri';
 
+type Avversari = 'persone' | 'bot';
 const mesi = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
 const categorie: Record<CategoriaClassifica, string> = {
   media: 'Media', mediaPrime9: 'Prime 9', centottanta: '180', percentualeChiusura: '% doppi',
@@ -47,7 +48,7 @@ function Invito() {
     <Card>
       <Testo variante="sottotitolo">Nessuna partita conclusa</Testo>
       <Testo colore="testoTenue">Completa la prima partita per vedere le tue statistiche.</Testo>
-      <Link href="/nuova-partita" asChild><Bottone testo="Nuova partita" icona="play" /></Link>
+      <Link href="/sfida-locale" asChild><Bottone testo="Sfida in locale" icona="play" /></Link>
     </Card>
   );
 }
@@ -59,17 +60,23 @@ function Pannello({ partite, nomi }: Awaited<ReturnType<typeof leggi>>) {
   const [anno, scegliAnno] = useState(0);
   const [mese, scegliMese] = useState(new Date().getMonth());
   const [tipo, scegliTipo] = useState<PunteggioIniziale | 'Tutti'>('Tutti');
-  const [classificaVisibile, mostra] = useState(false);
-  const id = scelto && nomi.has(scelto) ? scelto : partite.find((p) => p.stato === 'finita')?.giocatori[0]?.id ?? ids[0];
+  const [avversari, scegliAvversari] = useState<Avversari>('persone');
+  const [classificaChiesta, mostra] = useState(false);
+  const contaBot = avversari === 'bot';
+  const classificaVisibile = classificaChiesta && !contaBot;
+  const conBot = partite.some((p) => p.stato === 'finita' && p.giocatori.some((g) => g.bot));
+  const id = scelto && nomi.has(scelto) ? scelto : partite.find((p) => p.stato === 'finita')?.giocatori.find((g) => !g.bot)?.id ?? ids[0];
   const anni = classificaVisibile
     ? [...new Set(ids.flatMap((gid) => anniGiocati(partite, gid)))].sort((a, b) => b - a)
-    : anniGiocati(partite, id);
+    : anniGiocati(partite, id, { avversari });
   const corrente = anno && anni.includes(anno) ? anno : anni[0] ?? new Date().getFullYear();
-  const filtro = { ...intervallo(periodo, corrente, mese), punteggioIniziale: tipo === 'Tutti' ? undefined : tipo };
+  const filtro: FiltroStatistiche = { avversari, ...intervallo(periodo, corrente, mese), punteggioIniziale: tipo === 'Tutti' ? undefined : tipo };
   return (
     <>
-      <Bottone variante="neutro" icona={classificaVisibile ? 'user' : 'award'}
-        testo={classificaVisibile ? 'Statistiche personali' : 'Classifica locale'} onPress={() => mostra(!classificaVisibile)} />
+      {conBot && <Scelta<Avversari> titolo="Partite" opzioni={['persone', 'bot']} valore={avversari} scegli={scegliAvversari}
+        etichetta={(v) => v === 'bot' ? 'Contro i bot' : 'Sfide vere'} />}
+      {!contaBot && <Bottone variante="neutro" icona={classificaVisibile ? 'user' : 'award'}
+        testo={classificaVisibile ? 'Statistiche personali' : 'Classifica locale'} onPress={() => mostra(!classificaVisibile)} />}
       {!classificaVisibile && <Scelta titolo="Giocatore" opzioni={ids} valore={id} scegli={scegli} etichetta={(k) => nomi.get(k)!} />}
       {anni.length ? <>
         <Scelta<Periodo> titolo="Periodo" valore={periodo} scegli={cambia} opzioni={['Mese', 'Anno', 'Sempre']} />
@@ -79,7 +86,7 @@ function Pannello({ partite, nomi }: Awaited<ReturnType<typeof leggi>>) {
         {classificaVisibile
           ? <Classifica partite={partite} nomi={nomi} filtro={filtro} />
           : <Prestazioni partite={partite} id={id} filtro={filtro} periodo={periodo} />}
-      </> : <Invito />}
+      </> : contaBot ? <Testo>Nessuna partita contro i bot.</Testo> : <Invito />}
     </>
   );
 }
@@ -88,11 +95,11 @@ function Prestazioni({ partite, id, filtro, periodo }: {
   partite: Partita[]; id: string; filtro: FiltroStatistiche; periodo: Periodo;
 }) {
   const scelte = partiteFiltrate(partite, id, filtro);
-  const dati = statisticheGiocatore(scelte, id);
+  const dati = statisticheGiocatore(scelte, id, filtro);
   if (!dati.partiteGiocate) return <Testo>Nessuna partita con questi filtri.</Testo>;
-  const punti = andamento(scelte, id, periodo === 'Mese' ? 'settimana' : 'mese').slice(-6);
+  const punti = andamento(scelte, id, periodo === 'Mese' ? 'settimana' : 'mese', filtro).slice(-6);
   const massimo = Math.max(1, ...punti.map((p) => p.statistiche.media));
-  const avversari = bilancioAvversari(scelte, id);
+  const avversari = bilancioAvversari(scelte, id, filtro);
   const valori = [
     ['Media a 3', media(dati.media)], ['Prime 9', media(dati.mediaPrime9)],
     ['Chiusure', perc(dati.percentualeChiusura)], ['Dardi al doppio', dati.freccetteAlDoppio],
@@ -133,7 +140,7 @@ function Prestazioni({ partite, id, filtro, periodo }: {
         ))}
       </Card>
       {!!avversari.length && <Card>
-        <Testo variante="sottotitolo">Contro gli avversari</Testo>
+        <Testo variante="sottotitolo">{filtro.avversari === 'bot' ? 'Contro ogni bot' : 'Contro gli avversari'}</Testo>
         {avversari.map((a) => (
           <View style={s.riga} key={a.id}>
             <Testo>{a.nome}</Testo><Testo>{a.vinte} {a.vinte === 1 ? 'vinta' : 'vinte'} · {a.perse} {a.perse === 1 ? 'persa' : 'perse'}</Testo>

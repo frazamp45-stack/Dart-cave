@@ -32,7 +32,9 @@ export default function Layout() {
       >
         <Stack.Screen name="index" options={{ title: 'Dart Cave', headerShown: false }} />
         <Stack.Screen name="giocatori" options={{ title: 'Giocatori' }} />
-        <Stack.Screen name="nuova-partita" options={{ title: 'Nuova partita' }} />
+        <Stack.Screen name="sfida-locale" options={{ title: 'Sfida in locale' }} />
+        <Stack.Screen name="nuova-partita" options={{ title: 'Contro uno sfidante' }} />
+        <Stack.Screen name="sfida-bot" options={{ title: 'Contro un bot' }} />
         <Stack.Screen name="gioco" options={{ title: 'Partita' }} />
         <Stack.Screen name="fine-partita" options={{ title: 'Fine partita' }} />
         <Stack.Screen name="storico" options={{ title: 'Storico' }} />

@@ -14,7 +14,7 @@ export function useColoriPartita({ giocatori, origine = 'locale' }: { giocatori:
     return () => { attivo = false; };
   }, []);
 
-  const scelti = giocatori.map((g) => profili?.find((x) => (origine === 'online' ? chiaveNome(x.nome) === chiaveNome(g.nome) : x.id === g.id))?.colore);
+  const scelti = giocatori.map((g) => g.bot ? colori.bot : profili?.find((x) => (origine === 'online' ? chiaveNome(x.nome) === chiaveNome(g.nome) : x.id === g.id))?.colore);
   const tavolozza = assegnaColori(scelti, coloriGiocatori);
   // Finché i profili non sono letti si resta neutri: meglio che cambiare colore sotto gli occhi.
   return (id: string) => (profili ? tavolozza[Math.max(0, giocatori.findIndex((g) => g.id === id))] : colori.testoTenue);

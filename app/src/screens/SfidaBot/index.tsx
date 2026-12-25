@@ -1,0 +1,132 @@
+import { Link, router } from 'expo-router';
+import { useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { creaGemello, type Gemello } from '@/bot/gemello';
+import { LIVELLI, NOME_GEMELLO, PERSONAGGI, inFrase, nomeBreve, type LivelloBot, type Personaggio } from '@/bot/livelli';
+import { preparaControBot } from '@/bot/partita';
+import { elencoGiocatori, elencoPartite, salvaPartita } from '@/storage';
+import { Bottone, Collegamento } from '@/ui/Bottone';
+import { Card } from '@/ui/Card';
+import { FacciaBot } from '@/ui/FacciaBot';
+import { Scelta } from '@/ui/Scelta';
+import { Gruppo, Schermata } from '@/ui/Schermata';
+import { Testo } from '@/ui/Testo';
+import { decimali, percentuale } from '@/ui/numeri';
+import { colori, raggio, spazi } from '@/ui/tema';
+import { useArchivio } from '@/ui/useArchivio';
+import { SceltaFormato, useFormato } from '../NuovaPartita/Formato';
+
+const TUTTI = [...Object.keys(PERSONAGGI), 'gemello'] as Personaggio[];
+
+async function leggi() {
+  const [giocatori, partite] = await Promise.all([elencoGiocatori(), elencoPartite()]);
+  return { giocatori, partite };
+}
+
+/** Allenamento: si sceglie chi gioca, il bot e il formato. */
+export default function SfidaBotSchermata() {
+  const { dati, stato } = useArchivio(leggi);
+  const [scelto, scegli] = useState('');
+  const [personaggio, cambiaPersonaggio] = useState<Personaggio>('turista');
+  const [grado, cambiaGrado] = useState(1);
+  const formato = useFormato();
+  const [errore, segnala] = useState(false);
+  const [attesa, attendi] = useState(false);
+  const avvio = useRef(false);
+  const giocatori = dati?.giocatori ?? [];
+  const giocatore = giocatori.find((g) => g.id === scelto) ?? (giocatori.length === 1 ? giocatori[0] : undefined);
+  const suoi = LIVELLI.filter((l) => l.dati.personaggio === personaggio);
+  const livello = suoi.find((l) => l.dati.grado === grado);
+  const gemello = useMemo(() => (dati && giocatore ? creaGemello(dati.partite, giocatore.id) : undefined), [dati, giocatore]);
+  const bot = livello ?? gemello;
+
+  async function inizia() {
+    if (!giocatore || !bot || avvio.current) return;
+    avvio.current = true;
+    attendi(true);
+    segnala(false);
+    try {
+      const p = preparaControBot(giocatore, bot, formato.impostazioni);
+      await salvaPartita(p);
+      router.replace({ pathname: '/gioco', params: { id: p.id } });
+    } catch {
+      avvio.current = false;
+      attendi(false);
+      segnala(true);
+    }
+  }
+
+  return (
+    <Schermata azioni={dati && <>
+      {errore && <Testo accessibilityRole="alert" colore="pericolo">Avvio non riuscito. Riprova.</Testo>}
+      <Bottone testo={attesa ? 'Salvataggio…' : giocatore ? `Sfida ${inFrase(livello ? nomeBreve(personaggio) : NOME_GEMELLO)}` : 'Scegli chi gioca'} icona="play" disabled={!giocatore || attesa} onPress={inizia} />
+    </>}>
+      {stato}
+      {dati && <View style={s.sezioni}>
+        {giocatori.length ? (
+          <Scelta titolo="Chi gioca" opzioni={giocatori.map((g) => g.id)} valore={giocatore?.id ?? ''} scegli={scegli}
+            etichetta={(id) => giocatori.find((g) => g.id === id)!.nome} />
+        ) : (
+          <Gruppo titolo="Chi gioca" azione={<Link href="/giocatori" asChild><Collegamento testo="Crea un giocatore" /></Link>}>
+            <Testo variante="nota" colore="testoTenue">Serve almeno un profilo per giocare.</Testo>
+          </Gruppo>
+        )}
+        <Gruppo titolo="Avversario">
+          <View style={s.griglia}>
+            {TUTTI.map((p) => (
+              <Pressable key={p} accessibilityRole="radio" accessibilityState={{ checked: p === personaggio }} accessibilityLabel={nomeBreve(p)}
+                onPress={() => cambiaPersonaggio(p)} style={({ pressed }) => [s.volto, p === personaggio && s.scelto, pressed && s.premuto]}>
+                <FacciaBot personaggio={p} grado={grado} dimensione={76} />
+                <Testo variante="etichetta" numberOfLines={1} maxFontSizeMultiplier={1.15}>{nomeBreve(p)}</Testo>
+              </Pressable>
+            ))}
+          </View>
+        </Gruppo>
+        {livello && <Scelta titolo="Quanto è forte" opzioni={suoi.map((l) => l.dati.grado)} valore={grado} scegli={cambiaGrado}
+          etichetta={(g) => suoi[g - 1].aggettivo} perRiga={2} />}
+        <Card accessibilityLiveRegion="polite">
+          {livello ? <DettaglioLivello l={livello} motto={PERSONAGGI[personaggio as keyof typeof PERSONAGGI].motto} /> : <DettaglioGemello g={gemello} />}
+        </Card>
+        <SceltaFormato {...formato} />
+        <Testo variante="nota" colore="testoTenue">Le partite contro i bot hanno statistiche a parte: non cambiano la tua media, la classifica o il Wrapped.</Testo>
+      </View>}
+    </Schermata>
+  );
+}
+
+function DettaglioLivello({ l, motto }: { l: LivelloBot; motto: string }) {
+  return (
+    <>
+      <Testo variante="sottotitolo">{l.nome}</Testo>
+      <Testo colore="testoTenue">{motto}</Testo>
+      <Testo variante="etichetta" colore="secondarioVivo">Livello {l.livello} di {LIVELLI.length} · media {l.media}</Testo>
+    </>
+  );
+}
+
+function DettaglioGemello({ g }: { g?: Gemello }) {
+  return (
+    <>
+      <Testo variante="sottotitolo">Il Tuo Gemello</Testo>
+      <Testo colore="testoTenue">
+        {!g ? 'Scegli chi gioca: il Gemello copia lui.'
+          : g.partite === 0 ? 'Non ti conosce ancora: parte da un giocatore medio e impara dalle tue partite.'
+            : `Gioca come te nelle ultime ${g.partite === 1 ? 'partite: per ora una' : `${g.partite} partite`}. Se migliori tu, migliora anche lui.`}
+      </Testo>
+      {g && <Testo variante="etichetta" colore="secondarioVivo">
+        Prime 9 · {decimali(g.prime9)}   Doppi · {percentuale(g.doppi)}{g.doppioPreferito ? `   Cerca il D${g.doppioPreferito}` : ''}
+      </Testo>}
+    </>
+  );
+}
+
+const s = StyleSheet.create({
+  sezioni: { gap: spazi.l },
+  griglia: { flexDirection: 'row', flexWrap: 'wrap', gap: spazi.s },
+  volto: {
+    flexGrow: 1, flexBasis: '30%', alignItems: 'center', gap: spazi.xs, paddingVertical: spazi.sm, paddingHorizontal: spazi.xs,
+    borderRadius: raggio.card, borderWidth: 2, borderColor: 'transparent', backgroundColor: colori.superficie,
+  },
+  scelto: { borderColor: colori.secondarioVivo, backgroundColor: colori.superficieAlta },
+  premuto: { opacity: 0.7 },
+});

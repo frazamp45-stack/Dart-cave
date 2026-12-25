@@ -1,0 +1,136 @@
+import { annullaUltimoTurno, creaPartita, registraTurno, statoPartita, terminaPerResa, valoreFreccetta, type DatiBot, type Freccetta, type Partita } from '@dartcave/core';
+import { partiteFiltrate, statisticheGiocatore } from '@dartcave/stats';
+import { describe, expect, it } from 'vitest';
+import { LIVELLI } from './livelli';
+import { creaGemello } from './gemello';
+import { freccettaIn, mira, puntoDi, tira } from './motore';
+import { annullaTiro, botDiTurno, haTiriDaAnnullare, preparaControBot } from './partita';
+
+/** Sempre gli stessi numeri: i test non cambiano da una volta all'altra. */
+function dado(seme = 7) {
+  return () => {
+    seme = (seme * 16807) % 2147483647;
+    return (seme - 1) / 2147483646;
+  };
+}
+
+function turnoBot(bot: DatiBot, rimanente: number, giro: number, caso: () => number): Freccetta[] {
+  const f: Freccetta[] = [];
+  let r = rimanente;
+  while (f.length < 3 && r >= 2) {
+    f.push(tira(bot, r, (3 - f.length) as 1 | 2 | 3, giro, caso).freccetta);
+    r -= valoreFreccetta(f[f.length - 1]);
+  }
+  return f;
+}
+
+const persona = { id: 'fra', nome: 'Fra', creatoIl: '2026-12-25T10:00:00Z' };
+const impostazioni = { punteggioIniziale: 501, legPerSet: 1, setPerPartita: 1, formatoScelto: 'primoA' } as const;
+const nuova = () => preparaControBot(persona, LIVELLI[4], impostazioni);
+
+describe('mira e bersaglio', () => {
+  it('il centro di ogni zona vale quella zona', () => {
+    for (let settore = 1; settore <= 20; settore++) for (const moltiplicatore of [1, 2, 3] as const) {
+      const f = { settore, moltiplicatore } as Freccetta;
+      expect(freccettaIn(puntoDi(f))).toEqual(f);
+    }
+    for (const f of [{ settore: 25, moltiplicatore: 1 }, { settore: 25, moltiplicatore: 2 }, { settore: 0, moltiplicatore: 1 }] as Freccetta[]) {
+      expect(freccettaIn(puntoDi(f))).toEqual(f);
+    }
+  });
+
+  it('non mira mai a uno sballo', () => {
+    for (let r = 2; r <= 501; r++) for (const n of [1, 2, 3] as const) {
+      for (const preferito of [undefined, 1, 8, 20]) {
+        const f = mira(r, n, preferito);
+        const dopo = r - valoreFreccetta(f);
+        expect(dopo === 0 ? f.moltiplicatore === 2 : dopo >= 2, `${r} con ${n}, preferito ${preferito}`).toBe(true);
+      }
+    }
+  });
+});
+
+/** Partite da un leg giocate dal bot da solo, salvate con l'id di `chi`. */
+function daSolo(bot: DatiBot, chi: { id: string; nome: string }, quante: number, caso: () => number): Partita[] {
+  return Array.from({ length: quante }, (_, i) => {
+    let p = creaPartita({ id: String(i), creataIl: new Date(2026, 0, 1, 0, i).toISOString(), giocatori: [chi], impostazioni });
+    while (p.stato === 'in_corso') {
+      const giro = p.set[0].legs[0].turni.length;
+      p = registraTurno(p, { tipo: 'freccette', freccette: turnoBot(bot, statoPartita(p).punteggi[0].rimanente, giro, caso) });
+    }
+    return p;
+  });
+}
+
+it('venti livelli, dal più scarso al più forte, con la media promessa', () => {
+  const caso = dado();
+  expect(LIVELLI.map((l) => l.livello)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+  LIVELLI.forEach((l, i) => {
+    if (i) expect(l.media).toBeGreaterThan(LIVELLI[i - 1].media);
+    const { media } = statisticheGiocatore(daSolo(l.dati, persona, 300, caso), 'fra');
+    expect(Math.abs(media - l.media), `${l.nome}: ${media}`).toBeLessThan(3);
+  });
+});
+
+describe('il Gemello', () => {
+  it('senza partite parte da un giocatore medio', () => {
+    expect(creaGemello([], 'fra')).toMatchObject({ partite: 0, prime9: 42, doppi: 0.12 });
+  });
+
+  it('gioca come il giocatore da cui impara', () => {
+    for (const l of [LIVELLI[3], LIVELLI[9], LIVELLI[17]]) {
+      const caso = dado(l.livello);
+      const g = creaGemello(daSolo(l.dati, persona, 20, caso), 'fra');
+      const lui = statisticheGiocatore(daSolo(g.dati, persona, 300, caso), 'fra');
+      expect(g.partite).toBe(20);
+      expect(Math.abs(lui.media - l.media), `${l.nome}: ${lui.media}`).toBeLessThan(8);
+    }
+  });
+
+  it('conta solo le ultime venti partite, bot compresi', () => {
+    const caso = dado();
+    const vecchie = daSolo(LIVELLI[0].dati, persona, 20, caso);
+    const nuove = daSolo(LIVELLI[19].dati, persona, 20, caso).map((p) => ({ ...p, id: 'n' + p.id, creataIl: p.creataIl.replace('2026', '2027').replace('2025', '2026') }));
+    expect(creaGemello([...vecchie, ...nuove], 'fra').prime9).toBeCloseTo(creaGemello(nuove, 'fra').prime9);
+  });
+});
+
+describe('partita contro un bot', () => {
+  const sessanta = { tipo: 'freccette', freccette: Array(3).fill({ settore: 20, moltiplicatore: 1 }) } as const;
+
+  it('dopo la persona tocca al bot', () => {
+    const p = nuova();
+    expect(botDiTurno(p)).toBeUndefined();
+    expect(botDiTurno(registraTurno(p, { ...sessanta, freccette: [...sessanta.freccette] }))?.id).toBe('bot-5');
+  });
+
+  it('annullando si torna all’ultima freccetta della persona, non a quella del bot', () => {
+    const uno = registraTurno(nuova(), { tipo: 'freccette', freccette: [...sessanta.freccette] });
+    const due = registraTurno(uno, { tipo: 'totale', punteggio: 45 });
+    const { partita, freccette } = annullaTiro(due);
+    expect(statoPartita(partita)).toMatchObject({ giocatoreDiTurnoId: 'fra', punteggi: [{ rimanente: 501 }, { rimanente: 501 }] });
+    expect(freccette).toHaveLength(2);
+  });
+
+  it('se ha tirato solo il bot non c’è niente da annullare', () => {
+    const p = nuova();
+    const inizia: Partita = { ...p, set: [{ legs: [{ iniziaGiocatoreId: 'bot-5', turni: [] }] }] };
+    const dopo = registraTurno(inizia, { tipo: 'totale', punteggio: 26 });
+    expect(haTiriDaAnnullare(dopo)).toBe(false);
+    expect(annullaTiro(dopo).partita).toBe(dopo);
+  });
+
+  it('annullando una resa si riprende da dove si era', () => {
+    const p = registraTurno(nuova(), { tipo: 'totale', punteggio: 60 });
+    expect(annullaTiro(terminaPerResa(p, 'bot-5')).partita).toEqual(p);
+    expect(annullaUltimoTurno(p).set[0].legs[0].turni).toHaveLength(0);
+  });
+
+  it('non entra nelle statistiche delle sfide vere', () => {
+    const bot = terminaPerResa(registraTurno(nuova(), { tipo: 'totale', punteggio: 180 }), 'fra');
+    const vera = terminaPerResa(registraTurno(creaPartita({ id: 'v', impostazioni, giocatori: [{ id: 'fra', nome: 'Fra' }, { id: 'ale', nome: 'Ale' }] }), { tipo: 'totale', punteggio: 60 }), 'ale');
+    expect(partiteFiltrate([bot, vera], 'fra')).toEqual([vera]);
+    expect(partiteFiltrate([bot, vera], 'fra', { avversari: 'bot' })).toEqual([bot]);
+    expect(statisticheGiocatore([bot, vera], 'fra')).toMatchObject({ partiteGiocate: 1, partiteVinte: 0, media: 60 });
+  });
+});

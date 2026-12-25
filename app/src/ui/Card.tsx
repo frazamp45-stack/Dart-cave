@@ -17,10 +17,10 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
   figura?: ReactNode;
   /** A destra, al posto della freccia. */
   coda?: ReactNode;
-  accento?: 'primario' | 'secondario';
+  accento?: 'primario' | 'secondario' | 'online';
 };
 
-const SU = { primario: 'suPrimario', secondario: 'suSecondario' } as const;
+const SU = { primario: 'suPrimario', secondario: 'suSecondario', online: 'suOnline' } as const;
 
 /** Una voce da toccare: una riga, oppure un riquadro colorato da affiancare in una `Fila`. */
 export function CardAzione({ titolo, descrizione, icona, figura, coda, accento, ...props }: Props) {

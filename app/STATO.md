@@ -9,7 +9,9 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 |---|---|---|---|---|
 | Home | `/` | `src/screens/Home` | M3 | Amico |
 | Giocatori | `/giocatori` | `src/screens/Giocatori` | M4 | Amico |
-| Nuova partita | `/nuova-partita` | `src/screens/NuovaPartita` | M5 | Amico |
+| Sfida in locale | `/sfida-locale` | `src/screens/SfidaLocale` | 2.8 | Claude |
+| Contro uno sfidante | `/nuova-partita` | `src/screens/NuovaPartita` | M5 | Amico |
+| Contro un bot | `/sfida-bot` | `src/screens/SfidaBot` | 2.8 | Claude |
 | Partita | `/gioco` | `src/screens/Gioco` | C3 | Claude |
 | Fine partita | `/fine-partita` | `src/screens/FinePartita` | C4 | Claude |
 | Storico | `/storico` | `src/screens/Storico` | M6 | Amico |
@@ -85,6 +87,15 @@ Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate 
 - Animazioni (`screens/Gioco/Festa.tsx`): una scala unica (`SCALA`), dalla più piccola: 90+, 120+, chiusura 70+, 140+, chiusura 90+, 160+, chiusura 100+, chiusura 120+, 180, Big Fish. Tutte partono dalle freccette che arrivano sul bersaglio (le vere se inserite una per una, altrimenti `freccettePerTotale` o la chiusura consigliata), poi ogni gradino aggiunge anelli, stelle, festoni e lampo (`GRADINI`) e dura un po' di più (`DURATE`). Solo il Big Fish (canna da pesca) ha la sua scena. Le chiusure mostrano il totale esatto e, se inserite una per una, le freccette tirate con il doppio finale. Prova: schermata `/anteprima-feste`.
 - Chi tira per primo (`screens/Gioco/ChiInizia.tsx`): a partita nuova, prima del prematch. Tiro al bull (si tocca il più vicino), moneta (2 giocatori) o sorteggio (3+), oppure scelta. Usa `scegliChiInizia` del core: chi inizia poi ruota a ogni leg partendo da lui.
 - Per Alessio: nella Home definitiva servono i link a `/suoni` (e `/anteprima-feste` finché serve); nella schermata Giocatori si può mostrare la canzone di ingresso.
+
+## Partite contro i bot (Claude)
+
+- `src/bot/livelli.ts`: 20 livelli, cinque personaggi per quattro aggettivi. Le medie seguono la scala di DartCounter. Gli id `bot-1`…`bot-20` non si cambiano: il bilancio contro ogni bot si conta da lì.
+- `src/bot/motore.ts`: il bot mira come una persona (T20, poi la chiusura consigliata) e la freccetta cade intorno al punto mirato. `tremore` dice quanto sbaglia, `tremoreDoppi` vale quando mira a un doppio. I test controllano che ogni livello tenga la sua media.
+- `src/bot/gemello.ts`: il Gemello copia prime 9, % sui doppi e doppio del cuore delle ultime 20 partite locali del giocatore, bot compresi. Con poche partite parte da un giocatore medio.
+- `screens/Gioco/TavoloBot.tsx` fa tirare il bot sul tavolo normale, `TiriBot.tsx` mostra le sue freccette. Un tocco finisce subito il turno. Annulla toglie il turno del bot e l'ultima freccetta della persona.
+- Niente prematch né tiro al bull contro un bot. `ui/FacciaBot.tsx` disegna i volti.
+- Le partite hanno `bot` nel giocatore (`GiocatorePartita`) e restano fuori da statistiche, classifica e Wrapped. In Statistiche si vedono con «Contro i bot».
 
 ## IPA per iPhone e aggiornamenti
 

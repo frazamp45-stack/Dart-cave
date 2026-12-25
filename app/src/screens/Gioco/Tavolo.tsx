@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, Vibration, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -17,6 +17,8 @@ import {
   type Partita,
 } from '@dartcave/core';
 import { mediaTreFreccette, riepilogoPartita, turniPartita } from '@dartcave/stats';
+import { inFrase } from '@/bot/livelli';
+import { nomeAlTavolo } from '@/bot/partita';
 import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
 import { colori, raggio, spazi, suScuro, tipografia } from '@/ui/tema';
@@ -49,6 +51,8 @@ interface Props {
   mostraIntestazione?: boolean;
   /** Online: chi usa questo telefono. Quando tocca all'altro la tastiera lascia il posto ai turni del leg. */
   mioId?: string;
+  /** Contro un bot: cosa si vede al posto della tastiera mentre tira, alto al massimo così. */
+  attesa?: (massima: number) => ReactNode;
   /** Online: l'ultima freccetta si conferma con Invia, perché dopo non si torna indietro. */
   conferma?: boolean;
   /** Online: perché ora non si può inviare (es. senza rete). */
@@ -63,7 +67,7 @@ interface Props {
  * turno nuovo, di chiunque sia: così online si vedono anche i tiri dell'altro.
  */
 export function Tavolo(props: Props) {
-  const { partita, coloreDi, freccette, onFreccette, onTurno, onAnnullaTurno, onFinita, onEsci, mostraIntestazione = true, mioId, conferma = false, bloccato, nota } = props;
+  const { partita, coloreDi, freccette, onFreccette, onTurno, onAnnullaTurno, onFinita, onEsci, mostraIntestazione = true, mioId, attesa, conferma = false, bloccato, nota } = props;
   const [modo, setModo] = useState<Modo>('freccette');
   const [valore, setValore] = useState('');
   const [domanda, setDomanda] = useState<{ prima: number; punteggio: number; minimo: 1 | 2 | 3 } | null>(null);
@@ -94,16 +98,20 @@ export function Tavolo(props: Props) {
   // A partita finita resta evidenziato chi ha vinto.
   const attivoId = stato.giocatoreDiTurnoId ?? partita.vincitoreId ?? partita.giocatori[0].id;
   const attivo = stato.punteggi.find((p) => p.giocatoreId === attivoId)!;
-  const nomeAttivo = partita.giocatori.find((g) => g.id === attivoId)!.nome;
+  const alTiro = partita.giocatori.find((g) => g.id === attivoId)!;
+  const nomeAttivo = nomeAlTavolo(alTiro);
   const coloreAttivo = coloreDi(attivoId);
   const turni = turniPartita(partita);
   const sommaFreccette = freccette.reduce((n, f) => n + valoreFreccetta(f), 0);
   // Con la conferma le freccette restano sul tavolo finché non si tocca Invia.
   const dopoFreccette = attivo.rimanente - sommaFreccette;
   const daConfermare = conferma && !finita && !inAttesa && modo === 'freccette' && freccette.length > 0 && turnoCompleto(freccette, attivo.rimanente);
-  const sballo = daConfermare && (dopoFreccette < 0 || dopoFreccette === 1 || (dopoFreccette === 0 && !eDoppio(freccette[freccette.length - 1])));
-  const rimanenteAttivo = modo === 'freccette' && !sballo ? dopoFreccette : attivo.rimanente;
-  const chiusura = !finita && !inAttesa && !daConfermare ? suggerisciChiusura(rimanenteAttivo, (3 - (modo === 'freccette' ? freccette.length : 0)) as 1 | 2 | 3) : null;
+  // Il bot tira sempre una freccetta alla volta, comunque sia messa la tastiera.
+  const unaPerUna = modo === 'freccette' || (inAttesa && !!attesa);
+  const sballo = (daConfermare || (inAttesa && freccette.length > 0)) && (dopoFreccette < 0 || dopoFreccette === 1 || (dopoFreccette === 0 && !eDoppio(freccette[freccette.length - 1])));
+  const rimanenteAttivo = unaPerUna && !sballo ? dopoFreccette : attivo.rimanente;
+  const chiusura = !finita && (!inAttesa || attesa) && !daConfermare && !(inAttesa && turnoCompleto(freccette, attivo.rimanente))
+    ? suggerisciChiusura(rimanenteAttivo, (3 - (unaPerUna ? freccette.length : 0)) as 1 | 2 | 3) : null;
 
   // Mentre tira l'avversario si vede cosa gli serve per chiudere.
   const suaChiusura = inAttesa ? suggerisciChiusura(attivo.rimanente, 3) : null;
@@ -115,7 +123,7 @@ export function Tavolo(props: Props) {
     const ultimo = suoi[suoi.length - 1];
     return {
       id: g.id,
-      nome: g.nome,
+      nome: nomeAlTavolo(g),
       colore: coloreDi(g.id),
       punteggio: p,
       media: mediaTreFreccette(turni.filter((t) => t.giocatoreId === g.id)),
@@ -144,7 +152,8 @@ export function Tavolo(props: Props) {
     if (nuovo) {
       const n = Date.now();
       const colore = coloreDi(nuovo.giocatoreId);
-      const nome = partita.giocatori.find((g) => g.id === nuovo.giocatoreId)!.nome;
+      const chi = partita.giocatori.find((g) => g.id === nuovo.giocatoreId)!;
+      const nome = nomeAlTavolo(chi);
       setImpulso({ id: nuovo.giocatoreId, n });
       setFesta(livello && { livello, punteggio: nuovo.punteggio, colore, freccette: nuovo.freccette, numeroFreccette: nuovo.freccetteLanciate, n });
       effetti(livello);
@@ -152,7 +161,7 @@ export function Tavolo(props: Props) {
         nuovo.bust
           ? { titolo: 'Bust!', testo: `${nome} resta a ${nuovo.rimanentePrima}`, colore: colori.rosso, n }
           : nuovo.chiusura && !livello && partita.stato === 'in_corso'
-            ? { titolo: `${nuovoSet ? 'Set' : 'Leg'} a ${nome}!`, testo: `Chiusura ${nuovo.punteggio}`, colore, n }
+            ? { titolo: `${nuovoSet ? 'Set' : 'Leg'} ${chi.bot ? `per ${inFrase(nome)}` : `a ${nome}`}!`, testo: `Chiusura ${nuovo.punteggio}`, colore, n }
             : null,
       );
     }
@@ -166,9 +175,9 @@ export function Tavolo(props: Props) {
   // Online: due vibrazioni quando torna il mio turno, per chi ha posato il telefono.
   const aspettavo = useRef(inAttesa);
   useEffect(() => {
-    if (aspettavo.current && !inAttesa && !finita) Vibration.vibrate([0, 400, 200, 400]);
+    if (aspettavo.current && !inAttesa && !finita && !attesa) Vibration.vibrate([0, 400, 200, 400]);
     aspettavo.current = inAttesa;
-  }, [inAttesa, finita]);
+  }, [inAttesa, finita, attesa]);
 
   const appenaInviato = () => Date.now() - ultimoInvio.current < PAUSA_DOPO_TURNO_MS;
   const fermo = () => finita || inAttesa || appenaInviato();
@@ -234,7 +243,7 @@ export function Tavolo(props: Props) {
 
   const testoTurno = finita ? (partita.vincitoreId ? `Vince ${nomeAttivo}!` : 'Partita abbandonata')
     : daConfermare ? (sballo ? 'Bust: confermi?' : 'Controlla e invia')
-      : attivoId === mioId ? 'Tocca a te!' : `Tocca a ${nomeAttivo}!`;
+      : attivoId === mioId ? 'Tocca a te!' : alTiro.bot ? `Tira ${inFrase(nomeAttivo)}` : `Tocca a ${nomeAttivo}!`;
   // La scritta si stringe quanto basta per non tagliare il nome accanto al suggerimento.
   const spazioChiusura = chiusura ? chiusura.map(etichettaFreccetta).join(' ').length * 9 + 40 : 0;
   const spazioTurno = Math.min(width, 640) - spazi.m * 2 - spazioChiusura;
@@ -263,7 +272,7 @@ export function Tavolo(props: Props) {
           {!!(bloccato ?? nota) && <Testo variante="etichetta" accessibilityRole="alert" colore="pericolo" style={stili.centro}>{bloccato ?? nota}</Testo>}
         </View>
 
-        {inAttesa ? (
+        {inAttesa && attesa ? attesa(altezzaTasti) : inAttesa ? (
           <StoricoTurni massima={altezzaTasti} leg={leg} attivoId={attivoId} chiusura={suaChiusura?.map(etichettaFreccetta).join(' ')} giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.id === mioId ? 'Tu' : g.nome, colore: suScuro(coloreDi(g.id)) }))} />
         ) : (
           <Tastiera

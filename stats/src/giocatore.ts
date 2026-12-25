@@ -8,6 +8,8 @@ export interface FiltroStatistiche {
   punteggioIniziale?: PunteggioIniziale;
   /** Solo le partite contro questo giocatore. */
   avversarioId?: string;
+  /** Le partite contro i bot sono allenamento: restano fuori, a meno di chiederle con 'bot' (solo quelle) o 'tutti'. */
+  avversari?: 'persone' | 'bot' | 'tutti';
   /** Solo le partite iniziate da questa data (inclusa)... */
   da?: Date;
   /** ...fino a questa data (esclusa). */
@@ -53,6 +55,7 @@ export function partiteFiltrate(partite: Partita[], giocatoreId: string, f: Filt
   return partite.filter(
     (p) =>
       p.stato === 'finita' &&
+      (f.avversari === 'tutti' || p.giocatori.some((g) => g.bot) === (f.avversari === 'bot')) &&
       p.giocatori.some((g) => g.id === giocatoreId) &&
       (f.anno === undefined || new Date(p.creataIl).getFullYear() === f.anno) &&
       (f.punteggioIniziale === undefined || p.impostazioni.punteggioIniziale === f.punteggioIniziale) &&
@@ -107,8 +110,8 @@ export function statisticheGiocatore(partite: Partita[], giocatoreId: string, fi
 }
 
 /** Gli anni in cui il giocatore ha partite finite, dal più recente. */
-export function anniGiocati(partite: Partita[], giocatoreId: string): number[] {
-  const anni = new Set(partiteFiltrate(partite, giocatoreId).map((p) => new Date(p.creataIl).getFullYear()));
+export function anniGiocati(partite: Partita[], giocatoreId: string, filtro: FiltroStatistiche = {}): number[] {
+  const anni = new Set(partiteFiltrate(partite, giocatoreId, filtro).map((p) => new Date(p.creataIl).getFullYear()));
   return [...anni].sort((a, b) => b - a);
 }
 

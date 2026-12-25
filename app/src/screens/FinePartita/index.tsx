@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { annullaUltimaFreccetta, creaPartita, finitaPerResa, nuovoId, type Partita } from '@dartcave/core';
+import { creaPartita, finitaPerResa, nuovoId, type Partita } from '@dartcave/core';
+import { annullaTiro } from '@/bot/partita';
 import { caricaPartita, salvaPartita } from '@/storage';
 import { salvaVisita } from '@/storage/ripresa';
 import { Bottone, Fila } from '@/ui/Bottone';
@@ -42,7 +43,7 @@ export default function FinePartitaSchermata() {
 
   /** Chiusura o resa per sbaglio: si torna in partita con l'ultimo tiro (o la resa) tolto. */
   async function correggi() {
-    const { partita: riaperta, freccette } = annullaUltimaFreccetta(partita!);
+    const { partita: riaperta, freccette } = annullaTiro(partita!);
     await salvaPartita(riaperta);
     await salvaVisita(riaperta, freccette);
     router.replace({ pathname: '/gioco', params: { id: riaperta.id } });

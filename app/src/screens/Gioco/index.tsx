@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { annullaUltimaFreccetta, creaPartita, nuovoId, scegliChiInizia, terminaPerResa, type Freccetta, type Giocatore, type Partita } from '@dartcave/core';
+import { creaPartita, nuovoId, scegliChiInizia, terminaPerResa, type Freccetta, type Giocatore, type InputTurno, type Partita } from '@dartcave/core';
+import { annullaTiro } from '@/bot/partita';
 import { caricaPartita, elencoGiocatori, elencoPartite, eliminaPartita, salvaPartita } from '@/storage';
 import { caricaVisita, salvaVisita, segnaPartitaAperta } from '@/storage/ripresa';
 import { caricaImpostazioniSuoni, voceDi, type ImpostazioniSuoni } from '@/suoni';
@@ -13,6 +14,7 @@ import { assegnaColori } from './colori';
 import { haAudioPrematch } from './haAudioPrematch';
 import type { Modo } from './Tastiera';
 import { Tavolo } from './Tavolo';
+import { TavoloBot } from './TavoloBot';
 
 /**
  * Schermata di gioco (compito C3).
@@ -76,7 +78,7 @@ export default function GiocoSchermata() {
     );
   }
 
-  const coloriPartita = assegnaColori(partita.giocatori.map((g) => profili[g.id]?.colore), coloriGiocatori);
+  const coloriPartita = assegnaColori(partita.giocatori.map((g) => g.bot ? colori.bot : profili[g.id]?.colore), coloriGiocatori);
   const coloreDi = (gid: string) => coloriPartita[Math.max(0, partita.giocatori.findIndex((g) => g.id === gid))];
 
   async function aggiorna(nuova: Partita, rimaste: Freccetta[] = []) {
@@ -86,7 +88,7 @@ export default function GiocoSchermata() {
   }
 
   function annullaTurno(modo: Modo) {
-    const { partita: prima, freccette: rimaste } = annullaUltimaFreccetta(partita!);
+    const { partita: prima, freccette: rimaste } = annullaTiro(partita!);
     // Freccetta per freccetta si toglie solo l'ultima: le altre del turno restano.
     void aggiorna(prima, modo === 'freccette' ? rimaste : []);
   }
@@ -101,26 +103,31 @@ export default function GiocoSchermata() {
   const haAudio = haAudioPrematch(suoni, partita.giocatori.map((g) => ({ nome: g.nome, profilo: profili[g.id] })));
   // Prima di tutto si decide chi tira per primo (bull, moneta o scelta).
   const mostraChiInizia = !sceltaFatta && nessunTurno && partita.giocatori.length > 1;
-  const mostraPrematch = !mostraChiInizia && !prematchFatto && suoni !== null && nessunTurno && haAudio;
+  // Contro un bot ci si allena: niente presentazione.
+  const bot = partita.giocatori.find((g) => g.bot);
+  const mostraPrematch = !bot && !mostraChiInizia && !prematchFatto && suoni !== null && nessunTurno && haAudio;
+
+  const tavolo = {
+    partita,
+    coloreDi,
+    freccette,
+    onFreccette: setFreccette,
+    onTurno: (_: InputTurno, nuova: Partita) => void aggiorna(nuova),
+    onAnnullaTurno: annullaTurno,
+    onFinita: () => router.replace({ pathname: '/fine-partita', params: { id: partita.id } }),
+    onEsci: () => setUscita(true),
+    mostraIntestazione: !mostraPrematch && !mostraChiInizia,
+  };
 
   return (
     <View style={stili.schermo}>
-      <Tavolo
-        partita={partita}
-        coloreDi={coloreDi}
-        freccette={freccette}
-        onFreccette={setFreccette}
-        onTurno={(_, nuova) => void aggiorna(nuova)}
-        onAnnullaTurno={annullaTurno}
-        onFinita={() => router.replace({ pathname: '/fine-partita', params: { id: partita.id } })}
-        onEsci={() => setUscita(true)}
-        mostraIntestazione={!mostraPrematch && !mostraChiInizia}
-      />
+      {bot ? <TavoloBot {...tavolo} bot={bot} fermo={mostraChiInizia || uscita} /> : <Tavolo {...tavolo} />}
 
       {mostraChiInizia && (
         <ChiInizia
           giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.nome, colore: coloreDi(g.id) }))}
           iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
+          conBull={!bot}
           onScelta={(gid) => {
             if (gid !== partita.set[0].legs[0].iniziaGiocatoreId) void aggiorna(scegliChiInizia(partita, gid));
             setSceltaFatta(true);
