@@ -1,5 +1,178 @@
-import { Segnaposto } from '@/ui/Segnaposto';
+import type { Partita, PunteggioIniziale } from '@dartcave/core';
+import {
+  andamento, anniGiocati, bilancioAvversari, classifica, partiteFiltrate,
+  statisticheGiocatore, type CategoriaClassifica, type FiltroStatistiche,
+} from '@dartcave/stats';
+import { Link } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { elencoGiocatori, elencoPartite } from '@/storage';
+import { Bottone } from '@/ui/Bottone';
+import { Card } from '@/ui/Card';
+import { Scelta } from '@/ui/Scelta';
+import { Schermata } from '@/ui/Schermata';
+import { Testo } from '@/ui/Testo';
+import { colori, spazi } from '@/ui/tema';
+import { useArchivio } from '@/ui/useArchivio';
+import { intervallo, partecipanti, type Periodo } from './filtri';
+
+const mesi = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+const categorie: Record<CategoriaClassifica, string> = {
+  media: 'Media', mediaPrime9: 'Prime 9', centottanta: '180', percentualeChiusura: '% doppi',
+  chiusuraMigliore: 'Chiusura', partiteVinte: 'Vinte', percentualeVittorie: '% vittorie',
+};
+const percentuale = (v?: number) => v === undefined ? '—' : (v * 100).toFixed(1).replace('.', ',') + '%';
+const decimali = (v: number) => v.toFixed(2).replace('.', ',');
+
+async function leggi() {
+  const [profili, partite] = await Promise.all([elencoGiocatori(), elencoPartite()]);
+  return { partite, nomi: partecipanti(profili, partite) };
+}
 
 export default function StatisticheSchermata() {
-  return <Segnaposto titolo="Statistiche" compito="M7" />;
+  const { dati, stato } = useArchivio(leggi);
+  return (
+    <Schermata>
+      {stato}
+      {dati && (dati.nomi.size ? <Pannello {...dati} /> : <Invito />)}
+    </Schermata>
+  );
 }
+
+function Invito() {
+  return (
+    <Card>
+      <Testo variante="sottotitolo">Nessuna partita conclusa</Testo>
+      <Testo colore="testoTenue">Completa la prima partita per vedere le tue statistiche.</Testo>
+      <Link href="/nuova-partita" asChild><Bottone testo="Nuova partita" icona="play" /></Link>
+    </Card>
+  );
+}
+
+function Pannello({ partite, nomi }: Awaited<ReturnType<typeof leggi>>) {
+  const ids = [...nomi.keys()];
+  const [scelto, scegli] = useState('');
+  const [periodo, cambia] = useState<Periodo>('Sempre');
+  const [anno, scegliAnno] = useState(0);
+  const [mese, scegliMese] = useState(new Date().getMonth());
+  const [tipo, scegliTipo] = useState<PunteggioIniziale | 'Tutti'>('Tutti');
+  const [classificaVisibile, mostra] = useState(false);
+  const id = scelto && nomi.has(scelto) ? scelto : partite.find((p) => p.stato === 'finita')?.giocatori[0]?.id ?? ids[0];
+  const anni = classificaVisibile
+    ? [...new Set(ids.flatMap((gid) => anniGiocati(partite, gid)))].sort((a, b) => b - a)
+    : anniGiocati(partite, id);
+  const corrente = anno && anni.includes(anno) ? anno : anni[0] ?? new Date().getFullYear();
+  const filtro = { ...intervallo(periodo, corrente, mese), punteggioIniziale: tipo === 'Tutti' ? undefined : tipo };
+  return (
+    <>
+      <Bottone variante="neutro" icona={classificaVisibile ? 'user' : 'award'}
+        testo={classificaVisibile ? 'Statistiche personali' : 'Classifica locale'} onPress={() => mostra(!classificaVisibile)} />
+      {!classificaVisibile && <Scelta titolo="Giocatore" opzioni={ids} valore={id} scegli={scegli} etichetta={(k) => nomi.get(k)!} />}
+      {anni.length ? <>
+        <Scelta<Periodo> titolo="Periodo" valore={periodo} scegli={cambia} opzioni={['Mese', 'Anno', 'Sempre']} />
+        {periodo !== 'Sempre' && <Scelta titolo="Anno" opzioni={anni} valore={corrente} scegli={scegliAnno} />}
+        {periodo === 'Mese' && <Scelta titolo="Mese" opzioni={mesi.map((_, i) => i)} etichetta={(m) => mesi[m]} valore={mese} scegli={scegliMese} />}
+        <Scelta<PunteggioIniziale | 'Tutti'> titolo="Punteggio" opzioni={['Tutti', 501, 301, 170]} valore={tipo} scegli={scegliTipo} />
+        {classificaVisibile
+          ? <Classifica partite={partite} nomi={nomi} filtro={filtro} />
+          : <Prestazioni partite={partite} id={id} filtro={filtro} periodo={periodo} />}
+      </> : <Invito />}
+    </>
+  );
+}
+
+function Prestazioni({ partite, id, filtro, periodo }: {
+  partite: Partita[]; id: string; filtro: FiltroStatistiche; periodo: Periodo;
+}) {
+  const scelte = partiteFiltrate(partite, id, filtro);
+  const dati = statisticheGiocatore(scelte, id);
+  if (!dati.partiteGiocate) return <Testo>Nessuna partita con questi filtri.</Testo>;
+  const punti = andamento(scelte, id, periodo === 'Mese' ? 'settimana' : 'mese').slice(-6);
+  const massimo = Math.max(1, ...punti.map((p) => p.statistiche.media));
+  const avversari = bilancioAvversari(scelte, id);
+  const valori = [
+    ['Media a 3', decimali(dati.media)], ['Prime 9', decimali(dati.mediaPrime9)],
+    ['Chiusure', percentuale(dati.percentualeChiusura)], ['Dardi al doppio', dati.freccetteAlDoppio],
+    ['Leg vinti', `${dati.legVinti} / ${dati.legGiocati}`], ['Leg più corto', dati.legMigliore ?? '—'],
+    ['Miglior chiusura', dati.chiusuraMigliore], ['Chiusure da 100+', dati.chiusureDa100],
+    ['100–139', dati.piu100], ['140–179', dati.piu140], ['180', dati.centottanta],
+    ['Turno migliore', dati.turnoMigliore], ['Freccette totali', dati.freccetteTotali],
+  ];
+  return (
+    <>
+      <Card>
+        <Testo variante="etichetta">Vittorie · {dati.partiteGiocate} {dati.partiteGiocate === 1 ? 'partita' : 'partite'}</Testo>
+        <Testo variante="titolo" colore="primario">{percentuale(dati.percentualeVittorie)}</Testo>
+        <View style={s.barra}>
+          <View style={{ flex: dati.partiteVinte, backgroundColor: colori.verde }} />
+          <View style={{ flex: dati.partitePerse, backgroundColor: colori.rosso }} />
+        </View>
+        <View style={s.riga}>
+          <Testo>Vinte · {dati.partiteVinte}</Testo><Testo>Perse · {dati.partitePerse}</Testo>
+        </View>
+      </Card>
+      <View style={s.riga}>
+        {valori.map(([nome, valore]) => (
+          <Card key={nome} style={s.valore}>
+            <Testo variante="nota" colore="testoTenue">{nome}</Testo>
+            <Testo variante="sottotitolo">{valore}</Testo>
+          </Card>
+        ))}
+      </View>
+      <Card>
+        <Testo variante="sottotitolo">Media per {periodo === 'Mese' ? 'settimana' : 'mese'}</Testo>
+        {punti.map(({ inizio, statistiche }) => (
+          <View key={inizio.getTime()} style={s.punto}>
+            <Testo variante="nota">{periodo === 'Mese' ? inizio.toLocaleDateString('it-IT') : mesi[inizio.getMonth()] + ' ' + inizio.getFullYear()}</Testo>
+            <View style={s.scala}><View style={[s.segmento, { width: `${100 * statistiche.media / massimo}%` }]} /></View>
+            <Testo variante="bottone">{decimali(statistiche.media)}</Testo>
+          </View>
+        ))}
+      </Card>
+      {!!avversari.length && <Card>
+        <Testo variante="sottotitolo">Contro gli avversari</Testo>
+        {avversari.map((a) => (
+          <View style={s.riga} key={a.id}>
+            <Testo>{a.nome}</Testo><Testo>{a.vinte} vinte · {a.perse} perse</Testo>
+          </View>
+        ))}
+      </Card>}
+      {!!Object.keys(dati.chiusurePerDoppio).length && <Card>
+        <Testo variante="sottotitolo">Doppi di chiusura</Testo>
+        {Object.entries(dati.chiusurePerDoppio).map(([nome, n]) => <Testo key={nome}>{nome} · {n}</Testo>)}
+      </Card>}
+    </>
+  );
+}
+
+function Classifica({ partite, nomi, filtro }: Awaited<ReturnType<typeof leggi>> & { filtro: FiltroStatistiche }) {
+  const [categoria, scegli] = useState<CategoriaClassifica>('media');
+  const righe = classifica(partite, [...nomi.keys()], categoria, filtro);
+  return (
+    <>
+      <Scelta titolo="Categoria" opzioni={Object.keys(categorie) as CategoriaClassifica[]} valore={categoria}
+        scegli={scegli} etichetta={(c) => categorie[c]} />
+      {!righe.length && <Testo>Nessun risultato per questa categoria.</Testo>}
+      {righe.map(({ posizione, giocatoreId, valore, partite: n }) => (
+        <Card key={giocatoreId}>
+          <View style={s.riga}>
+            <Testo variante="sottotitolo">{posizione} · {nomi.get(giocatoreId)}</Testo>
+            <Testo variante="sottotitolo" colore="primario">
+              {categoria.startsWith('percentuale') ? percentuale(valore) : categoria.startsWith('media') ? decimali(valore) : valore}
+            </Testo>
+          </View>
+          <Testo variante="nota" colore="testoTenue">Partite · {n}</Testo>
+        </Card>
+      ))}
+    </>
+  );
+}
+
+const s = StyleSheet.create({
+  barra: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden' },
+  riga: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spazi.s },
+  valore: { flexBasis: 140, flexGrow: 1 },
+  punto: { flexDirection: 'row', alignItems: 'center', gap: spazi.s },
+  scala: { flex: 1, backgroundColor: colori.superficieAlta, borderRadius: 4 },
+  segmento: { height: 8, backgroundColor: colori.secondario, borderRadius: 4 },
+});
