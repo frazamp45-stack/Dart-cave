@@ -56,11 +56,14 @@ _Ultimo aggiornamento: 25 dicembre 2026_
 - **iPhone** [Build IPA/APK e aggiornamenti OTA](docs/BUILD-E-OTA.md).
 
 ### 🔨 In corso
-- (niente per ora)
+- 🤖 APK di prova per i Samsung e correzioni dalla prova dell'app
 
 ### 📋 Da fare
-Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
+Scaletta completa, con chi fa cosa: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
-- 🤖 Claude: controlli automatici e prova dell'APK, poi la schermata di gioco nelle sfide online
-- 🧑‍💻 Alessio: firma di IPA e APK, prova online su due telefoni, poi classifica tra amici
-- 🎯 Fra: prova sui telefoni, stile definitivo (F2)
+1. App sui telefoni, con aggiornamenti senza rifare la build
+2. Partita locale completa e senza errori noti
+3. Online con la stessa schermata di gioco, animazioni e audio
+4. Statistiche locali e online unite, classifica tra amici
+5. Wrapped completo, con i paragoni con i professionisti
+6. Stile definitivo, icona e versione 1.0

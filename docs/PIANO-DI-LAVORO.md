@@ -1,101 +1,135 @@
 # Piano di lavoro
 
-Obiettivo della prima fase: **un'app che funziona in locale** (stesso telefono, più giocatori) con partite 501/301/170 double out e le prime statistiche.
-Ci lavorano **Claude e l'amico in contemporanea**, su parti separate. La fase 2 è in collaudo.
+**Obiettivo finale: l'app completa di tutte le funzioni**, installata sui telefoni del gruppo.
+Questa scaletta elenca tutto quello che manca, confrontando l'app su `main` (25 dicembre 2026) con le richieste di Fra e con le promesse scritte nei file del progetto.
 
-Legenda: 🤖 Claude · 🧑‍💻 Amico · 🎯 Fra · ⛓️ dipende da
+🤖 Claude e Fra · 🧑‍💻 Alessio · 🔨 in corso · ✅ fatto
 
-## Passo 0 — Fondamenta comuni (🤖, prima di tutto)
+## In breve
 
-Servono a entrambi, quindi le fa Claude subito:
-
-| # | Compito | ⛓️ | Dove |
+| Tappa | Risultato | Compiti 🤖 | Compiti 🧑‍💻 |
 |---|---|---|---|
-| ✅ A1 | Progetto Expo + TypeScript, navigazione tra schermate, test automatici | — | `app/` |
-| ✅ A2 | Formato dati in codice (giocatore, impostazioni, partita, leg, turno, freccetta) | — | `core/src/types.ts` |
+| 1. App sui telefoni | Si installa e si aggiorna senza rifare la build | 1 | 4 |
+| 2. Partita locale completa | Nessun errore noto, ogni partita si gestisce dall'app | 4 | 3 |
+| 3. Online come in locale | Stessa schermata, stesse animazioni e audio | 4 | 4 |
+| 4. Statistiche e classifica | Un solo profilo per locale e online, classifica tra amici | 3 | 5 |
+| 5. Wrapped completo | Traguardi, punti forti e deboli, professionisti | 4 | 1 |
+| 6. Stile e versione 1.0 | Grafica definitiva, icona, prova di tutto il gruppo | 3 | 4 |
 
-Appena sono su `main`, si parte in due.
+Si lavora in parallelo: dentro ogni tappa le due colonne non toccano gli stessi file. Chi finisce passa alla tappa dopo, tranne dove c'è scritto «dopo».
 
-## Passo 1 — In parallelo
+Le schermate «In costruzione» viste nell'anteprima del 23 dicembre (Nuova partita, Giocatori, Storico, Statistiche) su `main` sono già sostituite da quelle vere. Quello che resta è qui sotto.
 
-### 🤖 Claude: il "motore" e la partita
+## Tappa 1: l'app sui telefoni
 
-| # | Compito | ⛓️ | Dove |
+| # | Chi | Compito | Fatto quando |
 |---|---|---|---|
-| ✅ C1 | Motore X01 double out: punteggio, bust, set e leg, chi inizia | A2 | `core/` |
-| ✅ C2 | Suggerimenti di chiusura (170 → 2) | A2 | `core/` |
-| ✅ C3 | Schermata di gioco: tastierino, per turno o per freccetta, annulla, chiusura suggerita | C1, C2 | `app/src/screens/Gioco/` |
-| ✅ C4 | Schermata fine partita (riepilogo) | C3 | `app/src/screens/FinePartita/` |
-| ✅ C5 | Statistiche base: media 3 freccette, prime 9, % doppi, 180/140+/100+, chiusura più alta, per anno | A2 | `stats/` |
+| 1.1 | 🤖 🔨 | APK di prova per i Samsung | si installa su S26 e S26 Ultra e una partita arriva alla fine con gli audio |
+| 1.2 | 🧑‍💻 | Secret `EXPO_TOKEN` su GitHub ([guida](BUILD-E-OTA.md)) | un'unione su `main` arriva sul telefono senza una nuova build |
+| 1.3 | 🧑‍💻 | Firma dell'APK con la chiave del gruppo | gli APK successivi si installano sopra senza perdere i dati |
+| 1.4 | 🧑‍💻 | IPA firmata e provata su iPhone 15 | una partita arriva alla fine con gli audio |
+| 1.5 | 🧑‍💻 | Sfida online vera tra due telefoni | partita finita, vista uguale da entrambi, anche dopo aver perso la rete |
 
-### 🧑‍💻 Amico: tutto quello che sta intorno alla partita
+La 1.3 va fatta prima di giocare partite che si vogliono tenere: cambiando firma l'app si disinstalla e i dati sul telefono si perdono.
 
-| # | Compito | ⛓️ | Dove |
+## Tappa 2: partita locale completa
+
+| # | Chi | Compito | Fatto quando |
 |---|---|---|---|
-| ✅ M1 | Tema grafico (stile provvisorio fino a F2): caratteri, card e bottoni riutilizzabili, seguendo [`STILE.md`](STILE.md) | A1 | `app/src/ui/` |
-| ✅ M2 | Salvataggio sul telefono con SQLite: giocatori e partite (funzioni `salvaPartita`, `elencoPartite`, `salvaGiocatore`, ...) | A2 | `app/src/storage/` |
-| ✅ M3 | Home e ripresa delle partite locali | M1, M2, C1, C3, C4 | `app/src/screens/Home/` |
-| ✅ M4 | Schermata Giocatori: crea, rinomina, elimina, scegli il colore e il soprannome (campi `colore` e `soprannome` del giocatore: partita e prematch li usano già) | M1, M2 | `app/src/screens/Giocatori/` |
-| ✅ M5 | Schermata Nuova partita: scegli giocatori, 501/301/170, set e leg, chi inizia | M1, M2 | `app/src/screens/NuovaPartita/` |
-| ✅ M6 | Schermata Storico partite | M2 | `app/src/screens/Storico/` |
-| ✅ M7 | Schermata Statistiche (grafica, usa le funzioni di `stats/`) | M1, C5 | `app/src/screens/Statistiche/` |
+| 2.1 | 🤖 🔨 | Errori in partita: doppio tocco su INVIA, 200 letto come 20, freccette al doppio non chieste o impossibili | ogni caso ha un test |
+| 2.2 | 🤖 🔨 | Tastiera singolo / doppio / triplo come pagina principale, correzione di un tiro sbagliato, uscita dalla partita | si fa tutto senza il tasto indietro del telefono |
+| 2.3 | 🤖 🔨 | Cancellare una partita in corso | sparisce da Home e Storico, dopo una conferma |
+| 2.4 | 🤖 | Elenco dei turni del leg con correzione di un turno vecchio, annullamento della chiusura finale, avviso di leg vinto e di sballo | si corregge un turno senza annullare quelli dopo |
+| 2.5 | 🧑‍💻 | Storico: risultato in leg e set («3-1»), richiesto nella [issue 7](https://github.com/frazamp45-stack/Dart-cave/issues/7), e cancellazione di una partita finita. Dopo la 2.3 | il risultato si legge nella lista |
+| 2.6 | 🧑‍💻 | Home: la partita ripresa è l'ultima giocata, non l'ultima creata | con due partite aperte «Riprendi» apre quella giusta |
+| 2.7 | 🧑‍💻 | Prova e adattamento delle schermate su iPad | niente tagliato o fuori posto |
 
-### 🎯 Fra
+Per la 2.3 Claude tocca anche `Home` e `storage`: Alessio li lascia fermi finché quella PR non è unita.
 
-| # | Compito |
-|---|---|
-| ✅ F1 | Screenshot delle schermate di Target che ti piacciono (gioco, statistiche) |
-| F2 | Confermare colori e stile proposti in [`STILE.md`](STILE.md) |
-| F3 | Lista delle statistiche che vuoi vedere, in ordine di importanza |
-| F4 | Installare **Expo Go** sui telefoni e provare ogni Pull Request |
+## Tappa 3: online come in locale
 
-## Come si incastrano le due parti
+Oggi il turno online si scrive in un campo di testo, solo come totale, e inizia sempre chi invita.
 
-- **Nuova partita → Gioco**: la schermata di M5 crea la partita con `creaPartita(...)` (da `@dartcave/core`, id con `nuovoId()`), la salva con `salvaPartita(partita)` e poi apre `router.push({ pathname: '/gioco', params: { id: partita.id } })`. Senza `id` la schermata di gioco crea una partita di prova.
-- **Gioco → Salvataggio**: la schermata di gioco chiama `salvaPartita(partita)` dopo **ogni turno** (così una partita interrotta si può riprendere) e a fine partita apre `/fine-partita?id=...`.
-- **Statistiche**: M7 legge le partite con `elencoPartite()` e le passa alle funzioni di `stats/`.
+| # | Chi | Compito | Fatto quando |
+|---|---|---|---|
+| 3.1 | 🧑‍💻 | Il server accetta le freccette una per una, oltre al totale. **Prima PR della tappa: fissa il formato** | test su chiusura, sballo e turno non valido |
+| 3.2 | 🧑‍💻 | Il server registra chi inizia (bull, moneta o scelta) | i due telefoni vedono lo stesso risultato |
+| 3.3 | 🧑‍💻 | Correzione dell'ultimo turno online | si annulla il proprio turno finché l'altro non ha tirato |
+| 3.4 | 🧑‍💻 | Colore e soprannome nel profilo online | l'avversario li vede |
+| 3.5 | 🤖 | Schermata di gioco usata anche nelle sfide online: tastiera, colori, chiusure suggerite. Parte dal totale, poi usa la 3.1 | sostituisce il campo di testo |
+| 3.6 | 🤖 | Animazioni e suoni online, anche per i tiri dell'avversario | un 180 si vede su tutti e due i telefoni |
+| 3.7 | 🤖 | Chi tira per primo e prematch online. Dopo la 3.2 e la 3.4 | parte insieme sui due telefoni e si può saltare |
+| 3.8 | 🤖 | Fine partita uguale a quella locale, con la rivincita che c'è già | stesse statistiche in locale e online |
 
-Finché una parte non è pronta, si usa una versione finta (dati di esempio) per non bloccarsi.
+## Tappa 4: statistiche e classifica
 
-## Fasi 2 e 3
+| # | Chi | Compito | Fatto quando |
+|---|---|---|---|
+| 4.1 | 🧑‍💻 | Collegare il giocatore locale all'account online | un solo profilo per persona |
+| 4.2 | 🤖 | Calcoli che uniscono partite locali e online senza contarle due volte. Dopo la 4.1 | test con partite miste |
+| 4.3 | 🤖 | Percentuale per ogni doppio e doppio più difficile, dalle freccette inserite una per una | calcolo in `stats/` con test |
+| 4.4 | 🤖 | Altre statistiche scelte da Fra (F3) | la lista è coperta |
+| 4.5 | 🧑‍💻 | Schermata Statistiche con partite locali, online o tutte, e i dati nuovi | i filtri valgono per tutti i numeri |
+| 4.6 | 🧑‍💻 | Classifica tra amici per categoria: mese, anno, sempre ([issue 6](https://github.com/frazamp45-stack/Dart-cave/issues/6)) | tutti gli amici vedono gli stessi numeri |
+| 4.7 | 🧑‍💻 | Settimane in testa, con il calcolo `settimaneInTesta` già pronto in `stats/` | compare per ogni categoria |
+| 4.8 | 🧑‍💻 | Copia di sicurezza delle partite locali e recupero su un telefono nuovo | si disinstalla, si reinstalla e lo storico torna |
 
-- ✅ [Online con Supabase](../online/STATO.md) 🧑‍💻 Account, amici, partite 1 contro 1 e sincronizzazione. Conferma e-mail in app. Resta la prova su due telefoni.
-- ✅ Testa a testa nella sala online 🧑‍💻 Interfaccia e filtri sulle funzioni già disponibili in stats/.
-- ✅ Storico online 🧑‍💻 Riepiloghi senza limite di 30 partite, filtri per esito e caricamento su richiesta.
-- ✅ Rivincita online 🧑‍💻 Invito dal riepilogo e dallo storico, con riuso delle stanze attive.
-- ✅ [Pipeline IPA/APK e OTA](BUILD-E-OTA.md). Resta il collaudo con firma personale su dispositivi fisici.
-- ✅ Animazioni in scala unica, audio del prematch, partita adattata all'altezza dello schermo 🤖
+## Tappa 5: Wrapped completo
 
-## Prossimi passi (25 dicembre 2026, approvati da Fra)
+| # | Chi | Compito | Fatto quando |
+|---|---|---|---|
+| 5.1 | 🤖 | Wrapped con le partite online. Dopo la 4.2 | i numeri coincidono con Statistiche |
+| 5.2 | 🤖 | Traguardi dell'anno, punti forti e deboli, doppio «maledetto» | ognuno ha la sua pagina |
+| 5.3 | 🤖 | Paragoni con i professionisti, con la fonte dei dati | numeri veri e verificati |
+| 5.4 | 🤖 | Correzione delle frasi sbagliate e revisione delle pagine con Fra | Fra approva l'esempio |
+| 5.5 | 🧑‍💻 | Condivisione del riepilogo come immagine | si manda in chat dal telefono |
 
-### Tappa 1: l'app sui telefoni
+La 5.5 è una proposta: nessuno l'ha ancora chiesta. Se serve un modulo nativo nuovo, va in una build nuova e non in un aggiornamento OTA.
 
-| 🤖 Claude e Fra | 🧑‍💻 Alessio |
-|---|---|
-| Prova dell'APK sui Samsung | ✅ Build IPA e APK, aggiornamenti OTA ([guida](BUILD-E-OTA.md)). Firma dell'APK con la chiave del gruppo e prova su iPhone |
-| Controlli automatici a ogni PR (`.github/workflows/controlli.yml`) | Sfida online vera tra due telefoni |
-| Correzioni dalla prova dell'app: Gioco, FinePartita, Suoni, Wrapped | Correzioni dalla prova dell'app: le altre schermate |
+## Tappa 6: stile e versione 1.0
 
-### Tappa 2: online come in locale
+| # | Chi | Compito | Fatto quando |
+|---|---|---|---|
+| 6.1 | 🤖 | Stile definitivo deciso con Fra (F2), scritto in [`STILE.md`](STILE.md) | Fra approva una schermata di esempio |
+| 6.2 | 🤖 | Stile applicato a Partita, Fine partita, Suoni, Wrapped | tutte uguali tra loro |
+| 6.3 | 🧑‍💻 | Stile applicato a Home, Giocatori, Nuova partita, Storico, Statistiche, Online. Dopo la 6.1 | tutte uguali tra loro |
+| 6.4 | 🧑‍💻 | Icona e schermata di avvio: oggi sono ancora quelle standard di Expo | icona Dart Cave su Android e iPhone |
+| 6.5 | 🧑‍💻 | Pulizia: via `ui/Segnaposto.tsx`, non più usato, e via «Animazioni» dalla Home se Fra non la vuole | nessuna pagina di prova nell'app |
+| 6.6 | 🤖 | Prova completa di ogni funzione da giocatore, in locale e online | nessun errore aperto |
+| 6.7 | 🧑‍💻 | Versione 1.0 sul canale `stable` | installata da tutto il gruppo |
 
-| 🤖 Claude e Fra | 🧑‍💻 Alessio |
-|---|---|
-| Schermata di gioco (tastierino, colori, animazioni, audio) anche nelle sfide online | Il server accetta anche le freccette una per una, non solo il totale |
-| Chi tira per primo e prematch anche online | Il server decide chi inizia (oggi sempre chi invita) |
-| Wrapped con le partite online | Classifica tra amici: mese, anno, sempre, settimane in testa (`classifica` e `settimaneInTesta` in `stats/`) |
+L'icona richiede una build nuova: conviene farla insieme alla 1.3 se il disegno è pronto.
 
-Punto di contatto: il formato del turno online. Lo fissa Alessio in una PR a parte; intanto Claude parte con il totale.
+## Da decidere
 
-### Tappa 3: rifinitura
+| Chi | Domanda | Proposta | Serve per |
+|---|---|---|---|
+| 🎯 🧑‍💻 | In classifica contano anche le partite sullo stesso telefono? | Prima le online, poi le locali confermate dall'avversario | 4.6 |
+| 🎯 🧑‍💻 | Quante partite servono per entrare in classifica? | 5 nel periodo | 4.6 |
+| 🎯 | Quali statistiche mancano (F3)? | Partire dalla percentuale per doppio | 4.4 |
+| 🎯 | Colori e stile di adesso vanno bene come base (F2)? | Sì, si rifinisce da qui | 6.1 |
+| 🎯 🧑‍💻 | Online anche in più di due? | Dopo la 1.0 | — |
+| 🎯 🧑‍💻 | Notifica sul telefono quando arriva una sfida? | Dopo la 1.0 | — |
 
-| 🤖 Claude e Fra | 🧑‍💻 Alessio |
-|---|---|
-| Stile definitivo di partita e fine partita | Stesso stile nelle altre schermate, icona dell'app |
-| Wrapped: confronti con i professionisti | Copia di sicurezza delle partite locali |
+## Come non pestarsi i piedi
 
-### Da decidere (🎯 e 🧑‍💻)
+- 🤖 `Gioco`, `FinePartita`, `Suoni`, `Wrapped`, `core/`, `stats/`.
+- 🧑‍💻 `Online`, `Home`, `Giocatori`, `NuovaPartita`, `Storico`, `Statistiche`, `ui`, `storage`, `supabase/`, build e OTA.
+- **3.5**: Claude rende la schermata di gioco riutilizzabile; Alessio la collega in `Online/Duello.tsx`.
+- Ogni PR resta piccola e parte da `main` aggiornato. Si unisce quando i controlli automatici sono verdi.
+- Se cambia il motore in `core/`, Alessio rigenera e ripubblica la funzione del server ([guida](../online/STATO.md)).
+- Compito finito: ✅ in questa tabella, `STATO.md` della cartella e README aggiornati.
 
-- In classifica contano solo le sfide online o anche le partite sullo stesso telefono? Proposta: prima quelle online, poi le locali confermate dall'avversario.
-- Minimo di partite per entrare in classifica. Proposta: 5 nel periodo.
+## Già fatto
 
-Quando un compito è finito: segnalo con ✅ in questa tabella e aggiorna lo `STATO.md` della cartella e il README.
+- **Partita**: motore 501/301/170 double out con set e leg, chiusure suggerite, inserimento a totale o per freccetta, annulla, chi tira per primo, riepilogo.
+- **Animazioni e audio**: scala unica fino a 180 e Big Fish, prematch con le voci, canzoni di ingresso, caricamento in blocco.
+- **Schermate**: Home, Giocatori, Nuova partita, Storico, Statistiche con grafico e classifica locale, prima versione del Wrapped.
+- **Online**: account, amici, sfide 1 contro 1, storico, testa a testa, rivincita.
+- **Strumenti**: build IPA e APK, aggiornamenti OTA (manca il token), controlli automatici a ogni PR.
+
+## Come si collegano le schermate
+
+- **Nuova partita → Gioco**: crea con `creaPartita(...)` (`@dartcave/core`, id con `nuovoId()`), salva con `salvaPartita(partita)`, poi apre `/gioco` con `id`.
+- **Gioco → Salvataggio**: `salvaPartita(partita)` dopo ogni turno; a fine partita apre `/fine-partita?id=...`.
+- **Statistiche**: legge con `elencoPartite()` e passa le partite alle funzioni di `stats/`.
