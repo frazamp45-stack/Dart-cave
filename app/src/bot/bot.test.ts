@@ -3,8 +3,8 @@ import { partiteFiltrate, statisticheGiocatore } from '@dartcave/stats';
 import { describe, expect, it } from 'vitest';
 import { LIVELLI } from './livelli';
 import { creaGemello } from './gemello';
-import { freccettaIn, mira, puntoDi, tira } from './motore';
-import { annullaTiro, botDiTurno, haTiriDaAnnullare, preparaControBot } from './partita';
+import { dadoDa, freccettaIn, mira, puntoDi, tira } from './motore';
+import { annullaTiro, botDiTurno, haTiriDaAnnullare, preparaControBot, tiroDelBot } from './partita';
 
 /** Sempre gli stessi numeri: i test non cambiano da una volta all'altra. */
 function dado(seme = 7) {
@@ -110,6 +110,45 @@ describe('partita contro un bot', () => {
     const { partita, freccette } = annullaTiro(due);
     expect(statoPartita(partita)).toMatchObject({ giocatoreDiTurnoId: 'fra', punteggi: [{ rimanente: 501 }, { rimanente: 501 }] });
     expect(freccette).toHaveLength(2);
+  });
+
+  const totale = (p: Partita, punteggio: number) => registraTurno(p, { tipo: 'totale', punteggio });
+  /** Il bot fa il suo turno come al tavolo. */
+  const tiraIlBot = (p: Partita) => {
+    const bot = botDiTurno(p)!;
+    const freccette: Freccetta[] = [];
+    while (freccette.length < 3) freccette.push(tiroDelBot(p, bot, freccette).freccetta);
+    return registraTurno(p, { tipo: 'freccette', freccette });
+  };
+  const turniBot = (p: Partita) => p.set[0].legs[0].turni.filter((t) => t.giocatoreId === 'bot-5');
+
+  it('correggendo il proprio turno il bot ripete le stesse freccette', () => {
+    for (let i = 0; i < 50; i++) {
+      const p = nuova();
+      const prima = tiraIlBot(totale(tiraIlBot(totale(p, 60)), 45));
+      // Un turno indietro, con la partita riletta dal telefono come dopo un'uscita.
+      const riletta: Partita = JSON.parse(JSON.stringify(annullaTiro(prima).partita));
+      expect(turniBot(tiraIlBot(totale(riletta, 41)))).toEqual(turniBot(prima));
+      // Due turni indietro.
+      const inizio = annullaTiro(annullaTiro(prima).partita).partita;
+      expect(turniBot(tiraIlBot(totale(tiraIlBot(totale(inizio, 100)), 7)))).toEqual(turniBot(prima));
+    }
+  });
+
+  it('in partite diverse il bot tira in modo diverso', () => {
+    const tiri = Array.from({ length: 50 }, () => JSON.stringify(turniBot(tiraIlBot(totale(nuova(), 60)))));
+    expect(new Set(tiri).size).toBeGreaterThan(25);
+  });
+
+  it('il dado di ogni freccetta è equilibrato', () => {
+    const n = 20000;
+    const primi: number[] = [], secondi: number[] = [];
+    for (let i = 0; i < n; i++) { const d = dadoDa(`partita/1/1/${i >> 2}/${i & 3}`); primi.push(d()); secondi.push(d()); }
+    const media = (v: number[]) => v.reduce((a, b) => a + b, 0) / n;
+    expect(media(primi)).toBeCloseTo(0.5, 1);
+    expect(media(secondi)).toBeCloseTo(0.5, 1);
+    expect(Math.abs(media(primi.map((x, i) => (x - 0.5) * (secondi[i] - 0.5))))).toBeLessThan(0.003);
+    expect(Math.abs(media(primi.map((x, i) => (x - 0.5) * (primi[(i + 1) % n] - 0.5))))).toBeLessThan(0.003);
   });
 
   it('se ha tirato solo il bot non c’è niente da annullare', () => {

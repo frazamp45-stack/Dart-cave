@@ -64,6 +64,21 @@ export function mira(rimanente: number, freccette: 1 | 2 | 3, doppioPreferito?: 
   return { settore: 20, moltiplicatore: rimanente > 61 ? 3 : 1 };
 }
 
+/**
+ * Un dado che dallo stesso testo tira sempre gli stessi numeri, tra 0 e 1
+ * (FNV-1a per il seme, poi mulberry32).
+ */
+export function dadoDa(testo: string): () => number {
+  let seme = 2166136261;
+  for (let i = 0; i < testo.length; i++) seme = Math.imul(seme ^ testo.charCodeAt(i), 16777619);
+  return () => {
+    seme = (seme + 0x6d2b79f5) | 0;
+    let t = Math.imul(seme ^ (seme >>> 15), seme | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /** Dopo tanti giri del leg la mano di chi cresce smette di migliorare. */
 const GIRI_DI_CRESCITA = 9;
 

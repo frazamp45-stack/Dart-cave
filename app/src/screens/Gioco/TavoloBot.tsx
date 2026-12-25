@@ -1,8 +1,8 @@
 import { useEffect, useState, type ComponentProps } from 'react';
 import { registraTurno, statoPartita, type GiocatorePartita } from '@dartcave/core';
 import { turniPartita } from '@dartcave/stats';
-import { tira, type Punto } from '@/bot/motore';
-import { botDiTurno, haTiriDaAnnullare } from '@/bot/partita';
+import type { Punto } from '@/bot/motore';
+import { botDiTurno, haTiriDaAnnullare, tiroDelBot } from '@/bot/partita';
 import { suScuro } from '@/ui/tema';
 import { useSuonoTasto } from './effetti';
 import { DURATE, livelloFesta } from './Festa';
@@ -50,9 +50,7 @@ export function TavoloBot({ bot, fermo, ...tavolo }: Props) {
         setSvelto(false);
         return onTurno(input, registraTurno(partita, input));
       }
-      const giro = partita.set.at(-1)!.legs.at(-1)!.turni.filter((t) => t.giocatoreId === bot.id).length;
-      const resto = freccette.reduce((r, f) => r - f.settore * f.moltiplicatore, prima);
-      const { freccetta, punto } = tira(bot.bot!, resto, (3 - freccette.length) as 1 | 2 | 3, giro);
+      const { freccetta, punto } = tiroDelBot(partita, bot, freccette);
       colpo();
       setPunti((p) => [...p.slice(0, freccette.length), punto]);
       onFreccette([...freccette, freccetta]);
