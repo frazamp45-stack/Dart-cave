@@ -43,7 +43,7 @@ La 1.3 va fatta prima di giocare partite che si vogliono tenere: cambiando firma
 | 2.4 | 🤖 | Elenco dei turni del leg con correzione di un turno vecchio. Già fatti: correzione della chiusura finale, avviso di leg vinto e di sballo | si corregge un turno senza annullare quelli dopo |
 | 2.5 | 🧑‍💻 | Storico: risultato in leg e set («3-1»), richiesto nella [issue 7](https://github.com/frazamp45-stack/Dart-cave/issues/7), e cancellazione di una partita finita, con `eliminaPartita` già pronta in `storage` | il risultato si legge nella lista |
 | 2.6 | 🤖 ✅ | Home: la partita ripresa è l'ultima giocata, non l'ultima creata | con due partite aperte «Riprendi» apre quella giusta |
-| 2.8 | 🤖 🔨 | Home con «Sfida in locale» e «Sfida online», scelta tra sfidante e bot, 20 livelli di bot e il Gemello, statistiche contro i bot a parte. Tocca Home, Nuova partita, Statistiche e Storico: per Alessio niente da fare | ci si allena da soli e le statistiche vere non cambiano |
+| 2.8 | 🤖 ✅ | Home con «Sfida in locale» e «Sfida online», scelta tra sfidante e bot, 20 livelli di bot e il Gemello, statistiche contro i bot a parte. Tocca Home, Nuova partita, Statistiche e Storico: per Alessio niente da fare | ci si allena da soli e le statistiche vere non cambiano |
 | 2.7 | 🧑‍💻 | Prova e adattamento delle schermate su iPad | niente tagliato o fuori posto |
 
 ## Tappa 3: online come in locale
