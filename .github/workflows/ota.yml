@@ -1,0 +1,60 @@
+name: Aggiornamento OTA
+# A ogni modifica dell'app unita a main pubblica l'aggiornamento sul canale test.
+# Serve il secret EXPO_TOKEN (access token Expo con accesso a muybaratos-team).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', 'core/**', 'stats/**', 'online/**', 'package-lock.json', '!**/*.md']
+permissions:
+  contents: read
+concurrency:
+  group: ota-test
+
+jobs:
+  pubblica:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: '1'
+      DART_UPDATE_CHANNEL: test
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PUBLIC_SUPABASE_URL: https://fbvmtmkxvwccykoyzveu.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Controlla il token
+        id: token
+        run: |
+          if [[ -n "$EXPO_TOKEN" ]]; then
+            echo "presente=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Manca il secret EXPO_TOKEN: aggiornamento non pubblicato."
+          fi
+      - uses: actions/checkout@v5
+        if: steps.token.outputs.presente
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        if: steps.token.outputs.presente
+        with:
+          node-version: 24
+          cache: npm
+      - name: Installa e controlla
+        if: steps.token.outputs.presente
+        run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm test
+      # Il fingerprint decide chi lo riceve: se cambia, serve una build nuova.
+      - name: Pubblica sul canale test
+        if: steps.token.outputs.presente
+        working-directory: app
+        env:
+          MESSAGGIO: ${{ github.event.head_commit.message || 'Pubblicazione manuale' }}
+        run: |
+          for p in ios android; do
+            echo "$p: $(npx expo-updates fingerprint:generate --platform "$p" 2>/dev/null | node -p 'JSON.parse(require("fs").readFileSync(0)).hash')" >> "$GITHUB_STEP_SUMMARY"
+          done
+          npx --yes eas-cli@latest update --channel test --environment preview --platform all --non-interactive --message "$(head -c 200 <<< "$MESSAGGIO" | head -1)"
