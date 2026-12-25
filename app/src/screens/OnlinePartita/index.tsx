@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { Freccetta, Giocatore, InputTurno, Partita } from '@dartcave/core';
 import { turniPartita } from '@dartcave/stats';
@@ -68,6 +69,8 @@ type Props = {
 };
 
 function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
+  // Con lo schermo spento l'app si ferma: né tiri dell'altro né vibrazione.
+  useKeepAwake();
   // Il mio tiro si vede subito, senza aspettare il server. Se l'invio non riesce si torna indietro.
   const [mia, anticipa] = useState<{ revisione: number; partita: Partita } | null>(null);
   // Le freccette valgono solo per il turno in cui sono state segnate.

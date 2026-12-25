@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, Vibration, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   eChiudibile,
@@ -16,15 +16,17 @@ import {
   type InputTurno,
   type Partita,
 } from '@dartcave/core';
-import { mediaTreFreccette, turniPartita } from '@dartcave/stats';
+import { mediaTreFreccette, riepilogoPartita, turniPartita } from '@dartcave/stats';
 import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
 import { colori, raggio, spazi, suScuro, tipografia } from '@/ui/tema';
 import { Avviso, type DatiAvviso } from './Avviso';
+import { DettaglioPartita } from './DettaglioPartita';
 import { DomandaChiusura, type RispostaChiusura } from './DomandaChiusura';
 import { useEffetti, useSuonoTasto } from './effetti';
 import { DURATE, Festa, livelloFesta, type LivelloFesta } from './Festa';
 import { SchedeGiocatori, type DatiScheda, type Densita } from './SchedeGiocatori';
+import { StoricoTurni } from './StoricoTurni';
 import { Tastiera, type Modo } from './Tastiera';
 import { turnoCompleto } from './turnoCompleto';
 
@@ -45,7 +47,7 @@ interface Props {
   onFinita: () => void;
   onEsci: () => void;
   mostraIntestazione?: boolean;
-  /** Online: chi usa questo telefono. Quando tocca all'altro la tastiera lascia il posto all'attesa. */
+  /** Online: chi usa questo telefono. Quando tocca all'altro la tastiera lascia il posto ai turni del leg. */
   mioId?: string;
   /** Online: l'ultima freccetta si conferma con Invia, perché dopo non si torna indietro. */
   conferma?: boolean;
@@ -69,6 +71,7 @@ export function Tavolo(props: Props) {
   const [festa, setFesta] = useState<{ livello: LivelloFesta; punteggio: number; colore: string; freccette?: Freccetta[]; numeroFreccette: 1 | 2 | 3; n: number } | null>(null);
   const [impulso, setImpulso] = useState<{ id: string; n: number } | null>(null);
   const [avviso, setAvviso] = useState<DatiAvviso | null>(null);
+  const [aperte, apriStatistiche] = useState(false);
   const ultimoInvio = useRef(0);
   const { width } = useWindowDimensions();
   const effetti = useEffetti();
@@ -78,6 +81,10 @@ export function Tavolo(props: Props) {
   const righeSchede = Math.ceil(partita.giocatori.length / 2);
   const densita: Densita = altezza >= (righeSchede > 1 ? 580 + righeSchede * 100 : 660) || altezza === 0 ? 'comoda'
     : altezza >= 460 + righeSchede * 100 ? 'compatta' : 'minima';
+
+  // I tasti si fermano a un'altezza comoda; quella che avanza (tolta la riga del turno) va alle schede.
+  const altezzaTasti = width >= 600 ? 640 : 480;
+  const altezzaSchede = altezza - altezzaTasti - ALTEZZA_TURNO - spazi.s * 3;
 
   const finita = partita.stato !== 'in_corso';
   const stato = statoPartita(partita);
@@ -98,6 +105,10 @@ export function Tavolo(props: Props) {
   const rimanenteAttivo = modo === 'freccette' && !sballo ? dopoFreccette : attivo.rimanente;
   const chiusura = !finita && !inAttesa && !daConfermare ? suggerisciChiusura(rimanenteAttivo, (3 - (modo === 'freccette' ? freccette.length : 0)) as 1 | 2 | 3) : null;
 
+  // Mentre tira l'avversario si vede cosa gli serve per chiudere.
+  const suaChiusura = inAttesa ? suggerisciChiusura(attivo.rimanente, 3) : null;
+  const riepilogo = riepilogoPartita(partita);
+
   const schede: DatiScheda[] = partita.giocatori.map((g) => {
     const p = stato.punteggi.find((x) => x.giocatoreId === g.id)!;
     const suoi = leg.turni.filter((t) => t.giocatoreId === g.id);
@@ -109,7 +120,7 @@ export function Tavolo(props: Props) {
       punteggio: p,
       media: mediaTreFreccette(turni.filter((t) => t.giocatoreId === g.id)),
       ultimo: ultimo ? (ultimo.bust ? 'Bust' : String(ultimo.punteggio)) : undefined,
-      freccetteLeg: suoi.reduce((n, t) => n + t.freccetteLanciate, 0),
+      chiusure: riepilogo.find((r) => r.giocatoreId === g.id)?.percentualeDoppi,
       rimanente: g.id === attivoId ? rimanenteAttivo : p.rimanente,
     };
   });
@@ -151,6 +162,13 @@ export function Tavolo(props: Props) {
     // Solo i cambi di turno o di stato: lo stesso turno riletto dal server non si festeggia due volte.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turni.length, partita.stato]);
+
+  // Online: due vibrazioni quando torna il mio turno, per chi ha posato il telefono.
+  const aspettavo = useRef(inAttesa);
+  useEffect(() => {
+    if (aspettavo.current && !inAttesa && !finita) Vibration.vibrate([0, 400, 200, 400]);
+    aspettavo.current = inAttesa;
+  }, [inAttesa, finita]);
 
   const appenaInviato = () => Date.now() - ultimoInvio.current < PAUSA_DOPO_TURNO_MS;
   const fermo = () => finita || inAttesa || appenaInviato();
@@ -226,14 +244,12 @@ export function Tavolo(props: Props) {
   const formato = imp.setPerPartita > 1 ? `Primo a ${imp.setPerPartita} set` : imp.formatoScelto === 'alMeglioDi' ? `Al meglio di ${imp.legPerSet * 2 - 1} leg` : `Primo a ${imp.legPerSet} leg`;
   const dettaglio = [String(imp.punteggioIniziale), imp.setPerPartita > 1 ? `Set ${stato.numeroSet}` : null, `Leg ${stato.numeroLeg}`].filter(Boolean).join(' · ');
 
-  const ultimo = turni.at(-1);
-
   return (
     <SafeAreaView edges={['bottom']} style={stili.schermo}>
       <Intestazione titolo={formato} sotto={dettaglio} mostra={mostraIntestazione} onIndietro={onEsci} etichettaIndietro="Esci dalla partita" />
       <View style={stili.colonna} onLayout={(e) => setAltezza(e.nativeEvent.layout.height)}>
         <View style={{ gap: spazi.s }}>
-          <SchedeGiocatori densita={densita} schede={schede} attivoId={attivoId} mostraSet={imp.setPerPartita > 1} impulso={impulso} />
+          <SchedeGiocatori densita={densita} altezza={altezzaSchede} larghezza={Math.min(width, 640) - spazi.m * 2} schede={schede} attivoId={attivoId} mostraSet={imp.setPerPartita > 1} impulso={impulso} onDettaglio={() => apriStatistiche(true)} />
           <View style={stili.turno}>
             <Testo variante="titolo" accessibilityRole="none" style={[stili.tocca, { color: suScuro(coloreAttivo), fontSize: corpoTurno }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.15}>
               {testoTurno}
@@ -248,14 +264,7 @@ export function Tavolo(props: Props) {
         </View>
 
         {inAttesa ? (
-          <View style={stili.attesa} accessibilityLiveRegion="polite">
-            {ultimo ? <>
-              <Testo colore="testoTenue">{ultimo.giocatoreId === mioId ? 'Il tuo ultimo tiro' : `Ultimo tiro di ${partita.giocatori.find((g) => g.id === ultimo.giocatoreId)!.nome}`}</Testo>
-              <Testo variante="punteggio" colore={ultimo.bust ? 'pericolo' : 'testo'}>{ultimo.bust ? 'Bust' : ultimo.punteggio}</Testo>
-              {ultimo.freccette && <Testo variante="titolo" accessibilityRole="none">{ultimo.freccette.map((f) => (f.settore === 0 ? '0' : etichettaFreccetta(f))).join('  ')}</Testo>}
-            </> : null}
-            <Testo colore="testoTenue" style={stili.centro}>Aspetta il tiro di {nomeAttivo}</Testo>
-          </View>
+          <StoricoTurni massima={altezzaTasti} leg={leg} attivoId={attivoId} chiusura={suaChiusura?.map(etichettaFreccetta).join(' ')} giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.id === mioId ? 'Tu' : g.nome, colore: suScuro(coloreDi(g.id)) }))} />
         ) : (
           <Tastiera
             modo={modo}
@@ -289,21 +298,24 @@ export function Tavolo(props: Props) {
             aiDoppi={!finita && !daConfermare && rimanenteAttivo <= 50 && eChiudibile(rimanenteAttivo)}
             onMancatoTre={mancatoTre}
             piccola={densita === 'minima'}
+            massima={altezzaTasti}
           />
         )}
       </View>
       {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={suScuro(festa.colore)} freccette={festa.freccette} numeroFreccette={festa.numeroFreccette} onFine={() => setFesta(null)} />}
       {avviso && <Avviso key={avviso.n} {...avviso} onFine={() => setAvviso(null)} />}
+      {aperte && !finita && <DettaglioPartita partita={partita} coloreDi={coloreDi} onChiudi={() => apriStatistiche(false)} />}
       {domanda && !inAttesa && <DomandaChiusura prima={domanda.prima} punteggio={domanda.punteggio} minimo={domanda.minimo} onRisposta={rispondi} onChiudi={() => setDomanda(null)} />}
     </SafeAreaView>
   );
 }
 
+const ALTEZZA_TURNO = 40;
+
 const stili = StyleSheet.create({
   schermo: { flex: 1, backgroundColor: colori.sfondo },
   colonna: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: spazi.m, paddingBottom: spazi.s, gap: spazi.s, justifyContent: 'space-between' },
-  attesa: { flex: 1, maxHeight: 400, alignItems: 'center', justifyContent: 'center', gap: spazi.s, backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.m },
-  turno: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, minHeight: 40 },
+  turno: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, minHeight: ALTEZZA_TURNO },
   tocca: { flexShrink: 1 },
   chiusura: { borderWidth: 2, borderRadius: raggio.bottone, paddingHorizontal: spazi.sm, paddingVertical: 2 },
   centro: { textAlign: 'center' },
