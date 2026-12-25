@@ -69,7 +69,7 @@ export default function HomeSchermata() {
             <CardAzione titolo="Sfida in locale" descrizione="Contro amici o bot" icona="target" accento="primario" />
           </Link>
           <Link href="/online" asChild>
-            <CardAzione titolo="Sfida online" descrizione="Amici a distanza" icona="wifi" accento="online" />
+            <CardAzione titolo="Sfida online" descrizione="Amici a distanza" icona="wifi" accento="secondario" />
           </Link>
         </Fila>
 
