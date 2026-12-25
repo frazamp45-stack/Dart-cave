@@ -63,7 +63,7 @@ Finché una parte non è pronta, si usa una versione finta (dati di esempio) per
 - ✅ Testa a testa nella sala online 🧑‍💻 Interfaccia e filtri sulle funzioni già disponibili in stats/.
 - ✅ Storico online 🧑‍💻 Riepiloghi senza limite di 30 partite, filtri per esito e caricamento su richiesta.
 - ✅ Rivincita online 🧑‍💻 Invito dal riepilogo e dallo storico, con riuso delle stanze attive.
-- ✅ IPA iOS senza firma tramite GitHub Actions. Restano firma personale e prova sul dispositivo.
+- ✅ [Pipeline IPA/APK e OTA](BUILD-E-OTA.md). Resta il collaudo con firma personale su dispositivi fisici.
 - Statistiche avanzate e confronto contro ogni amico (`stats/`) 🤖
 - Wrapped di fine anno (`wrapped/`) 🤖, con la lista delle card scelta da 🎯
 - Pubblicazione su App Store e Play Store

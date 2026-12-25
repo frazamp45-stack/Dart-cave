@@ -1,22 +1,32 @@
-name: Dart Cave IPA
+name: Build Dart Cave
 on:
   workflow_dispatch:
-  push:
-    branches: [amico/ipa-ios]
-    paths: ['.github/workflows/ipa.yml', 'app/app.json']
+    inputs:
+      platform:
+        description: Piattaforma
+        type: choice
+        options: [both, ios, android]
+        default: both
+      channel:
+        description: Canale aggiornamenti
+        type: choice
+        options: [test, stable]
+        default: test
 permissions:
   contents: read
 
+env:
+  CI: '1'
+  DART_UPDATE_CHANNEL: ${{ inputs.channel }}
+  EXPO_PUBLIC_SUPABASE_URL: https://fbvmtmkxvwccykoyzveu.supabase.co
+  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+
 jobs:
   ios:
-    if: github.event.repository.private == false
+    if: ${{ !github.event.repository.private && inputs.platform != 'android' }}
     # Il Mac di compilazione può essere Intel. La destinazione rimane iPhone arm64.
     runs-on: macos-26-intel
     timeout-minutes: 90
-    env:
-      CI: '1'
-      EXPO_PUBLIC_SUPABASE_URL: https://fbvmtmkxvwccykoyzveu.supabase.co
-      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -32,9 +42,22 @@ jobs:
         working-directory: app
         run: |
           npx expo prebuild --platform ios --no-install
-          cd ios
-          pod install
-          ls -d *.xcworkspace
+      - name: Identifica Xcode e CocoaPods
+        id: versions
+        run: |
+          {
+            echo "xcode=$(xcodebuild -version | paste -sd- -)"
+            echo "pods=$(pod --version)"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/Library/Caches/ReactNative
+          key: pods-${{ runner.arch }}-${{ steps.versions.outputs.xcode }}-${{ steps.versions.outputs.pods }}-${{ hashFiles('package-lock.json', 'app/app.json', 'app/app.config.js', 'app/ios/Podfile', 'app/ios/Podfile.properties.json') }}
+      - name: Installa CocoaPods
+        working-directory: app/ios
+        run: pod install
       - name: Compila per iPhone
         working-directory: app/ios
         run: |
@@ -44,11 +67,12 @@ jobs:
             -configuration Release -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" COMPILER_INDEX_STORE_ENABLE=NO \
-            build > "$RUNNER_TEMP/xcode.log" 2>&1 || {
+            -showBuildTimingSummary build > "$RUNNER_TEMP/xcode.log" 2>&1 || {
               grep -E 'error:|fatal error|BUILD FAILED' "$RUNNER_TEMP/xcode.log" | tail -40 || true
               tail -80 "$RUNNER_TEMP/xcode.log"
               exit 1
             }
+          sed -n '/Build Timing Summary/,+10p' "$RUNNER_TEMP/xcode.log"
       - name: Crea e controlla IPA
         run: |
           mkdir Payload
@@ -62,10 +86,64 @@ jobs:
           zip -qry Dart-Cave.ipa Payload
           unzip -tq Dart-Cave.ipa
           shasum -a 256 Dart-Cave.ipa
+          if [[ -n "$(node -p "require('$GITHUB_WORKSPACE/app/app.json').expo.extra?.eas?.projectId ?? ''")" ]]; then
+            runtime=$(find "$app" -type f -name fingerprint -print -quit)
+            grep -xE '[a-f0-9]{40}' "$runtime" | tee ios-runtime.txt
+            actual=$(plutil -extract 'EXUpdatesRequestHeaders.expo-channel-name' raw "$app/Expo.plist")
+            test "$actual" = "$DART_UPDATE_CHANNEL"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Dart-Cave-iOS
-          path: Dart-Cave.ipa
+          path: |
+            Dart-Cave.ipa
+            ios-runtime.txt
           if-no-files-found: error
           compression-level: 0
-          retention-days: 1
+          retention-days: 7
+
+  android:
+    if: ${{ !github.event.repository.private && inputs.platform != 'ios' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+          npm ci --no-audit --no-fund
+      - name: Genera il progetto nativo
+        working-directory: app
+        run: npx expo prebuild --platform android --no-install
+      - name: Compila APK Release
+        working-directory: app/android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --build-cache --console=plain
+      - name: Prepara APK per la firma locale
+        run: |
+          cp app/android/app/build/outputs/apk/release/app-release.apk Dart-Cave-da-firmare.apk
+          unzip -Z1 Dart-Cave-da-firmare.apk | grep -Fx 'assets/index.android.bundle'
+          if [[ -n "$(node -p "require('$GITHUB_WORKSPACE/app/app.json').expo.extra?.eas?.projectId ?? ''")" ]]; then
+            unzip -p Dart-Cave-da-firmare.apk assets/fingerprint | grep -xE '[a-f0-9]{40}' > android-runtime.txt
+          fi
+          sha256sum Dart-Cave-da-firmare.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dart-Cave-Android
+          path: |
+            Dart-Cave-da-firmare.apk
+            android-runtime.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

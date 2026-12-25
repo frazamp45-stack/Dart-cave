@@ -76,10 +76,6 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - Chi tira per primo (`screens/Gioco/ChiInizia.tsx`): a partita nuova, prima del prematch. Tiro al bull (si tocca il più vicino), moneta (2 giocatori) o sorteggio (3+), oppure scelta. Usa `scegliChiInizia` del core: chi inizia poi ruota a ogni leg partendo da lui.
 - Per Alessio: nella Home definitiva servono i link a `/suoni` (e `/anteprima-feste` finché serve); nella schermata Giocatori si può mostrare la canzone di ingresso.
 
-## IPA per iPhone
+## IPA per iPhone e aggiornamenti
 
-Dal pannello Actions di GitHub scegliere **Dart Cave IPA → Run workflow** sul ramo da provare. Serve la variabile pubblica EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY del progetto indicato nel workflow. Il job è limitato ai repository pubblici e usa un Mac standard. Non inserire chiavi private né credenziali Apple.
-
-Scaricare Dart-Cave-iOS dagli artefatti entro un giorno, estrarre Dart-Cave.ipa e trasferirlo in File su iPhone. Firmare e installare con SideStore. La build Release include il codice e le risorse per avviarsi senza Metro o Expo Go. Il gioco locale funziona anche senza rete. Per le sfide online serve Internet.
-
-Per gli aggiornamenti mantenere la stessa identità di firma e lo stesso identificativo dell’app. Non disinstallare prima di aggiornare per evitare la perdita dei dati locali.
+Vedi [Build e aggiornamenti](../docs/BUILD-E-OTA.md) per generazione IPA/APK, anteprima e OTA.
