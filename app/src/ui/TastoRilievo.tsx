@@ -65,6 +65,6 @@ const stili = StyleSheet.create({
   spessore: { flex: 1, borderRadius: raggio.tasto },
   faccia: { flex: 1, borderRadius: raggio.tasto, borderTopWidth: 1.5 },
   contenuto: { flex: 1, flexDirection: 'row', gap: spazi.s, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spazi.xs },
-  numero: { fontFamily: caratteri.punteggio, fontSize: 36, lineHeight: 40 },
-  numeroPiccolo: { fontSize: 28, lineHeight: 32 },
+  numero: { fontFamily: caratteri.punteggio, fontSize: 33, lineHeight: 40 },
+  numeroPiccolo: { fontSize: 25, lineHeight: 32 },
 });

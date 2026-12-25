@@ -63,12 +63,12 @@ export function suScuro(colore: string): string {
 
 /** I caratteri caricati in app/_layout.tsx. Il peso sta nel nome: niente fontWeight. */
 export const caratteri = {
-  testo: 'Inter_400Regular',
-  etichetta: 'Inter_600SemiBold',
-  tasto: 'Inter_700Bold',
-  titolo: 'BarlowCondensed_700Bold',
+  testo: 'Archivo_400Regular',
+  etichetta: 'Archivo_600SemiBold',
+  tasto: 'Archivo_700Bold',
+  titolo: 'Anton_400Regular',
   /** Punteggio, tasti dei numeri e feste. */
-  punteggio: 'BarlowCondensed_800ExtraBold',
+  punteggio: 'Anton_400Regular',
 };
 
 /** s dentro un gruppo, m tra le card, l tra le sezioni. */
@@ -78,10 +78,10 @@ export const misure = { colonna: 640, tocco: 48, bottone: 52, testata: 64, cardM
 
 /** Le sole grandezze di testo dell'app. */
 export const tipografia = {
-  punteggio: { fontFamily: caratteri.punteggio, fontSize: 88, lineHeight: 92 },
-  enorme: { fontFamily: caratteri.titolo, fontSize: 60, lineHeight: 64 },
-  titolo: { fontFamily: caratteri.titolo, fontSize: 28, lineHeight: 32 },
-  sottotitolo: { fontFamily: caratteri.titolo, fontSize: 22, lineHeight: 28 },
+  punteggio: { fontFamily: caratteri.punteggio, fontSize: 78, lineHeight: 92 },
+  enorme: { fontFamily: caratteri.titolo, fontSize: 54, lineHeight: 64 },
+  titolo: { fontFamily: caratteri.titolo, fontSize: 25, lineHeight: 32 },
+  sottotitolo: { fontFamily: caratteri.titolo, fontSize: 20, lineHeight: 28 },
   corpo: { fontFamily: caratteri.testo, fontSize: 16, lineHeight: 24 },
   bottone: { fontFamily: caratteri.tasto, fontSize: 16, lineHeight: 22 },
   nota: { fontFamily: caratteri.testo, fontSize: 14, lineHeight: 20 },

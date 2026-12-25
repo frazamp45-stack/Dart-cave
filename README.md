@@ -57,7 +57,7 @@ _Ultimo aggiornamento: 25 dicembre 2026_
 
 ### 🔨 In corso
 - 🤖 Versione 1.1.0: online con il tavolo della partita locale, due schede, numero di versione
-- 🤖 Versione 1.2.0: stesso stile su tutte le schermate, palette Brace, tasti dei numeri in rilievo
+- 🤖 Versione 1.2.0: stesso stile su tutte le schermate, palette Brace, tasti dei numeri in rilievo, suono della freccetta sui tasti
 
 ### 📋 Da fare
 Scaletta completa, con chi fa cosa: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).

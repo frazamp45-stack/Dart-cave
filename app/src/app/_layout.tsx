@@ -2,19 +2,18 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
-import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
-import { useFonts } from '@expo-google-fonts/inter/useFonts';
+import { Anton_400Regular } from '@expo-google-fonts/anton/400Regular';
+import { Archivo_400Regular } from '@expo-google-fonts/archivo/400Regular';
+import { Archivo_600SemiBold } from '@expo-google-fonts/archivo/600SemiBold';
+import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold';
+import { useFonts } from '@expo-google-fonts/archivo/useFonts';
 import { testataRotta } from '@/ui/Testata';
 import { colori } from '@/ui/tema';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function Layout() {
-  const [caricati, errore] = useFonts({ BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold, Inter_400Regular, Inter_600SemiBold, Inter_700Bold });
+  const [caricati, errore] = useFonts({ Anton_400Regular, Archivo_400Regular, Archivo_600SemiBold, Archivo_700Bold });
 
   useEffect(() => {
     if (caricati || errore) void SplashScreen.hideAsync();

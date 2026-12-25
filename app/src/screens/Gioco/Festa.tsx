@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { etichettaFreccetta, suggerisciChiusura, type Freccetta as DatiFreccetta } from '@dartcave/core';
-import { caratteri, coloriGiocatori } from '@/ui/tema';
+import { caratteri, colori, coloriGiocatori, suScuro } from '@/ui/tema';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Bersaglio, Freccetta, puntoFreccetta } from './Bersaglio';
 import { freccettePerTotale } from './freccettePerTotale';
-
-/** L'oro delle feste non segue la palette dell'app. */
-const ORO = '#FFB020';
 
 export type LivelloFesta = '90' | '120' | '140' | '160' | 'co70' | 'co90' | 'co100' | 'co120' | 'bigfish' | '180';
 
@@ -60,12 +57,12 @@ export const DURATE: Record<LivelloFesta, number> = {
 const GRADINI: Partial<Record<LivelloFesta, { titolo?: string; anelli: number; stelle: number; festoni: number; scritta: number; lampo?: boolean }>> = {
   '90': { anelli: 0, stelle: 0, festoni: 24, scritta: 64 },
   '120': { anelli: 0, stelle: 18, festoni: 24, scritta: 70 },
-  co70: { titolo: 'CHECKOUT', anelli: 0, stelle: 18, festoni: 0, scritta: 54 },
+  co70: { titolo: 'Checkout', anelli: 0, stelle: 18, festoni: 0, scritta: 54 },
   '140': { anelli: 1, stelle: 26, festoni: 32, scritta: 78 },
-  co90: { titolo: 'CHECKOUT', anelli: 1, stelle: 26, festoni: 0, scritta: 58 },
+  co90: { titolo: 'Checkout', anelli: 1, stelle: 26, festoni: 0, scritta: 58 },
   '160': { anelli: 1, stelle: 30, festoni: 36, scritta: 84 },
-  co100: { titolo: 'TON CHECKOUT', anelli: 1, stelle: 34, festoni: 32, scritta: 48, lampo: true },
-  co120: { titolo: 'HIGH FINISH', anelli: 2, stelle: 46, festoni: 40, scritta: 64, lampo: true },
+  co100: { titolo: 'Ton checkout', anelli: 1, stelle: 34, festoni: 32, scritta: 48, lampo: true },
+  co120: { titolo: 'High finish', anelli: 2, stelle: 46, festoni: 40, scritta: 54, lampo: true },
 };
 
 interface Props {
@@ -208,7 +205,7 @@ function Colpo({ livello, punteggio, colore, freccette, numeroFreccette = 3 }: {
           <AnelloRitardato key={i} colore={colore} ritardo={tempoLancio + i * 220} />
         ))}
         {cfg.stelle > 0 && <StelleRitardate colore={colore} quante={cfg.stelle} ritardo={tempoLancio} />}
-        <Scritta testo={chiusura ? `${cfg.titolo} ${punteggio}!` : `${punteggio}!`} colore={chiusura ? ORO : colore} dimensione={cfg.scritta} ritardo={tempoLancio} basso resta={Math.max(500, DURATE[livello] - tempoLancio - 800)} dettaglio={dettaglio} />
+        <Scritta testo={chiusura ? `${cfg.titolo} ${punteggio}!` : `${punteggio}!`} colore={chiusura ? colori.testo : suScuro(colore)} dimensione={cfg.scritta} ritardo={tempoLancio} basso resta={Math.max(500, DURATE[livello] - tempoLancio - 800)} dettaglio={dettaglio} />
       </View>
     </>
   );
@@ -262,7 +259,7 @@ function Stelle({ quante, colore, raggio }: { quante: number; colore: string; ra
       Array.from({ length: quante }, (_, i) => {
         const a = (i / quante) * Math.PI * 2 + Math.random() * 0.4;
         const d = raggio * (0.6 + Math.random() * 0.5);
-        return { x: Math.cos(a) * d, y: Math.sin(a) * d, dim: 14 + Math.random() * 18, giro: Math.random() * 360, oro: i % 3 === 0 };
+        return { x: Math.cos(a) * d, y: Math.sin(a) * d, dim: 14 + Math.random() * 18, giro: Math.random() * 360, chiara: i % 3 === 0 };
       }),
     [quante, raggio],
   );
@@ -277,7 +274,7 @@ function Stelle({ quante, colore, raggio }: { quante: number; colore: string; ra
           style={{
             position: 'absolute',
             fontSize: s.dim,
-            color: s.oro ? ORO : colore,
+            color: s.chiara ? colori.testo : suScuro(colore),
             opacity: v.interpolate({ inputRange: [0, 0.1, 0.7, 1], outputRange: [0, 1, 1, 0] }),
             transform: [
               { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, s.x] }) },
@@ -307,7 +304,7 @@ function Anello({ colore, ritardo }: { colore: string; ritardo: number }) {
           height: 200,
           borderRadius: 100,
           borderWidth: 6,
-          borderColor: colore,
+          borderColor: suScuro(colore),
           opacity: v.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.9, 0] }),
           transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.2, 2.4] }) }],
         }}
@@ -340,7 +337,7 @@ function Lancio({
   colore: string;
   freccette: DatiFreccetta[];
   evidenzia?: DatiFreccetta[];
-  coloreEvidenza?: string;
+  coloreEvidenza: string;
   scritta?: string;
   stelle?: boolean;
   sparisceDopo?: number;
@@ -397,7 +394,7 @@ function Lancio({
           ))}
         </View>
         {stelle && <StelleRitardate colore={colore} />}
-        {scritta && <Scritta testo={scritta} colore={ORO} dimensione={scritta.length > 4 ? 88 : 120} ritardo={1100} />}
+        {scritta && <Scritta testo={scritta} colore={suScuro(colore)} dimensione={scritta.length > 4 ? 88 : 120} ritardo={1100} />}
       </View>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#FFFFFF', opacity: lampo.interpolate({ inputRange: [0, 1], outputRange: [0, 0.5] }) }]} />
     </Animated.View>
@@ -471,7 +468,7 @@ function Pesca({ colore, ritardo }: { colore: string; ritardo: number }) {
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { opacity: sfondo }]}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0B1220' }]} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: colori.sfondo }]} />
       {/* Filo dalla punta alla bocca del pesce */}
       <Animated.View
         style={{
@@ -513,9 +510,9 @@ function Pesca({ colore, ritardo }: { colore: string; ritardo: number }) {
       </Animated.View>
       {/* L'acqua sta sopra il pesce: finché è sotto si intravede appena */}
       <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
-        <Rect x={0} y={acqua} width={W} height={H - acqua} fill="#0E3A5C" opacity={0.92} />
+        <Rect x={0} y={acqua} width={W} height={H - acqua} fill="#0A4A54" opacity={0.92} />
         {onde.map((d, i) => (
-          <Path key={i} d={d} stroke="#3FA7E0" strokeWidth={3} fill="none" opacity={0.8 - i * 0.2} />
+          <Path key={i} d={d} stroke={colori.secondarioVivo} strokeWidth={3} fill="none" opacity={0.8 - i * 0.2} />
         ))}
       </Svg>
       <Gocce ritardo={450} x={punta.x} y={acqua} />
@@ -544,7 +541,7 @@ function Pesca({ colore, ritardo }: { colore: string; ritardo: number }) {
           <Circle cx={lato / 2} cy={lato / 2 - RM * 1.4} r={9} fill={colore} stroke="#101114" strokeWidth={2} />
         </Svg>
       </Animated.View>
-      <Scritta testo="BIG FISH!" colore={ORO} dimensione={92} ritardo={1700} basso="2%" dettaglio="170  ·  T20  T20  BULL" />
+      <Scritta testo="Big Fish!" colore={colori.testo} dimensione={92} ritardo={1700} basso="2%" dettaglio="170  ·  T20  T20  BULL" />
     </Animated.View>
   );
 }
@@ -596,8 +593,8 @@ function StelleRitardate({ colore, quante = 40, ritardo = 1100 }: { colore: stri
 
 const stili = StyleSheet.create({
   centro: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  velo: { backgroundColor: '#000000CC' },
-  dettaglio: { color: '#FFFFFF', fontSize: 34, marginTop: 4 },
+  velo: { backgroundColor: colori.sfondo + 'E0' },
+  dettaglio: { color: colori.testo, fontSize: 30, marginTop: 4 },
   scritta: { fontFamily: caratteri.punteggio, textAlign: 'center', textShadowColor: '#000', textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 } },
 });
 

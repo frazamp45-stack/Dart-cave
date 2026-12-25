@@ -5,6 +5,7 @@ describe('abbinaFile', () => {
   it('riconosce i pezzi comuni', () => {
     expect(abbinaFile('benvenuto.m4a')).toEqual({ tipo: 'evento', evento: 'presentazione' });
     expect(abbinaFile('Primo Sfidante.mp3')).toEqual({ tipo: 'evento', evento: 'primoSfidante' });
+    expect(abbinaFile('Freccetta.mp3')).toEqual({ tipo: 'evento', evento: 'tasto' });
     expect(abbinaFile('game-on (1).m4a')).toEqual({ tipo: 'evento', evento: 'gameOn' });
   });
 

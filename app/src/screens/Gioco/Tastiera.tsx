@@ -14,6 +14,8 @@ interface Props {
   /** Colore di chi tira. */
   colore: string;
   freccette: Freccetta[];
+  /** Il suono della freccetta, a ogni numero toccato. */
+  onColpo: () => void;
   onFreccetta: (f: Freccetta) => void;
   valore: string;
   onCambiaValore: (v: string) => void;
@@ -90,11 +92,12 @@ const Numero = ({ testo }: { testo: string }) => (
   <Testo variante="titolo" accessibilityRole="none" colore={testo ? 'testo' : 'testoTenue'} style={stili.casella} maxFontSizeMultiplier={1.15}>{testo || '–'}</Testo>
 );
 
-function TastieraFreccette({ colore, onFreccetta, onAnnulla, puoAnnullare, aiDoppi, onMancatoTre, freccette, piccola }: Props) {
+function TastieraFreccette({ colore, onColpo, onFreccetta, onAnnulla, puoAnnullare, aiDoppi, onMancatoTre, freccette, piccola }: Props) {
   const [molt, setMolt] = useState<Moltiplicatore>(1);
   // Con una sola freccetta rimasta basta Mancato.
   const conMancatoTre = aiDoppi && freccette.length < 2;
   const tira = (settore: Settore, m: Moltiplicatore = molt) => {
+    onColpo();
     onFreccetta({ settore, moltiplicatore: settore === 0 ? 1 : m });
     setMolt(1);
   };
@@ -123,7 +126,7 @@ function TastieraFreccette({ colore, onFreccetta, onAnnulla, puoAnnullare, aiDop
       <View style={[stili.riga, stili.filaBassa]}>
         <TastoRilievo testo="Annulla" icona={conMancatoTre ? undefined : 'corner-up-left'} etichetta="ANNULLA" onPress={() => { setMolt(1); onAnnulla(); }} disabilitato={!puoAnnullare} />
         <TastoRilievo testo="Mancato" etichetta="MISS" onPress={() => tira(0)} />
-        {conMancatoTre && <MancatoTre quante={3 - freccette.length} colore={colore} onPress={onMancatoTre} />}
+        {conMancatoTre && <MancatoTre quante={3 - freccette.length} colore={colore} onPress={() => { onColpo(); onMancatoTre(); }} />}
       </View>
     </View>
   );
@@ -143,8 +146,9 @@ function MancatoTre({ quante, colore, onPress }: { quante: number; colore: strin
   );
 }
 
-function TastieraTotale({ valore, onCambiaValore, onAnnulla, puoAnnullare, colore, aiDoppi, onMancatoTre, piccola }: Props) {
+function TastieraTotale({ valore, onColpo, onCambiaValore, onAnnulla, puoAnnullare, colore, aiDoppi, onMancatoTre, piccola }: Props) {
   const aggiungi = (c: string) => {
+    onColpo();
     const nuovo = (valore + c).replace(/^0+(?=\d)/, '');
     // Oltre 180 si vede quello che si è scritto e Invia avvisa: niente cifre scartate di nascosto.
     if (nuovo.length <= 3) onCambiaValore(nuovo);
@@ -152,8 +156,8 @@ function TastieraTotale({ valore, onCambiaValore, onAnnulla, puoAnnullare, color
   return (
     <View style={stili.tasti}>
       <View style={[stili.riga, stili.schede]}>
-        {aiDoppi ? <MancatoTre quante={3} colore={colore} onPress={onMancatoTre} /> : RAPIDI.map((n) => (
-          <Pressable key={n} accessibilityRole="button" accessibilityLabel={`Rapido ${n}`} onPress={() => onCambiaValore(String(n))} style={({ pressed }) => [stili.rapido, pressed && { opacity: 0.6 }]}>
+        {aiDoppi ? <MancatoTre quante={3} colore={colore} onPress={() => { onColpo(); onMancatoTre(); }} /> : RAPIDI.map((n) => (
+          <Pressable key={n} accessibilityRole="button" accessibilityLabel={`Rapido ${n}`} onPress={() => { onColpo(); onCambiaValore(String(n)); }} style={({ pressed }) => [stili.rapido, pressed && { opacity: 0.6 }]}>
             <Testo variante="sottotitolo" maxFontSizeMultiplier={1.1}>{n}</Testo>
           </Pressable>
         ))}

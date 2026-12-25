@@ -10,6 +10,7 @@ import {
   salvaImpostazioniSuoni,
   scegliAudio,
   suona,
+  TASTO_MS,
   voceDi,
   type EventoSuono,
   type ImpostazioniSuoni,
@@ -45,7 +46,7 @@ const EVENTI: { evento: EventoSuono; nome: string; predefinito: string }[] = [
 const PROVA_MS = 10000;
 
 /**
- * Suoni: la presentazione del prematch, i suoni delle feste e la canzone
+ * Suoni: la freccetta sui tasti, la presentazione del prematch, i suoni delle feste e la canzone
  * di ingresso di ogni giocatore. I file si scelgono dal telefono e restano
  * solo su quel telefono.
  */
@@ -127,7 +128,7 @@ export default function SuoniSchermata() {
       return;
     }
     setInProva(chiave);
-    suona(audio, { massimoMs: PROVA_MS, allaFine: () => setInProva((c) => (c === chiave ? null : c)) });
+    suona(audio, { massimoMs: chiave === 'tasto' ? TASTO_MS : PROVA_MS, allaFine: () => setInProva((c) => (c === chiave ? null : c)) });
   };
 
   const riga = (chiave: string, titolo: string, audio: AudioLocale | undefined, vuoto: string, onCambia: (a: AudioLocale | undefined) => Promise<void>) => (
@@ -188,6 +189,10 @@ export default function SuoniSchermata() {
           <Bottone testo="Parti" icona="play" variante="neutro" disabled={sfidanti.length < 2} onPress={() => { ferma(); setInProva(null); setPrematch(true); }} />
         </Gruppo>
       )}
+
+      <Gruppo titolo="In partita">
+        {riga('tasto', 'Freccetta sui tasti', suoni.tasto, 'Nessun suono. Si sente a ogni numero che tocchi', (a) => cambiaEvento('tasto', a))}
+      </Gruppo>
 
       <Gruppo titolo="Presentatore">
         {PRESENTATORE.map((e) => riga(e.evento, e.nome, suoni[e.evento], e.esempio, (a) => cambiaEvento(e.evento, a)))}

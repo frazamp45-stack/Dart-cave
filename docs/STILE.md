@@ -30,18 +30,18 @@ Colori, caratteri, spazi e misure stanno solo in [`app/src/ui/tema.ts`](../app/s
 
 - Giocatori: arancio, blu, oro, turchese, viola, verde, fucsia (`coloriGiocatori`). Sullo sfondo scuro si schiariscono con `suScuro`, sopra il loro colore si scrive con `testoSu`. I profili creati prima della 1.2.0 passano da soli alla stessa tinta, più intensa (`coloreAttuale`).
 - Il bersaglio ha sempre i colori veri: nero, crema, rosso e verde (`bersaglio`).
-- Le animazioni approvate (`Gioco/Festa.tsx`) tengono il loro oro.
+- Le animazioni (`Gioco/Festa.tsx`) usano gli stessi colori e caratteri: colore del giocatore e crema, niente oro. Tempi, scala e movimenti sono quelli approvati da Fra.
 
 ## Testi
 
-Tutti con `Testo`. **Inter** per leggere e per i tasti, **Barlow Condensed** per titoli e numeri. Sono dentro l'app, quindi uguali su Samsung e iPhone. Il peso sta nel nome del carattere: niente `fontWeight`.
+Tutti con `Testo`. **Archivo** per leggere e per i tasti, **Anton** per titoli e numeri (scelti da Fra). Sono dentro l'app, quindi uguali su Samsung e iPhone. Il peso sta nel nome del carattere: niente `fontWeight`.
 
 | Variante | Grandezza | Uso |
 |---|---|---|
-| `punteggio` | 88 | punti rimasti |
-| `enorme` | 60 | marchio, vincitore |
-| `titolo` | 28 | testata, numeri medi |
-| `sottotitolo` | 22 | titoli delle card |
+| `punteggio` | 78 | punti rimasti |
+| `enorme` | 54 | marchio, vincitore |
+| `titolo` | 25 | testata, numeri medi |
+| `sottotitolo` | 20 | titoli delle card |
 | `corpo` · `bottone` | 16 | testo · tasti |
 | `nota` · `etichetta` | 14 | descrizioni · nome di un gruppo |
 

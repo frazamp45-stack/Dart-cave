@@ -22,7 +22,7 @@ import { Testo } from '@/ui/Testo';
 import { colori, raggio, spazi, suScuro, tipografia } from '@/ui/tema';
 import { Avviso, type DatiAvviso } from './Avviso';
 import { DomandaChiusura, type RispostaChiusura } from './DomandaChiusura';
-import { useEffetti } from './effetti';
+import { useEffetti, useSuonoTasto } from './effetti';
 import { DURATE, Festa, livelloFesta, type LivelloFesta } from './Festa';
 import { SchedeGiocatori, type DatiScheda, type Densita } from './SchedeGiocatori';
 import { Tastiera, type Modo } from './Tastiera';
@@ -72,6 +72,7 @@ export function Tavolo(props: Props) {
   const ultimoInvio = useRef(0);
   const { width } = useWindowDimensions();
   const effetti = useEffetti();
+  const colpo = useSuonoTasto();
   // Quanto spazio c'è davvero: sugli schermi più bassi schede e tasti si stringono.
   const [altezza, setAltezza] = useState(0);
   const righeSchede = Math.ceil(partita.giocatori.length / 2);
@@ -266,6 +267,7 @@ export function Tavolo(props: Props) {
             }}
             colore={coloreAttivo}
             freccette={freccette}
+            onColpo={colpo}
             onFreccetta={aggiungiFreccetta}
             valore={valore}
             onCambiaValore={(v) => {

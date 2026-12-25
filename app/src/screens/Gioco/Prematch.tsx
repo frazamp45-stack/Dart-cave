@@ -181,7 +181,7 @@ function SchedaGiocatore({ giocatore, numero, storico, nota }: { giocatore: Gioc
         numberOfLines={1}
         style={[
           stili.nome,
-          { color: testo, fontSize: Math.min(88, Math.floor(340 / (nome.length * 0.5))) },
+          { color: testo, fontSize: Math.min(78, Math.floor(340 / (nome.length * 0.5))) },
           { opacity: v, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-400, 0] }) }] },
         ]}
       >
@@ -285,7 +285,7 @@ function Inizia({ giocatore }: { giocatore: GiocatorePrematch }) {
   return (
     <View style={[stili.pieno, { backgroundColor: giocatore.colore }]}>
       <Testo variante="sottotitolo" style={{ color: testo }}>Inizia</Testo>
-      <Animated.Text numberOfLines={1} style={[stili.nome, { color: testo, fontSize: Math.min(88, Math.floor(340 / (nome.length * 0.5))) }, { transform: [{ scale: v }] }]}>
+      <Animated.Text numberOfLines={1} style={[stili.nome, { color: testo, fontSize: Math.min(78, Math.floor(340 / (nome.length * 0.5))) }, { transform: [{ scale: v }] }]}>
         {nome}
       </Animated.Text>
       {giocatore.soprannome && <Soprannome testo={giocatore.soprannome} colore={testo} />}

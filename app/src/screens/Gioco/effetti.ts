@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useAudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
-import { caricaImpostazioniSuoni, suona, type EventoSuono, type ImpostazioniSuoni } from '@/suoni';
+import { caricaImpostazioniSuoni, preparaSuonoTasto, suona, type EventoSuono, type ImpostazioniSuoni, type SuonoTasto } from '@/suoni';
 import type { LivelloFesta } from './Festa';
 
 /** Quale suono personale (scelto dal telefono) va con ogni festa. */
@@ -66,4 +66,21 @@ export function useEffetti() {
         : Haptics.impactAsync(livello === '90' || livello === '120' ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Heavy);
     void vibra.catch(() => {});
   };
+}
+
+/** Il suono della freccetta a ogni tiro inserito, se in Suoni è stato scelto un file. */
+export function useSuonoTasto() {
+  const suono = useRef<SuonoTasto | null>(null);
+  useEffect(() => {
+    let smontato = false;
+    void caricaImpostazioniSuoni().then((s) => {
+      if (!smontato && s.tasto) suono.current = preparaSuonoTasto(s.tasto);
+    }).catch(() => {});
+    return () => {
+      smontato = true;
+      suono.current?.libera();
+      suono.current = null;
+    };
+  }, []);
+  return () => suono.current?.suona();
 }

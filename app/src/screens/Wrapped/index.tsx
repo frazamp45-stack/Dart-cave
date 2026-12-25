@@ -292,14 +292,14 @@ function PaginaVista({ pagina, testo }: { pagina: Pagina; testo: string }) {
   const grande = pagina.conta ? numero(valore, pagina.conta.decimali ?? 0) + (pagina.conta.dopo ?? '') : pagina.grande;
   // Il carattere si adatta alla parola più lunga, così non va a capo a metà.
   const parolaPiuLunga = Math.max(...grande.split(' ').map((x) => x.length));
-  const dimensione = Math.min(88, Math.floor(340 / (parolaPiuLunga * 0.5)));
+  const dimensione = Math.min(78, Math.floor(340 / (parolaPiuLunga * 0.5)));
   return (
     <View style={stili.pagina} pointerEvents="none">
       <Animated.Text style={[stili.sopra, { color: testo, opacity: entra }]}>{pagina.sopra}</Animated.Text>
       <Animated.Text
         style={[
           stili.grande,
-          { color: testo, fontSize: dimensione, lineHeight: Math.round(dimensione * 1.06) },
+          { color: testo, fontSize: dimensione, lineHeight: Math.round(dimensione * 1.2) },
           { opacity: entra, transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] },
         ]}
       >
@@ -332,7 +332,7 @@ function Riepilogo({ dati, colore }: { dati: Wrapped; colore: string }) {
   return (
     <View style={[stili.pagina, { backgroundColor: colori.sfondo }]} pointerEvents="none">
       <Text style={[stili.sopra, { color: colori.testoTenue }]}>Dart Cave Wrapped {dati.anno}</Text>
-      <Text style={[stili.grande, { color: colore, fontSize: 60, lineHeight: 64 }]} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={[stili.grande, { color: colore, fontSize: 54, lineHeight: 64 }]} numberOfLines={1} adjustsFontSizeToFit>
         {dati.nome}
       </Text>
       <View style={stili.griglia}>

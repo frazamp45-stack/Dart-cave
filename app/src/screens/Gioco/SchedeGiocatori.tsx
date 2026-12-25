@@ -124,7 +124,7 @@ const stili = StyleSheet.create({
   schedaMinima: { flexBasis: '45%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, paddingVertical: spazi.s, paddingHorizontal: spazi.sm },
   schedaStretta: { paddingVertical: spazi.s, paddingHorizontal: spazi.sm },
   riga: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s },
-  rimanentePiccolo: { ...tipografia.punteggio, fontSize: 60, lineHeight: 60 },
+  rimanentePiccolo: { ...tipografia.punteggio, fontSize: 52, lineHeight: 60 },
   valore: { lineHeight: 24 },
   valorePiccolo: { fontSize: 16, lineHeight: 20 },
 });
