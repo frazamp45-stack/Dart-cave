@@ -21,7 +21,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 
 ## ✅ Fatto
 - Progetto Expo creato, navigazione tra tutte le schermate
-- **M1** Tema La Caverna e componenti riutilizzabili. Colori e caratteri restano provvisori fino alla conferma di Fra (F2).
+- **M1** Tema La Caverna e componenti riutilizzabili.
 - **M3** Home con accesso alle partite in corso, ultimo riepilogo e barra di navigazione inferiore.
 - M2: giocatori e partite persistenti con `expo-sqlite` in `dart-cave.db`. Le sei funzioni pubbliche restano invariate.
 
@@ -48,6 +48,8 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 
 - **1.1.0** Sfida online con il tavolo della partita locale (`Gioco/Tavolo.tsx`, condiviso), prematch e fine partita uguali; Online in due schede; numero di versione in Home, Aggiornamenti e accanto a ogni amico (`src/versione.ts`); avviso in Home quando l'aggiornamento è pronto
 
+- **1.2.0** Stesso stile su tutte le schermate: forma Morbida, palette Brace, caratteri dentro l'app, tasti dei numeri in rilievo. Regole in [`docs/STILE.md`](../docs/STILE.md)
+
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
 - Verifiche su iOS e Android della fase locale M1–M7
@@ -55,10 +57,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 
 ## M1 — Componenti in `src/ui/`
 
-- In `tema.ts` si modificano colori, spazi, raggi, misure e tipografia. Gli identificatori esistenti restano compatibili con Gioco e Fine partita.
-- `Schermata` contiene una colonna scorrevole con gradiente e margini per tablet. Sotto l'intestazione dello Stack carica Barlow Condensed Bold dal pacchetto locale. `Testo` usa il font di sistema per il corpo e come riserva per titoli e numeri.
-- `Card` raggruppa contenuti. `CardAzione` e `Bottone` accettano `onPress` o possono essere figli di `Link asChild`. Le card con accento primario o secondario si affiancano in una riga con ritorno a capo.
-- `Segnaposto.tsx` mostra gli esempi sulle rotte esistenti. Home definitiva, navigazione inferiore, logo e icona restano fuori da M1.
+Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate usano solo questi: niente colori, grandezze o caratteri scritti a mano.
 
 ## M2 — Salvataggio locale
 
@@ -80,7 +79,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - `src/suoni/`: scelta di file audio dal telefono (expo-document-picker), copia nella memoria dell'app (expo-file-system, cartella `suoni/`), impostazioni in `suoni.json`. I file restano solo sul telefono, mai nel repo né nel cloud. Sul web l'audio vale solo finché la pagina è aperta.
 - Schermata `/suoni`: presentazione del prematch, canzone di ingresso per ogni giocatore (campo `canzoneIngresso` del giocatore), suoni personali per 180, Big Fish, checkout 70+ e punteggi 140+. Senza file personali suonano i jingle originali in `assets/suoni`.
 - Prematch (`screens/Gioco/Prematch.tsx`): parte solo a partita nuova e solo se c'è almeno un audio scelto. Benvenuto → ogni giocatore (pezzo comune + voce del nome + canzone, mentre scorrono le sue statistiche) → testa a testa (solo 2 giocatori, `testaATesta` in stats) → «Inizia X» + «Game on». Pezzi comuni in `suoni.json`, voce del giocatore nel campo `voce` del profilo. SALTA e AVANTI sempre disponibili.
-- Caricamento in blocco: in `/suoni` «CARICA TUTTI GLI AUDIO» prende più file insieme e li abbina dal nome (`suoni/abbina.ts`: `benvenuto`, `primo-sfidante`, `avversario`, `ancora`, `precedenti`, `game-on`, `nome-<giocatore>`, `inizia-<giocatore>`). Le voci restano legate al nome (`voci` in `suoni.json`) e valgono per ogni giocatore che si chiama così, anche se creato dopo. «PROVA IL PREMATCH» lo fa partire senza una partita. L'anteprima web può averli già dentro (`scripts/anteprima-web.py --audio`): mai nel repo.
+- Caricamento in blocco: in `/suoni` «Carica tutti gli audio» prende più file insieme e li abbina dal nome (`suoni/abbina.ts`: `benvenuto`, `primo-sfidante`, `avversario`, `ancora`, `precedenti`, `game-on`, `nome-<giocatore>`, `inizia-<giocatore>`). Le voci restano legate al nome (`voci` in `suoni.json`) e valgono per ogni giocatore che si chiama così, anche se creato dopo. «Prova il prematch» lo fa partire senza una partita. L'anteprima web può averli già dentro (`scripts/anteprima-web.py --audio`): mai nel repo.
 - Animazioni (`screens/Gioco/Festa.tsx`): una scala unica (`SCALA`), dalla più piccola: 90+, 120+, chiusura 70+, 140+, chiusura 90+, 160+, chiusura 100+, chiusura 120+, 180, Big Fish. Tutte partono dalle freccette che arrivano sul bersaglio (le vere se inserite una per una, altrimenti `freccettePerTotale` o la chiusura consigliata), poi ogni gradino aggiunge anelli, stelle, festoni e lampo (`GRADINI`) e dura un po' di più (`DURATE`). Solo il Big Fish (canna da pesca) ha la sua scena. Le chiusure mostrano il totale esatto e, se inserite una per una, le freccette tirate con il doppio finale. Prova: schermata `/anteprima-feste`.
 - Chi tira per primo (`screens/Gioco/ChiInizia.tsx`): a partita nuova, prima del prematch. Tiro al bull (si tocca il più vicino), moneta (2 giocatori) o sorteggio (3+), oppure scelta. Usa `scegliChiInizia` del core: chi inizia poi ruota a ogni leg partendo da lui.
 - Per Alessio: nella Home definitiva servono i link a `/suoni` (e `/anteprima-feste` finché serve); nella schermata Giocatori si può mostrare la canzone di ingresso.

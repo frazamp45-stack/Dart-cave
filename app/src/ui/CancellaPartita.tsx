@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { eliminaPartita } from '@/storage';
-import { Bottone } from './Bottone';
-import { Testo } from './Testo';
+import { Bottone, BottoneIcona } from './Bottone';
+import { Dialogo } from './Dialogo';
 
-/** Tasto per cancellare una partita in corso, con conferma sul posto. */
+/** Tasto per cancellare una partita in corso. Prima chiede conferma. */
 export function CancellaPartita({ id, onCancellata }: { id: string; onCancellata: () => void }) {
   const [conferma, chiedi] = useState(false);
   const [errore, segnala] = useState(false);
@@ -11,19 +11,22 @@ export function CancellaPartita({ id, onCancellata }: { id: string; onCancellata
   async function cancella() {
     try {
       await eliminaPartita(id);
+      chiedi(false);
       onCancellata();
     } catch {
       segnala(true);
     }
   }
 
-  if (!conferma) return <Bottone testo="Cancella partita" icona="trash-2" variante="neutro" onPress={() => chiedi(true)} />;
   return (
     <>
-      <Testo>Cancellare questa partita? Non si può recuperare.</Testo>
-      {errore && <Testo accessibilityRole="alert">Cancellazione non riuscita. Riprova.</Testo>}
-      <Bottone testo="Sì, cancella" icona="trash-2" onPress={cancella} />
-      <Bottone testo="No, tienila" variante="neutro" onPress={() => chiedi(false)} />
+      <BottoneIcona icona="trash-2" etichetta="Cancella partita" variante="pericolo" onPress={() => { segnala(false); chiedi(true); }} />
+      {conferma && (
+        <Dialogo titolo="Cancellare la partita?" testo={errore ? 'Cancellazione non riuscita. Riprova.' : 'Non si può recuperare.'} onChiudi={() => chiedi(false)}>
+          <Bottone testo="No, tienila" onPress={() => chiedi(false)} />
+          <Bottone testo="Sì, cancella" icona="trash-2" variante="pericolo" onPress={cancella} />
+        </Dialogo>
+      )}
     </>
   );
 }

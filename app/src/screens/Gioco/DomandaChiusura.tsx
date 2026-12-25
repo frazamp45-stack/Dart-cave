@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
 import { freccetteAlDoppioPossibili } from '@dartcave/core';
-import { colori, caratteri, raggio, spazi } from '@/ui/tema';
-import { Tasto } from './Tasto';
+import { Bottone, Fila } from '@/ui/Bottone';
+import { Dialogo } from '@/ui/Dialogo';
 
 export interface RispostaChiusura {
   freccetteLanciate?: 1 | 2 | 3;
@@ -36,44 +35,16 @@ export function DomandaChiusura({ prima, punteggio, minimo, onRisposta, onChiudi
     else setLanciate(n);
   };
   return (
-    <Modal transparent animationType="fade" onRequestClose={onChiudi}>
-      <View style={stili.velo}>
-        <View style={stili.scheda}>
-          {chiediLanciate ? (
-            <>
-              <Text style={stili.titolo}>Con quale freccetta hai chiuso?</Text>
-              <View style={stili.riga}>
-                {([1, 2, 3] as const).filter((n) => n >= minimo).map((n) => (
-                  <Tasto
-                    key={n}
-                    testo={`${n}ª`}
-                    onPress={() => chiusaCon(n)}
-                  />
-                ))}
-              </View>
-            </>
-          ) : (
-            <>
-              <Text style={stili.titolo}>Quante freccette al doppio?</Text>
-              <View style={stili.riga}>
-                {[0, 1, 2, 3]
-                  .filter((n) => n >= min && n <= max)
-                  .map((n) => (
-                    <Tasto key={n} testo={String(n)} onPress={() => onRisposta({ freccetteLanciate: chiude ? lanciate ?? 3 : undefined, freccetteAlDoppio: n })} />
-                  ))}
-              </View>
-            </>
-          )}
-          <Tasto testo="Indietro" piccolo tipo="secondario" onPress={onChiudi} style={{ flex: 0 }} />
-        </View>
-      </View>
-    </Modal>
+    <Dialogo titolo={chiediLanciate ? 'Con quale freccetta hai chiuso?' : 'Quante freccette al doppio?'} onChiudi={onChiudi}>
+      <Fila>
+        {chiediLanciate
+          ? ([1, 2, 3] as const).filter((n) => n >= minimo).map((n) => <Bottone key={n} testo={`${n}ª`} affiancato onPress={() => chiusaCon(n)} />)
+          : [0, 1, 2, 3].filter((n) => n >= min && n <= max).map((n) => (
+            <Bottone key={n} testo={String(n)} affiancato
+              onPress={() => onRisposta({ freccetteLanciate: chiude ? lanciate ?? 3 : undefined, freccetteAlDoppio: n })} />
+          ))}
+      </Fila>
+      <Bottone testo="Indietro" variante="neutro" onPress={onChiudi} />
+    </Dialogo>
   );
 }
-
-const stili = StyleSheet.create({
-  velo: { flex: 1, backgroundColor: '#000a', justifyContent: 'center', padding: spazi.l },
-  scheda: { backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.l, gap: spazi.m, maxWidth: 480, width: '100%', alignSelf: 'center' },
-  titolo: { color: colori.testo, fontSize: 30, fontFamily: caratteri.titolo, textAlign: 'center' },
-  riga: { flexDirection: 'row', gap: spazi.s },
-});

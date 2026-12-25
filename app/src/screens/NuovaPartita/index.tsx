@@ -1,14 +1,14 @@
 import type { ImpostazioniPartita, PunteggioIniziale } from '@dartcave/core';
 import { Link, router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { elencoGiocatori, salvaPartita } from '@/storage';
-import { Bottone } from '@/ui/Bottone';
-import { Card } from '@/ui/Card';
+import { Bottone, BottoneIcona, Collegamento } from '@/ui/Bottone';
 import { Scelta } from '@/ui/Scelta';
-import { Schermata } from '@/ui/Schermata';
+import { SceltaGiocatore } from '@/ui/SceltaGiocatore';
+import { Gruppo, Schermata } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
-import { colori, raggio, spazi } from '@/ui/tema';
+import { spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
 import { daSalvare, daVisualizzare, prepara } from './prepara';
 
@@ -45,41 +45,36 @@ export default function NuovaPartitaSchermata() {
   }
 
   return (
-    <Schermata>
+    <Schermata azioni={dati && <>
+      {errore && <Testo accessibilityRole="alert" colore="pericolo">Avvio non riuscito. Riprova.</Testo>}
+      <Bottone testo={attesa ? 'Salvataggio…' : 'Inizia partita'} icona="play" disabled={!scelti.length || attesa} onPress={inizia} />
+    </>}>
       {stato}
-      {dati && <>
-        <Card>
-          <Testo variante="sottotitolo">Ordine di lancio</Testo>
-          <Testo variante="nota" colore="testoTenue">
-            {dati.length ? 'Tocca i giocatori in ordine. Tocca di nuovo per rimuoverli.' : 'Crea almeno un profilo per giocare.'}
-          </Testo>
+      {dati && <View style={s.sezioni}>
+        <Gruppo titolo="Ordine di lancio" azione={<Link href="/giocatori" asChild><Collegamento testo="Gestisci giocatori" disabled={attesa} /></Link>}>
           {dati.map((g) => {
             const indice = scelti.indexOf(g.id);
             return (
-              <Pressable key={g.id} accessibilityRole="checkbox" accessibilityLabel={g.nome}
-                accessibilityState={{ checked: indice >= 0 }} disabled={attesa}
-                onPress={() => ordina(indice < 0 ? [...scelti, g.id] : scelti.filter((id) => id !== g.id))}
-                style={[s.profilo, indice >= 0 && s.attivo]}>
-                <View style={[s.punto, { backgroundColor: g.colore ?? colori.testoTenue }]} />
-                <Testo style={s.nome}>{g.nome}{g.soprannome ? ' · ' + g.soprannome : ''}</Testo>
-                <Testo variante="bottone" colore="primario">{indice < 0 ? '+' : indice + 1}</Testo>
-              </Pressable>
+              <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} posto={indice + 1}
+                accessibilityRole="checkbox" accessibilityLabel={g.nome} accessibilityState={{ checked: indice >= 0 }} disabled={attesa}
+                onPress={() => ordina(indice < 0 ? [...scelti, g.id] : scelti.filter((id) => id !== g.id))} />
             );
           })}
-          <Link href="/giocatori" asChild><Bottone testo="Gestisci giocatori" icona="users" variante="neutro" disabled={attesa} /></Link>
-        </Card>
-        <Scelta<PunteggioIniziale> titolo="Punteggio · Double out" opzioni={[501, 301, 170]} valore={punti} scegli={scegliPunti} />
+          {scelti.length < 2 && <Testo variante="nota" colore="testoTenue">
+            {dati.length ? 'Tocca i giocatori nell’ordine in cui tirano.' : 'Crea almeno un profilo per giocare.'}
+          </Testo>}
+        </Gruppo>
+        <Scelta<PunteggioIniziale> titolo="Punteggio" opzioni={[501, 301, 170]} valore={punti} scegli={scegliPunti} />
         <Scelta<Formato> titolo="Formato" opzioni={['primoA', 'alMeglioDi']} valore={formato}
           scegli={imposta} etichetta={(v) => v === 'primoA' ? 'Primo a' : 'Al meglio di'} />
-        <Contatore titolo="Leg per set" formato={formato} valore={leg} cambia={cambiaLeg} />
-        <Contatore titolo="Set per partita" formato={formato} valore={set} cambia={cambiaSet} />
-        <Testo colore="testoTenue" variante="nota">
-          {set === 1 ? 'Partita solo a leg.' : 'Servono ' + set + ' set per vincere.'}
-          {scelti.length > 1 ? ' Scegli chi inizia nella prossima schermata.' : ''}
-        </Testo>
-        {errore && <Testo accessibilityRole="alert">Avvio non riuscito. Riprova.</Testo>}
-        <Bottone testo={attesa ? 'Salvataggio…' : 'Inizia partita'} icona="play" disabled={!scelti.length || attesa} onPress={inizia} />
-      </>}
+        <Gruppo>
+          <Contatore titolo="Leg per set" formato={formato} valore={leg} cambia={cambiaLeg} />
+          <Contatore titolo="Set per partita" formato={formato} valore={set} cambia={cambiaSet} />
+          <Testo colore="testoTenue" variante="nota">
+            {set === 1 ? 'Partita solo a leg, si chiude con un doppio.' : `Servono ${set} set per vincere. Si chiude con un doppio.`}
+          </Testo>
+        </Gruppo>
+      </View>}
     </Schermata>
   );
 }
@@ -90,24 +85,18 @@ function Contatore({ titolo, formato, valore, cambia }: {
   const numero = daVisualizzare(valore, formato);
   const passo = formato === 'primoA' ? 1 : 2;
   return (
-    <Card>
-      <Testo variante="etichetta">{titolo}</Testo>
-      <View style={s.riga}>
-        <Bottone testo="−" accessibilityLabel={'Riduci ' + titolo} variante="neutro" disabled={valore <= 1}
-          onPress={() => cambia(daSalvare(numero - passo, formato))} />
-        <Testo variante="sottotitolo">{numero}</Testo>
-        <Bottone testo="+" accessibilityLabel={'Aumenta ' + titolo} variante="neutro"
-          onPress={() => cambia(daSalvare(numero + passo, formato))} />
-      </View>
-    </Card>
+    <View style={s.riga}>
+      <Testo style={s.nome}>{titolo}</Testo>
+      <BottoneIcona icona="minus" etichetta={'Riduci ' + titolo} disabled={valore <= 1} onPress={() => cambia(daSalvare(numero - passo, formato))} />
+      <Testo variante="titolo" accessibilityRole="none" style={s.numero}>{numero}</Testo>
+      <BottoneIcona icona="plus" etichetta={'Aumenta ' + titolo} onPress={() => cambia(daSalvare(numero + passo, formato))} />
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  profilo: { flexDirection: 'row', alignItems: 'center', minHeight: 50, gap: spazi.sm, borderRadius: raggio.icona,
-    borderWidth: 1, borderColor: colori.linea, padding: spazi.sm },
-  attivo: { borderColor: colori.primario, backgroundColor: colori.superficieAlta },
-  punto: { width: 14, height: 14, borderRadius: 7 },
+  sezioni: { gap: spazi.l },
+  riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.s },
   nome: { flex: 1 },
-  riga: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  numero: { minWidth: 32, textAlign: 'center' },
 });

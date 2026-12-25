@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Feather from '@expo/vector-icons/Feather';
+import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Stack } from 'expo-router';
 import type { Giocatore, Partita } from '@dartcave/core';
 import { anniGiocati, wrapped, type Wrapped } from '@dartcave/stats';
 import { elencoGiocatori, elencoPartite } from '@/storage';
 import { partiteEsempio } from './esempio';
-import { colori, coloriGiocatori, caratteri, raggio, spazi, testoSu } from '@/ui/tema';
+import { Bottone } from '@/ui/Bottone';
+import { Card } from '@/ui/Card';
+import { Pallino } from '@/ui/SceltaGiocatore';
+import { Schermata } from '@/ui/Schermata';
+import { Intestazione } from '@/ui/Testata';
+import { Testo } from '@/ui/Testo';
+import { colori, coloriGiocatori, raggio, spazi, suScuro, testoSu, tipografia } from '@/ui/tema';
 
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 /** Quanto resta ogni pagina prima di passare alla successiva. */
@@ -63,56 +69,48 @@ export default function WrappedSchermata() {
   if (!partite) {
     return (
       <View style={stili.centro}>
-        <ActivityIndicator color={colori.primario} />
+        <ActivityIndicator color={colori.primarioVivo} />
       </View>
     );
   }
 
   if (dati) {
-    const colore = giocatori.find((g) => g.id === dati.giocatoreId)?.colore ?? colori.primario;
+    const colore = giocatori.find((g) => g.id === dati.giocatoreId)?.colore ?? coloriGiocatori[0];
     return (
       <>
-        <Stack.Screen options={{ headerShown: false }} />
+        <Intestazione titolo="Wrapped" mostra={false} />
         <Storie dati={dati} colore={colore} onChiudi={() => setScelta(null)} />
       </>
     );
   }
 
   return (
-    <SafeAreaView edges={['bottom']} style={stili.schermo}>
-      <Stack.Screen options={{ title: 'WRAPPED' }} />
-      <ScrollView contentContainerStyle={stili.elenco}>
-        <Text style={stili.titolo}>IL TUO ANNO NELLA DART CAVE</Text>
-        {esempio && <Text style={stili.vuoto}>Esempio con partite inventate: Francesco, Alessio e Michele.</Text>}
-        {giocatori.length === 0 && <Text style={stili.vuoto}>Ancora nessuna partita finita: gioca qualche partita e torna qui.</Text>}
-        {giocatori.map((g, i) => {
-          const c = g.colore ?? coloriGiocatori[i % coloriGiocatori.length];
-          return (
-            <View key={g.id} style={stili.riga}>
-              <Text style={[stili.rigaNome, { color: c }]} numberOfLines={1}>
-                {g.nome.toUpperCase()}
-              </Text>
-              <View style={stili.anni}>
-                {g.anni.map((anno) => (
-                  <Pressable
-                    key={anno}
-                    accessibilityRole="button"
-                    aria-label={`WRAPPED-${g.nome}-${anno}`}
-                    onPress={() => setScelta({ id: g.id, anno })}
-                    style={({ pressed }) => [stili.anno, { backgroundColor: c, opacity: pressed ? 0.8 : 1 }]}
-                  >
-                    <Text style={[stili.annoTesto, { color: testoSu(c) }]}>{anno}</Text>
-                  </Pressable>
-                ))}
-              </View>
+    <Schermata azioni={
+      <Bottone testo={esempio ? 'Torna alle tue partite' : 'Guarda un esempio'} variante="neutro" accessibilityLabel="ESEMPIO"
+        onPress={() => { setEsempio(!esempio); setScelta(null); }} />
+    }>
+      <Testo colore="testoTenue">
+        {esempio ? 'Esempio con partite inventate: Francesco, Alessio e Michele.'
+          : giocatori.length ? 'Il tuo anno nella Dart Cave. Scegli l’anno da rivedere.'
+            : 'Ancora nessuna partita finita: gioca qualche partita e torna qui.'}
+      </Testo>
+      {giocatori.map((g, i) => {
+        const c = g.colore ?? coloriGiocatori[i % coloriGiocatori.length];
+        return (
+          <Card key={g.id}>
+            <View style={stili.riga}>
+              <Pallino colore={c} />
+              <Testo variante="sottotitolo" numberOfLines={1}>{g.nome}</Testo>
             </View>
-          );
-        })}
-        <Pressable onPress={() => { setEsempio(!esempio); setScelta(null); }} style={stili.esempio} accessibilityRole="button" aria-label="ESEMPIO">
-          <Text style={stili.esempioTesto}>{esempio ? 'TORNA ALLE TUE PARTITE' : 'GUARDA UN ESEMPIO'}</Text>
-        </Pressable>
-      </ScrollView>
-    </SafeAreaView>
+            <View style={stili.anni}>
+              {g.anni.map((anno) => (
+                <Bottone key={anno} testo={String(anno)} icona="play" variante="neutro" accessibilityLabel={`WRAPPED-${g.nome}-${anno}`} onPress={() => setScelta({ id: g.id, anno })} />
+              ))}
+            </View>
+          </Card>
+        );
+      })}
+    </Schermata>
   );
 }
 
@@ -129,16 +127,19 @@ interface Pagina {
   sotto: string[];
 }
 
+/** Una tinta per pagina, dalla tavolozza dei giocatori. */
+const TINTE = { turchese: '#0B8A94', viola: '#7A35E8', arancio: '#E0480B', oro: '#F2B705', verde: '#0E8A45', fucsia: '#D6248A' };
+
 function pagine(w: Wrapped, colore: string): Pagina[] {
   const s = w.statistiche;
   const p: Pagina[] = [];
-  p.push({ sfondo: colore, sopra: `IL ${w.anno} DI`, grande: w.nome.toUpperCase(), sotto: ['nella Dart Cave', 'Pronto a rivederlo?'] });
+  p.push({ sfondo: colore, sopra: `Il ${w.anno} di`, grande: w.nome, sotto: ['nella Dart Cave', 'Pronto a rivederlo?'] });
 
   p.push({
-    sfondo: '#2EC4B6',
-    sopra: 'HAI GIOCATO',
+    sfondo: TINTE.turchese,
+    sopra: 'Hai giocato',
     grande: '',
-    conta: { valore: s.partiteGiocate, dopo: s.partiteGiocate === 1 ? ' PARTITA' : ' PARTITE' },
+    conta: { valore: s.partiteGiocate, dopo: s.partiteGiocate === 1 ? ' partita' : ' partite' },
     sotto: [
       `Ne hai vinte ${s.partiteVinte} (${percento(s.percentualeVittorie)})`,
       w.serieVittorie > 1 ? `Il filotto migliore: ${w.serieVittorie} vittorie di fila` : `${s.legVinti} leg vinti su ${s.legGiocati}`,
@@ -146,17 +147,17 @@ function pagine(w: Wrapped, colore: string): Pagina[] {
   });
 
   p.push({
-    sfondo: '#9B7BFF',
-    sopra: 'HAI LANCIATO',
+    sfondo: TINTE.viola,
+    sopra: 'Hai lanciato',
     grande: '',
-    conta: { valore: s.freccetteTotali, dopo: ' FRECCETTE' },
+    conta: { valore: s.freccetteTotali, dopo: ' freccette' },
     sotto: [`Messe in fila farebbero ${numero(w.metriInFila)} metri`, `In volo hanno percorso ${numero(w.metriInVolo / 1000, 1)} km`],
   });
 
   const diff = w.annoPrima ? s.media - w.annoPrima.media : undefined;
   p.push({
-    sfondo: '#FF6B3D',
-    sopra: 'LA TUA MEDIA',
+    sfondo: TINTE.arancio,
+    sopra: 'La tua media',
     grande: '',
     conta: { valore: s.media, decimali: 1 },
     sotto: [
@@ -168,26 +169,26 @@ function pagine(w: Wrapped, colore: string): Pagina[] {
   p.push(
     s.centottanta > 0
       ? {
-          sfondo: '#FFB020',
-          sopra: 'ONE HUNDRED AND EIGHTY!',
+          sfondo: TINTE.oro,
+          sopra: 'One hundred and eighty!',
           grande: '',
-          conta: { valore: s.centottanta, dopo: s.centottanta === 1 ? ' VOLTA 180' : ' VOLTE 180' },
+          conta: { valore: s.centottanta, dopo: s.centottanta === 1 ? ' volta 180' : ' volte 180' },
           sotto: [
             w.primo180 ? `Il primo il ${giorno(w.primo180.data)}${w.primo180.avversario ? ` contro ${w.primo180.avversario}` : ''}` : '',
             `E ${volte(s.piu140)} 140 o più`,
           ].filter(Boolean),
         }
       : {
-          sfondo: '#FFB020',
-          sopra: 'I 180 DELL\'ANNO',
-          grande: 'ZERO',
+          sfondo: TINTE.oro,
+          sopra: 'I 180 dell’anno',
+          grande: 'Zero',
           sotto: [s.piu140 > 0 ? `Però ${volte(s.piu140)} 140 o più` : 'E nemmeno un 140: c\'è da allenarsi', `Il ${w.anno + 1} è il tuo anno`],
         },
   );
 
   p.push({
-    sfondo: '#3DDC84',
-    sopra: 'LA TUA CHIUSURA MIGLIORE',
+    sfondo: TINTE.verde,
+    sopra: 'La tua chiusura migliore',
     grande: '–',
     conta: s.chiusuraMigliore ? { valore: s.chiusuraMigliore } : undefined,
     sotto: [
@@ -200,9 +201,9 @@ function pagine(w: Wrapped, colore: string): Pagina[] {
   if (w.rivale) {
     const r = w.rivale;
     p.push({
-      sfondo: '#F472B6',
-      sopra: 'IL TUO RIVALE',
-      grande: r.nome.toUpperCase(),
+      sfondo: TINTE.fucsia,
+      sopra: 'Il tuo rivale',
+      grande: r.nome,
       sotto: [
         `${r.partite} ${r.partite === 1 ? 'sfida' : 'sfide'}: ${r.vinte} ${r.vinte === 1 ? 'vinta' : 'vinte'}, ${r.perse} ${r.perse === 1 ? 'persa' : 'perse'}`,
         w.bestiaNera && w.bestiaNera.id !== r.id ? `La tua bestia nera: ${w.bestiaNera.nome}` : w.bestiaNera ? 'Ed è anche la tua bestia nera' : r.perse === 0 ? 'E non ti ha mai messo sotto' : r.perse > r.vinte ? 'Per ora è in vantaggio' : r.perse === r.vinte ? 'Per ora siete pari' : 'Per ora sei in vantaggio',
@@ -212,9 +213,9 @@ function pagine(w: Wrapped, colore: string): Pagina[] {
 
   if (w.giornoPiuLungo && w.giornoPiuLungo.partite > 1) {
     p.push({
-      sfondo: '#2EC4B6',
-      sopra: 'LA SERATA PIÙ LUNGA',
-      grande: giorno(w.giornoPiuLungo.data).toUpperCase(),
+      sfondo: TINTE.turchese,
+      sopra: 'La serata più lunga',
+      grande: giorno(w.giornoPiuLungo.data),
       sotto: [
         `${w.giornoPiuLungo.partite} partite in un giorno`,
         w.meseConPiuPartite ? `Il mese più giocato: ${MESI[w.meseConPiuPartite.mese]} (${w.meseConPiuPartite.partite} partite)` : '',
@@ -244,7 +245,7 @@ function Storie({ dati, colore, onChiudi }: { dati: Wrapped; colore: string; onC
 
   return (
     <View style={[stili.pieno, { backgroundColor: sfondo }]}>
-      {pagina ? <PaginaVista key={i} pagina={pagina} testo={testo} /> : <Riepilogo dati={dati} colore={colore} />}
+      {pagina ? <PaginaVista key={i} pagina={pagina} testo={testo} /> : <Riepilogo dati={dati} colore={suScuro(colore)} />}
 
       {/* Metà sinistra indietro, il resto avanti. */}
       <View style={stili.tocchi}>
@@ -267,7 +268,7 @@ function Storie({ dati, colore, onChiudi }: { dati: Wrapped; colore: string; onC
           ))}
         </View>
         <Pressable onPress={onChiudi} style={stili.chiudi} accessibilityRole="button" aria-label="CHIUDI">
-          <Text style={[stili.chiudiTesto, { color: testo }]}>✕</Text>
+          <Feather name="x" size={28} color={testo} />
         </Pressable>
       </SafeAreaView>
     </View>
@@ -291,7 +292,7 @@ function PaginaVista({ pagina, testo }: { pagina: Pagina; testo: string }) {
   const grande = pagina.conta ? numero(valore, pagina.conta.decimali ?? 0) + (pagina.conta.dopo ?? '') : pagina.grande;
   // Il carattere si adatta alla parola più lunga, così non va a capo a metà.
   const parolaPiuLunga = Math.max(...grande.split(' ').map((x) => x.length));
-  const dimensione = Math.min(104, Math.floor(340 / (parolaPiuLunga * 0.5)));
+  const dimensione = Math.min(88, Math.floor(340 / (parolaPiuLunga * 0.5)));
   return (
     <View style={stili.pagina} pointerEvents="none">
       <Animated.Text style={[stili.sopra, { color: testo, opacity: entra }]}>{pagina.sopra}</Animated.Text>
@@ -330,9 +331,9 @@ function Riepilogo({ dati, colore }: { dati: Wrapped; colore: string }) {
   ];
   return (
     <View style={[stili.pagina, { backgroundColor: colori.sfondo }]} pointerEvents="none">
-      <Text style={[stili.sopra, { color: colori.testoTenue }]}>DART CAVE WRAPPED {dati.anno}</Text>
-      <Text style={[stili.grande, { color: colore, fontSize: 72, lineHeight: 78 }]} numberOfLines={1} adjustsFontSizeToFit>
-        {dati.nome.toUpperCase()}
+      <Text style={[stili.sopra, { color: colori.testoTenue }]}>Dart Cave Wrapped {dati.anno}</Text>
+      <Text style={[stili.grande, { color: colore, fontSize: 60, lineHeight: 64 }]} numberOfLines={1} adjustsFontSizeToFit>
+        {dati.nome}
       </Text>
       <View style={stili.griglia}>
         {voci.map(([etichetta, v]) => (
@@ -348,31 +349,21 @@ function Riepilogo({ dati, colore }: { dati: Wrapped; colore: string }) {
 
 const stili = StyleSheet.create({
   centro: { flex: 1, backgroundColor: colori.sfondo, alignItems: 'center', justifyContent: 'center' },
-  schermo: { flex: 1, backgroundColor: colori.sfondo },
-  elenco: { padding: spazi.l, gap: spazi.m, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  titolo: { fontFamily: caratteri.titolo, fontSize: 40, color: colori.primario, marginBottom: spazi.s },
-  esempio: { alignSelf: 'center', borderWidth: 1, borderColor: colori.linea, borderRadius: raggio.bottone, paddingHorizontal: spazi.l, paddingVertical: spazi.sm, marginTop: spazi.m },
-  esempioTesto: { fontFamily: caratteri.medio, fontSize: 18, color: colori.testoTenue, letterSpacing: 1 },
-  vuoto: { color: colori.testoTenue, fontSize: 16 },
-  riga: { backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.m, gap: spazi.s, borderWidth: 1, borderColor: colori.linea },
-  rigaNome: { fontFamily: caratteri.titolo, fontSize: 32 },
+  riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.sm },
   anni: { flexDirection: 'row', flexWrap: 'wrap', gap: spazi.s },
-  anno: { borderRadius: raggio.bottone, paddingHorizontal: spazi.l, paddingVertical: spazi.s },
-  annoTesto: { fontFamily: caratteri.numero, fontSize: 24 },
   pieno: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  pagina: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', padding: spazi.l, gap: spazi.m, maxWidth: 640, alignSelf: 'center', width: '100%' },
-  sopra: { fontFamily: caratteri.medio, fontSize: 24, letterSpacing: 2 },
-  grande: { fontFamily: caratteri.titolo },
-  sotto: { fontFamily: caratteri.medio, fontSize: 24, lineHeight: 30 },
+  pagina: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', padding: spazi.m, gap: spazi.m, maxWidth: 640, alignSelf: 'center', width: '100%' },
+  sopra: { ...tipografia.titolo },
+  grande: { ...tipografia.punteggio },
+  sotto: { ...tipografia.sottotitolo },
   tocchi: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row' },
   barra: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: spazi.m, paddingTop: spazi.s },
   progressi: { flexDirection: 'row', gap: 4, marginTop: spazi.s },
   traccia: { flex: 1, height: 4, borderRadius: 2, overflow: 'hidden' },
   riempito: { height: 4, borderRadius: 2 },
-  chiudi: { alignSelf: 'flex-end', padding: spazi.s, marginTop: spazi.xs },
-  chiudiTesto: { fontSize: 26, fontWeight: '700' },
+  chiudi: { alignSelf: 'flex-end', padding: spazi.sm },
   griglia: { flexDirection: 'row', flexWrap: 'wrap', gap: spazi.s, marginTop: spazi.m },
   cella: { width: '48%', flexGrow: 1, backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.m },
-  cellaValore: { fontFamily: caratteri.titolo, fontSize: 40 },
-  cellaEtichetta: { color: colori.testoTenue, fontSize: 15, fontWeight: '600' },
+  cellaValore: { ...tipografia.titolo },
+  cellaEtichetta: { ...tipografia.nota, color: colori.testoTenue },
 });

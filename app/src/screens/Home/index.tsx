@@ -1,18 +1,20 @@
 import Feather from '@expo/vector-icons/Feather';
-import { Link, Stack, useFocusEffect } from 'expo-router';
+import { Link, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { elencoPartite } from '@/storage';
 import { ultimaPartitaAperta } from '@/storage/ripresa';
 import { VERSIONE } from '@/versione';
 import { AggiornamentoPronto } from '@/ui/AggiornamentoPronto';
 import { CancellaPartita } from '@/ui/CancellaPartita';
-import { Bottone } from '@/ui/Bottone';
+import { Bottone, Fila } from '@/ui/Bottone';
 import { Card, CardAzione } from '@/ui/Card';
-import { Schermata } from '@/ui/Schermata';
+import { Pallino } from '@/ui/SceltaGiocatore';
+import { Gruppo, Schermata } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
 import { colori, misure, spazi } from '@/ui/tema';
+import { useColoriPartita } from '../Gioco/useColoriPartita';
 import { Bersaglio } from './Bersaglio';
 import { riepilogo } from './riepilogo';
 
@@ -40,15 +42,13 @@ export default function HomeSchermata() {
   }, [carica]));
 
   return (
-    <SafeAreaView style={stili.pagina} edges={['top', 'bottom']}>
-      <Stack.Screen options={{ headerShown: false }} />
-      <Schermata>
+    <SafeAreaView style={stili.pagina} edges={['top']}>
+      <Schermata barra={<Navigazione />}>
         <View style={stili.marchio}>
           <View style={stili.nome}>
-            <Testo variante="titolo" accessibilityLabel="Dart Cave" style={stili.titolo}>
-              DART{'\n'}<Testo variante="sottotitolo" colore="primario" style={stili.titolo}>CAVE</Testo>
+            <Testo variante="enorme" accessibilityRole="header" accessibilityLabel="Dart Cave" style={stili.titolo}>
+              DART{'\n'}<Testo variante="enorme" colore="primarioVivo" style={stili.titolo}>CAVE</Testo>
             </Testo>
-            <Testo variante="etichetta" colore="testoTenue">X01 · Double out</Testo>
           </View>
           {fontScale <= 1.35 && <View style={stili.disegno}><Bersaglio /></View>}
         </View>
@@ -56,7 +56,7 @@ export default function HomeSchermata() {
         <AggiornamentoPronto />
 
         {dati === undefined ? (
-          <ActivityIndicator accessibilityLabel="Caricamento partite" color={colori.primario} />
+          <ActivityIndicator accessibilityLabel="Caricamento partite" color={colori.primarioVivo} />
         ) : dati === 'errore' ? (
           <Card>
             <Testo accessibilityRole="alert">Non riesco a leggere le partite salvate.</Testo>
@@ -64,64 +64,71 @@ export default function HomeSchermata() {
           </Card>
         ) : dati.aperte.length > 0 && <InCorso partite={dati.aperte} onCancellata={carica} />}
 
-        <View style={[stili.azioni, fontScale > 1.15 && stili.colonna]}>
+        <Fila style={fontScale > 1.15 && stili.colonna}>
           <Link href="/nuova-partita" asChild>
             <CardAzione titolo="Nuova partita" descrizione="501, 301 o 170" icona="target" accento="primario" />
           </Link>
           <Link href="/statistiche" asChild>
             <CardAzione titolo="Statistiche" descrizione="Medie e vittorie" icona="bar-chart-2" accento="secondario" />
           </Link>
-        </View>
+        </Fila>
 
-        <Link href="/online" asChild>
-          <CardAzione titolo="Sfida online" descrizione="Gioca a distanza con gli amici" icona="wifi" />
-        </Link>
-        <Link href="/suoni" asChild>
-          <CardAzione titolo="Suoni" descrizione="Ingressi e prematch" icona="music" />
-        </Link>
-        <Link href="/anteprima-feste" asChild>
-          <CardAzione titolo="Animazioni" descrizione="Prova le feste" icona="star" />
-        </Link>
-        <Link href="/wrapped" asChild>
-          <CardAzione titolo="Wrapped" descrizione="Il tuo anno nella Dart Cave" icona="gift" />
-        </Link>
-
-        <Link href="/aggiornamenti" asChild>
-          <CardAzione titolo="Aggiornamenti" descrizione={`Hai la versione ${VERSIONE}`} icona="download" />
-        </Link>
+        <Gruppo>
+          {altre.map(({ href, ...voce }) => <Link key={voce.titolo} href={href} asChild><CardAzione {...voce} /></Link>)}
+        </Gruppo>
 
         {dati && dati !== 'errore' && <UltimaPartita partita={dati.ultima} />}
       </Schermata>
-      <Navigazione />
     </SafeAreaView>
   );
 }
+
+const altre = [
+  { href: '/online', titolo: 'Sfida online', descrizione: 'Gioca a distanza con gli amici', icona: 'wifi' },
+  { href: '/wrapped', titolo: 'Wrapped', descrizione: 'Il tuo anno nella Dart Cave', icona: 'gift' },
+  { href: '/suoni', titolo: 'Suoni', descrizione: 'Ingressi e prematch', icona: 'music' },
+  { href: '/anteprima-feste', titolo: 'Animazioni', descrizione: 'Prova le feste', icona: 'star' },
+  { href: '/aggiornamenti', titolo: 'Aggiornamenti', descrizione: `Hai la versione ${VERSIONE}`, icona: 'download' },
+] as const;
 
 function InCorso({ partite, onCancellata }: { partite: Dati['aperte']; onCancellata: () => void }) {
   const [tutte, mostraTutte] = useState(false);
   return (
     <>
       {(tutte ? partite : partite.slice(0, 1)).map((p) => (
-        <Card key={p.id} style={stili.inCorso}>
-          <Testo variante="etichetta" colore="primario">Partita in corso</Testo>
-          <Testo variante="nota" colore="testoTenue">{p.formato}{p.aSet ? ` · Set ${p.set}` : ''} · Leg {p.leg}</Testo>
-          {p.giocatori.map((g) => (
-            <View key={g.id} style={stili.riga}>
-              <Testo style={stili.giocatore}>{g.nome}{g.attivo ? ' · al tiro' : ''}</Testo>
-              <Testo variante="sottotitolo" colore={g.attivo ? 'primario' : 'testo'}>{g.punti}</Testo>
-            </View>
-          ))}
-          <Link href={{ pathname: '/gioco', params: { id: p.id } }} asChild>
-            <Bottone testo="Riprendi" icona="play" />
-          </Link>
-          <CancellaPartita id={p.id} onCancellata={onCancellata} />
-        </Card>
+        <Aperta key={p.id} p={p} onCancellata={onCancellata} />
       ))}
       {partite.length > 1 && (
         <Bottone variante="neutro" testo={tutte ? 'Mostra meno' : `Tutte le partite in corso (${partite.length})`}
           accessibilityState={{ expanded: tutte }} onPress={() => mostraTutte(!tutte)} />
       )}
     </>
+  );
+}
+
+function Aperta({ p, onCancellata }: { p: Dati['aperte'][number]; onCancellata: () => void }) {
+  const coloreDi = useColoriPartita(p);
+  return (
+    <Card style={stili.inCorso}>
+      <Testo variante="etichetta" colore="testoTenue">
+        Partita in corso · {p.formato}{p.aSet ? ` · Set ${p.set}` : ''} · Leg {p.leg}
+      </Testo>
+      <View>
+        {p.giocatori.map((g) => (
+          <View key={g.id} style={stili.riga}>
+            <Pallino colore={coloreDi(g.id)} />
+            <Testo style={stili.giocatore}>{g.nome}{g.attivo ? ' · al tiro' : ''}</Testo>
+            <Testo variante="titolo" accessibilityRole="none">{g.punti}</Testo>
+          </View>
+        ))}
+      </View>
+      <Fila>
+        <Link href={{ pathname: '/gioco', params: { id: p.id } }} asChild>
+          <Bottone testo="Riprendi" icona="play" affiancato />
+        </Link>
+        <CancellaPartita id={p.id} onCancellata={onCancellata} />
+      </Fila>
+    </Card>
   );
 }
 
@@ -135,13 +142,12 @@ function UltimaPartita({ partita }: { partita: Dati['ultima'] }) {
   }
   const vincitore = partita.giocatori.find((g) => g.id === partita.vincitoreId);
   return (
-    <View style={stili.ultima}>
-      <Testo variante="etichetta" colore="testoTenue">Ultima partita</Testo>
+    <Gruppo titolo="Ultima partita">
       <Link href={{ pathname: '/fine-partita', params: { id: partita.id } }} asChild>
         <CardAzione titolo={partita.giocatori.map((g) => g.nome).join(' · ')} icona="award"
           descrizione={`${partita.impostazioni.punteggioIniziale} · ${vincitore ? 'Vince ' + vincitore.nome : 'Riepilogo'}`} />
       </Link>
-    </View>
+    </Gruppo>
   );
 }
 
@@ -158,12 +164,13 @@ function Navigazione() {
     <View style={stili.barra}>
       {voci.map(({ href, icona, testo }) => {
         const attiva = href === '/';
-        const colore = attiva ? colori.primario : colori.testoTenue;
+        const colore = attiva ? 'primarioVivo' : 'testoTenue';
         return (
-          <Link key={href} href={href} accessibilityLabel={testo} accessibilityState={{ selected: attiva }}
-            style={[stili.voce, { color: colore }]}>
-            <Feather name={icona} size={22} color={colore} />
-            {fontScale <= 1.15 && `\n${testo}`}
+          <Link key={href} href={href} asChild>
+            <Pressable accessibilityLabel={testo} accessibilityState={{ selected: attiva }} style={stili.voce}>
+              <Feather accessible={false} name={icona} size={22} color={colori[colore]} />
+              {fontScale <= 1.15 && <Testo variante="nota" colore={colore}>{testo}</Testo>}
+            </Pressable>
           </Link>
         );
       })}
@@ -173,19 +180,17 @@ function Navigazione() {
 
 const stili = StyleSheet.create({
   pagina: { flex: 1, backgroundColor: colori.sfondo },
-  marchio: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spazi.s },
-  nome: { gap: spazi.sm, flexShrink: 1 },
-  titolo: { fontSize: 64, lineHeight: 62 },
-  disegno: { width: '52%', maxWidth: 236, aspectRatio: 210 / 190 },
-  azioni: { flexDirection: 'row', flexWrap: 'wrap', gap: spazi.sm },
+  marchio: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  nome: { flexShrink: 1 },
+  titolo: { lineHeight: 58 },
+  disegno: { width: 156, aspectRatio: 210 / 190 },
   colonna: { flexDirection: 'column' },
-  inCorso: { borderWidth: 1, borderColor: colori.primario },
-  riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.s },
+  inCorso: { gap: spazi.m },
+  riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.sm },
   giocatore: { flex: 1 },
-  ultima: { gap: spazi.sm, marginTop: spazi.s },
   barra: {
     flexDirection: 'row', alignSelf: 'center', width: '100%', maxWidth: misure.colonna,
-    borderTopWidth: 1, borderColor: colori.superficieAlta, paddingVertical: spazi.s,
+    borderTopWidth: 1, borderColor: colori.linea, paddingTop: spazi.s, paddingBottom: spazi.xs,
   },
-  voce: { flex: 1, minHeight: misure.tocco, fontSize: 12, lineHeight: 24, textAlign: 'center' },
+  voce: { flex: 1, minHeight: misure.tocco, alignItems: 'center', justifyContent: 'center', gap: spazi.xs },
 });

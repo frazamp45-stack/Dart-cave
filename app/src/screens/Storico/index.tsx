@@ -1,14 +1,15 @@
 import type { Partita } from '@dartcave/core';
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { elencoPartite } from '@/storage';
-import { Bottone } from '@/ui/Bottone';
+import { Bottone, Fila } from '@/ui/Bottone';
+import { Campo } from '@/ui/Campo';
 import { Card } from '@/ui/Card';
 import { Scelta } from '@/ui/Scelta';
 import { Schermata } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
-import { colori, raggio, spazi } from '@/ui/tema';
+import { spazi } from '@/ui/tema';
 import { CancellaPartita } from '@/ui/CancellaPartita';
 import { useArchivio } from '@/ui/useArchivio';
 import { filtra } from './filtra';
@@ -33,8 +34,7 @@ export default function StoricoSchermata() {
         </Card>
       ) : (
         <>
-          <TextInput style={s.cerca} accessibilityLabel="Cerca giocatore" placeholder="Cerca giocatore"
-            placeholderTextColor={colori.testoTenue} value={ricerca}
+          <Campo titolo="Cerca giocatore" placeholder="Nome" value={ricerca}
             onChangeText={(testo) => { cerca(testo); mostra(20); }} />
           <Scelta<Filtro> titolo={`Partite · ${elenco.length}`} opzioni={Object.keys(stati) as Filtro[]} valore={filtro}
             etichetta={(v) => stati[v]} scegli={(v) => { seleziona(v); mostra(20); }} />
@@ -55,7 +55,7 @@ function Incontro({ p, onCancellata }: { p: Partita; onCancellata: () => void })
     <Card>
       <View style={s.riga}>
         <Testo variante="nota" colore="testoTenue">{data.format(new Date(p.creataIl))}</Testo>
-        <Testo variante="etichetta" colore="secondario">{p.origine}</Testo>
+        <Testo variante="etichetta" colore="secondarioVivo">{p.origine === 'online' ? 'Online' : 'Locale'}</Testo>
       </View>
       <Testo variante="sottotitolo">{p.giocatori.map((g) => g.nome).join(' · ')}</Testo>
       <Testo variante="nota" colore="testoTenue">{imp.punteggioIniziale} · Primo a {imp.legPerSet} leg · {imp.setPerPartita} set</Testo>
@@ -63,16 +63,18 @@ function Incontro({ p, onCancellata }: { p: Partita; onCancellata: () => void })
         {p.stato === 'finita' ? (vincitore ? 'Vince ' + vincitore.nome : 'Finita') : p.stato === 'in_corso' ? 'In corso' : 'Abbandonata'}
       </Testo>
       {(riprendi || p.stato === 'finita') && (
-        <Link href={{ pathname: riprendi ? '/gioco' : '/fine-partita', params: { id: p.id } }} asChild>
-          <Bottone testo={riprendi ? 'Riprendi' : 'Riepilogo'} icona={riprendi ? 'play' : 'award'} variante={riprendi ? 'primario' : 'neutro'} />
-        </Link>
+        <Fila style={s.azioni}>
+          <Link href={{ pathname: riprendi ? '/gioco' : '/fine-partita', params: { id: p.id } }} asChild>
+            <Bottone testo={riprendi ? 'Riprendi' : 'Riepilogo'} icona={riprendi ? 'play' : 'award'} variante={riprendi ? 'primario' : 'neutro'} affiancato />
+          </Link>
+          {riprendi && <CancellaPartita id={p.id} onCancellata={onCancellata} />}
+        </Fila>
       )}
-      {riprendi && <CancellaPartita id={p.id} onCancellata={onCancellata} />}
     </Card>
   );
 }
 
 const s = StyleSheet.create({
-  cerca: { color: colori.testo, backgroundColor: colori.superficieAlta, padding: spazi.m, borderRadius: raggio.icona, fontSize: 16 },
+  azioni: { marginTop: spazi.s },
   riga: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spazi.s },
 });

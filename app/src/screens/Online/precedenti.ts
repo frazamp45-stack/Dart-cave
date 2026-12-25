@@ -1,4 +1,5 @@
 import type { Partita, PunteggioIniziale } from '@dartcave/core';
+import { decimali, percentuale } from '../../ui/numeri';
 import { bilancioAvversari, partiteFiltrate, statisticheGiocatore, testaATesta } from '@dartcave/stats';
 
 export type Formato = 'Tutti' | PunteggioIniziale;
@@ -16,14 +17,13 @@ export function confronto(partite: Partita[], utente: string, formato: Formato, 
   const precedenti = testaATesta(sfide, utente, scelto.id);
   const io = statisticheGiocatore(sfide, utente);
   const altro = statisticheGiocatore(sfide, scelto.id);
-  const percentuale = (n?: number) => n === undefined ? '—' : Math.round(n * 100) + '%';
   const righe = [
     ['Vittorie', precedenti.vinteA, precedenti.vinteB],
     ['Leg vinti', io.legVinti, altro.legVinti],
-    ['Media a 3', precedenti.mediaA.toFixed(2), precedenti.mediaB.toFixed(2)],
-    ['Prime 9', io.mediaPrime9.toFixed(2), altro.mediaPrime9.toFixed(2)],
+    ['Media a 3', decimali(precedenti.mediaA, 2), decimali(precedenti.mediaB, 2)],
+    ['Prime 9', decimali(io.mediaPrime9, 2), decimali(altro.mediaPrime9, 2)],
     ['Al doppio', percentuale(io.percentualeChiusura), percentuale(altro.percentualeChiusura)],
-    ['Chiusura record', io.chiusuraMigliore || '—', altro.chiusuraMigliore || '—'],
+    ['Chiusura record', io.chiusuraMigliore || '–', altro.chiusuraMigliore || '–'],
     ['180', io.centottanta, altro.centottanta],
   ] as const;
   return { totale, avversari, dettaglio: { scelto, righe, ultime: precedenti.ultime.map(id => id === utente ? 'V' : 'P') } };

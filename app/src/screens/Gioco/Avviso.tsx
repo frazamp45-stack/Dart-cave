@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
-import { caratteri, raggio, spazi, testoSu } from '@/ui/tema';
+import { Animated, StyleSheet, View } from 'react-native';
+import { Testo } from '@/ui/Testo';
+import { raggio, spazi, testoSu } from '@/ui/tema';
 
 export interface DatiAvviso {
   titolo: string;
@@ -23,10 +24,10 @@ export function Avviso({ titolo, testo, colore, onFine }: DatiAvviso & { onFine:
   return (
     <View style={stili.schermo} pointerEvents="none">
       <Animated.View style={[stili.scheda, { backgroundColor: colore, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }]}>
-        <Text style={[stili.titolo, { color: inchiostro }]} numberOfLines={1} adjustsFontSizeToFit accessibilityRole="alert">
+        <Testo variante="enorme" style={[stili.centro, { color: inchiostro }]} numberOfLines={1} adjustsFontSizeToFit accessibilityRole="alert">
           {titolo}
-        </Text>
-        <Text style={[stili.testo, { color: inchiostro }]}>{testo}</Text>
+        </Testo>
+        <Testo variante="sottotitolo" style={[stili.centro, { color: inchiostro }]}>{testo}</Testo>
       </Animated.View>
     </View>
   );
@@ -35,6 +36,5 @@ export function Avviso({ titolo, testo, colore, onFine }: DatiAvviso & { onFine:
 const stili = StyleSheet.create({
   schermo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: spazi.l },
   scheda: { borderRadius: raggio.card, paddingHorizontal: spazi.l, paddingVertical: spazi.m, alignItems: 'center', maxWidth: '100%' },
-  titolo: { fontFamily: caratteri.titolo, fontSize: 44 },
-  testo: { fontFamily: caratteri.medio, fontSize: 22 },
+  centro: { textAlign: 'center' },
 });

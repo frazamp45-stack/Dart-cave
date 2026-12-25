@@ -123,11 +123,11 @@ La 5.5 è una proposta: nessuno l'ha ancora chiesta. Se serve un modulo nativo n
 
 | # | Chi | Compito | Fatto quando |
 |---|---|---|---|
-| 6.1 | 🤖 | Stile definitivo deciso con Fra (F2), scritto in [`STILE.md`](STILE.md) | Fra approva una schermata di esempio |
-| 6.2 | 🤖 | Stile applicato a Partita, Fine partita, Suoni, Wrapped | tutte uguali tra loro |
-| 6.3 | 🧑‍💻 | Stile applicato a Home, Giocatori, Nuova partita, Storico, Statistiche, Online. Dopo la 6.1 | tutte uguali tra loro |
+| 6.1 | 🤖 | ✅ Stile definitivo deciso con Fra (F2), scritto in [`STILE.md`](STILE.md) | Fra approva una schermata di esempio |
+| 6.2 | 🤖 | Stile applicato a Partita, Fine partita, Suoni, Wrapped. Fatto nella 1.2.0, manca l'ok di Fra sull'anteprima | tutte uguali tra loro |
+| 6.3 | 🤖 | Stile applicato a Home, Giocatori, Nuova partita, Storico, Statistiche, Online. Fatto insieme alla 6.2: niente da fare per Alessio | tutte uguali tra loro |
 | 6.4 | 🧑‍💻 | Icona e schermata di avvio: oggi sono ancora quelle standard di Expo | icona Dart Cave su Android e iPhone |
-| 6.5 | 🧑‍💻 | Pulizia: via `ui/Segnaposto.tsx`, non più usato, e via «Animazioni» dalla Home se Fra non la vuole | nessuna pagina di prova nell'app |
+| 6.5 | 🧑‍💻 | Pulizia: via «Animazioni» dalla Home se Fra non la vuole (`ui/Segnaposto.tsx` è già tolto) | nessuna pagina di prova nell'app |
 | 6.6 | 🤖 | Prova completa di ogni funzione da giocatore, in locale e online | nessun errore aperto |
 | 6.7 | 🧑‍💻 | Versione 1.0 sul canale `stable` | installata da tutto il gruppo |
 

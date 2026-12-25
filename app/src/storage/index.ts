@@ -1,4 +1,5 @@
 import type { Giocatore, Partita } from '@dartcave/core';
+import { coloreAttuale } from '../ui/tema';
 import { esegui } from './database';
 
 type Riga = { dati: string };
@@ -6,7 +7,10 @@ type Riga = { dati: string };
 export async function elencoGiocatori(): Promise<Giocatore[]> {
   const righe = await esegui((db) => db.getAllAsync<Riga>('SELECT dati FROM giocatori'));
   // Mantiene l'ordinamento locale anche per nomi accentati.
-  return righe.map((r): Giocatore => JSON.parse(r.dati)).sort((a, b) => a.nome.localeCompare(b.nome));
+  return righe.map((r): Giocatore => {
+    const g: Giocatore = JSON.parse(r.dati);
+    return g.colore ? { ...g, colore: coloreAttuale(g.colore) } : g;
+  }).sort((a, b) => a.nome.localeCompare(b.nome));
 }
 
 export async function salvaGiocatore(g: Giocatore): Promise<void> {

@@ -71,7 +71,7 @@ export default function GiocoSchermata() {
   if (!partita) {
     return (
       <View style={stili.caricamento}>
-        <ActivityIndicator color={colori.primario} />
+        <ActivityIndicator color={colori.primarioVivo} />
       </View>
     );
   }

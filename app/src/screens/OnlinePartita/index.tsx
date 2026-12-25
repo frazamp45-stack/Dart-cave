@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import type { Freccetta, Giocatore, InputTurno, Partita } from '@dartcave/core';
 import { turniPartita } from '@dartcave/stats';
 import type { Stanza } from '../../../../online/gioco';
@@ -15,6 +15,7 @@ import { caricaImpostazioniSuoni, voceDi, type ImpostazioniSuoni } from '@/suoni
 import { chiaveNome } from '@/suoni/abbina';
 import { Bottone } from '@/ui/Bottone';
 import { Schermata } from '@/ui/Schermata';
+import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
 import { colori, coloriGiocatori } from '@/ui/tema';
 import { Riepilogo } from '../FinePartita/Riepilogo';
@@ -112,12 +113,11 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
   }
 
   if (finita && partita.stato !== 'in_corso') return (
-    <Schermata>
-      <Stack.Screen options={{ title: 'FINE PARTITA', headerShown: true, headerBackVisible: false, headerLeft: () => null }} />
+    <Schermata azioni={<Bottone testo="Torna agli amici" icona="users" variante="neutro" onPress={tornaAOnline} />}>
+      <Intestazione titolo="Fine partita" onIndietro={tornaAOnline} />
       <Riepilogo partita={partita} />
-      {!!avviso && <Testo accessibilityRole="alert">{avviso}</Testo>}
+      {!!avviso && <Testo accessibilityRole="alert" colore="pericolo">{avviso}</Testo>}
       {rivincita}
-      <Bottone testo="Torna agli amici" variante="neutro" onPress={tornaAOnline} />
     </Schermata>
   );
 
@@ -151,7 +151,7 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
           })}
           iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
           storico={storico.filter((p) => [a, b].every((g) => p.giocatori.some((x) => x.id === g.id)))}
-          notaStatistiche="NELLE VOSTRE SFIDE ONLINE"
+          notaStatistiche="Nelle vostre sfide online"
           suoni={suoni ?? {}}
           onFine={() => saltaPrematch(true)}
         />
@@ -164,7 +164,7 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
 function Caricamento({ errore }: { errore?: boolean }) {
   return (
     <View style={stili.caricamento}>
-      <ActivityIndicator color={colori.primario} />
+      <ActivityIndicator color={colori.primarioVivo} />
       {errore && <Testo>Riconnessione…</Testo>}
     </View>
   );

@@ -6,6 +6,7 @@
     "@dartcave/core": "*",
     "@dartcave/stats": "*",
     "@expo-google-fonts/barlow-condensed": "^0.4.1",
+    "@expo-google-fonts/inter": "^0.4.3",
     "@expo/vector-icons": "^15.0.2",
     "@supabase/supabase-js": "^2.121.0",
     "expo": "~58.1.4",

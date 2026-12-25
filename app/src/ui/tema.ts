@@ -1,47 +1,89 @@
-import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
+import type { TextStyle } from 'react-native';
 
-// La Caverna, proposta in attesa di F2. Vedi docs/STILE.md.
+/** Tutto lo stile dell'app parte da qui. Le regole sono in docs/STILE.md. */
+
+/** La palette Brace, scelta da Fra. Per cambiarla basta toccare questi valori. */
 export const colori = {
-  sfondo: '#101114',
-  sfondoAlto: '#1C1C20',
-  superficie: '#1B1D22',
-  superficieAlta: '#262931',
-  linea: '#2F333C',
-  testo: '#F5F2EB',
-  testoTenue: '#9C9A94',
-  testoSuChiaro: '#101114',
-  primario: '#FFB020',
-  secondario: '#2EC4B6',
-  verde: '#3DDC84',
-  rosso: '#EF4444',
+  sfondo: '#0F0C0A',
+  superficie: '#1D1916',
+  superficieAlta: '#2D2722',
+  linea: '#3F3730',
+  testo: '#F7F3EC',
+  testoTenue: '#B3ABA4',
+  /** Andare avanti: una sola azione principale per schermata. */
+  primario: '#CC4400',
+  suPrimario: '#FFFFFF',
+  /** Il principale più chiaro, per testi e icone sullo sfondo scuro. */
+  primarioVivo: '#FF6A1F',
+  /** Scelta attiva e statistiche. */
+  secondario: '#0B7A88',
+  suSecondario: '#FFFFFF',
+  secondarioVivo: '#35BFD0',
+  /** Vittorie e chi è collegato. */
+  verde: '#35C978',
+  /** Sconfitte e bust. */
+  rosso: '#D3122F',
+  /** Cancellare, errori. */
+  pericolo: '#FF7A7A',
 };
 
+/** Il bersaglio vero: uguale con qualsiasi palette. */
+export const bersaglio = { nero: '#17171A', crema: '#EFE3C6', rosso: '#D3122F', verde: '#0B8A43', bordo: '#0A0A0B' };
+
 /** Un colore per giocatore, nell'ordine di lancio. */
-export const coloriGiocatori = ['#FF6B3D', '#FFB020', '#2EC4B6', '#9B7BFF', '#3DDC84', '#F472B6'];
+export const nomiColori: Record<string, string> = {
+  '#E0480B': 'Arancio', '#2F6BFF': 'Blu', '#F2B705': 'Oro', '#0B8A94': 'Turchese',
+  '#7A35E8': 'Viola', '#0E8A45': 'Verde', '#D6248A': 'Fucsia',
+};
+export const coloriGiocatori = Object.keys(nomiColori);
+
+/** I colori dei profili salvati prima della 1.2.0: stessa tinta, più intensa. */
+const DI_PRIMA: Record<string, string> = {
+  '#FF6B3D': '#E0480B', '#FFB020': '#F2B705', '#2EC4B6': '#0B8A94', '#9B7BFF': '#7A35E8', '#3DDC84': '#0E8A45', '#F472B6': '#D6248A',
+};
+export const coloreAttuale = (colore?: string) => (colore ? DI_PRIMA[colore.toUpperCase()] ?? colore : undefined);
+
+const canali = (colore: string) => [1, 3, 5].map((i) => parseInt(colore.slice(i, i + 2), 16));
+const luce = ([r, g, b]: number[]) => 0.299 * r + 0.587 * g + 0.114 * b;
 
 /** Testo leggibile sopra un colore di giocatore. */
 export function testoSu(colore: string): string {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(colore.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? colori.testoSuChiaro : '#FFFFFF';
+  return luce(canali(colore)) > 150 ? '#17171A' : '#FFFFFF';
 }
 
-/** Nomi dei caratteri Barlow Condensed caricati in app/_layout.tsx (schermata di gioco). */
+/** Il colore di un giocatore schiarito quanto basta per leggerlo sullo sfondo scuro. */
+export function suScuro(colore: string): string {
+  const c0 = canali(colore);
+  // Prima più intenso, poi verso il bianco: così resta vivo.
+  const forza = Math.min(1.25, 255 / Math.max(1, ...c0));
+  let c = c0.map((x) => x * forza);
+  while (luce(c) < 125) c = c.map((x) => x + (255 - x) * 0.1);
+  return '#' + c.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('');
+}
+
+/** I caratteri caricati in app/_layout.tsx. Il peso sta nel nome: niente fontWeight. */
 export const caratteri = {
-  titolo: 'BarlowCondensed_800ExtraBold',
-  numero: 'BarlowCondensed_700Bold',
-  medio: 'BarlowCondensed_600SemiBold',
+  testo: 'Inter_400Regular',
+  etichetta: 'Inter_600SemiBold',
+  tasto: 'Inter_700Bold',
+  titolo: 'BarlowCondensed_700Bold',
+  /** Punteggio, tasti dei numeri e feste. */
+  punteggio: 'BarlowCondensed_800ExtraBold',
 };
 
+/** s dentro un gruppo, m tra le card, l tra le sezioni. */
 export const spazi = { xs: 4, s: 8, sm: 12, m: 16, l: 24, xl: 32, xxl: 48 };
-export const raggio = { card: 20, bottone: 999, icona: 14 };
-export const misure = { colonna: 640, tocco: 48, cardMinima: 156 };
-export const font = { Titoli: BarlowCondensed_700Bold };
+export const raggio = { card: 20, bottone: 26, tasto: 18, icona: 14 };
+export const misure = { colonna: 640, tocco: 48, bottone: 52, testata: 64, cardMinima: 156 };
+
+/** Le sole grandezze di testo dell'app. */
 export const tipografia = {
-  numero: { fontSize: 64, lineHeight: 72, fontVariant: ['tabular-nums'] },
-  titolo: { fontSize: 48, lineHeight: 54 },
-  sottotitolo: { fontSize: 26, lineHeight: 32 },
-  corpo: { fontSize: 16, lineHeight: 24 },
-  nota: { fontSize: 14, lineHeight: 20 },
-  bottone: { fontSize: 16, lineHeight: 22, fontWeight: '700' },
-  etichetta: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase' },
-} satisfies Record<string, import('react-native').TextStyle>;
+  punteggio: { fontFamily: caratteri.punteggio, fontSize: 88, lineHeight: 92 },
+  enorme: { fontFamily: caratteri.titolo, fontSize: 60, lineHeight: 64 },
+  titolo: { fontFamily: caratteri.titolo, fontSize: 28, lineHeight: 32 },
+  sottotitolo: { fontFamily: caratteri.titolo, fontSize: 22, lineHeight: 28 },
+  corpo: { fontFamily: caratteri.testo, fontSize: 16, lineHeight: 24 },
+  bottone: { fontFamily: caratteri.tasto, fontSize: 16, lineHeight: 22 },
+  nota: { fontFamily: caratteri.testo, fontSize: 14, lineHeight: 20 },
+  etichetta: { fontFamily: caratteri.etichetta, fontSize: 14, lineHeight: 20 },
+} satisfies Record<string, TextStyle>;

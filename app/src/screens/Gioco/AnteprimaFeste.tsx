@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import type { Freccetta } from '@dartcave/core';
-import { colori, caratteri, coloriGiocatori, raggio, spazi } from '@/ui/tema';
+import { CardAzione } from '@/ui/Card';
+import { Gruppo, Schermata } from '@/ui/Schermata';
+import { Testo } from '@/ui/Testo';
+import { colori, coloriGiocatori } from '@/ui/tema';
 import { Festa, type LivelloFesta } from './Festa';
 import { useEffetti } from './effetti';
 
@@ -47,15 +50,14 @@ export default function AnteprimaFeste() {
 
   return (
     <View style={stili.schermo}>
-      <Stack.Screen options={{ title: 'ANIMAZIONI' }} />
-      <ScrollView contentContainerStyle={stili.lista}>
-        {ESEMPI.map((e) => (
-          <Pressable key={e.livello} accessibilityRole="button" accessibilityLabel={e.livello} onPress={() => avvia(e.livello)} style={({ pressed }) => [stili.voce, { borderColor: colore }, pressed && { backgroundColor: colore }]}>
-            <Text style={stili.voceTesto}>{e.nome}</Text>
-            <Text style={stili.voceNumero}>{e.punteggio}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
+      <Schermata>
+        <Gruppo>
+          {ESEMPI.map((e) => (
+            <CardAzione key={e.livello} titolo={e.nome} accessibilityLabel={e.livello} onPress={() => avvia(e.livello)}
+              coda={<Testo variante="sottotitolo" colore="testoTenue">{e.punteggio}</Testo>} />
+          ))}
+        </Gruppo>
+      </Schermata>
       {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={colore} freccette={festa.freccette} onFine={() => setFesta(null)} />}
     </View>
   );
@@ -63,8 +65,4 @@ export default function AnteprimaFeste() {
 
 const stili = StyleSheet.create({
   schermo: { flex: 1, backgroundColor: colori.sfondo },
-  lista: { padding: spazi.l, gap: spazi.s },
-  voce: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 2, borderRadius: raggio.bottone, paddingHorizontal: spazi.l, paddingVertical: spazi.m },
-  voceTesto: { fontFamily: caratteri.titolo, fontSize: 26, color: colori.testo },
-  voceNumero: { fontFamily: caratteri.numero, fontSize: 26, color: colori.testoTenue },
 });

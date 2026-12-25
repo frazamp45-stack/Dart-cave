@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { etichettaFreccetta, suggerisciChiusura, type Freccetta as DatiFreccetta } from '@dartcave/core';
-import { colori, caratteri, coloriGiocatori } from '@/ui/tema';
+import { caratteri, coloriGiocatori } from '@/ui/tema';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Bersaglio, Freccetta, puntoFreccetta } from './Bersaglio';
 import { freccettePerTotale } from './freccettePerTotale';
+
+/** L'oro delle feste non segue la palette dell'app. */
+const ORO = '#FFB020';
 
 export type LivelloFesta = '90' | '120' | '140' | '160' | 'co70' | 'co90' | 'co100' | 'co120' | 'bigfish' | '180';
 
@@ -205,7 +208,7 @@ function Colpo({ livello, punteggio, colore, freccette, numeroFreccette = 3 }: {
           <AnelloRitardato key={i} colore={colore} ritardo={tempoLancio + i * 220} />
         ))}
         {cfg.stelle > 0 && <StelleRitardate colore={colore} quante={cfg.stelle} ritardo={tempoLancio} />}
-        <Scritta testo={chiusura ? `${cfg.titolo} ${punteggio}!` : `${punteggio}!`} colore={chiusura ? colori.primario : colore} dimensione={cfg.scritta} ritardo={tempoLancio} basso resta={Math.max(500, DURATE[livello] - tempoLancio - 800)} dettaglio={dettaglio} />
+        <Scritta testo={chiusura ? `${cfg.titolo} ${punteggio}!` : `${punteggio}!`} colore={chiusura ? ORO : colore} dimensione={cfg.scritta} ritardo={tempoLancio} basso resta={Math.max(500, DURATE[livello] - tempoLancio - 800)} dettaglio={dettaglio} />
       </View>
     </>
   );
@@ -274,7 +277,7 @@ function Stelle({ quante, colore, raggio }: { quante: number; colore: string; ra
           style={{
             position: 'absolute',
             fontSize: s.dim,
-            color: s.oro ? colori.primario : colore,
+            color: s.oro ? ORO : colore,
             opacity: v.interpolate({ inputRange: [0, 0.1, 0.7, 1], outputRange: [0, 1, 1, 0] }),
             transform: [
               { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, s.x] }) },
@@ -394,7 +397,7 @@ function Lancio({
           ))}
         </View>
         {stelle && <StelleRitardate colore={colore} />}
-        {scritta && <Scritta testo={scritta} colore={colori.primario} dimensione={scritta.length > 4 ? 88 : 120} ritardo={1100} />}
+        {scritta && <Scritta testo={scritta} colore={ORO} dimensione={scritta.length > 4 ? 88 : 120} ritardo={1100} />}
       </View>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#FFFFFF', opacity: lampo.interpolate({ inputRange: [0, 1], outputRange: [0, 0.5] }) }]} />
     </Animated.View>
@@ -541,7 +544,7 @@ function Pesca({ colore, ritardo }: { colore: string; ritardo: number }) {
           <Circle cx={lato / 2} cy={lato / 2 - RM * 1.4} r={9} fill={colore} stroke="#101114" strokeWidth={2} />
         </Svg>
       </Animated.View>
-      <Scritta testo="BIG FISH!" colore={colori.primario} dimensione={92} ritardo={1700} basso="2%" dettaglio="170  ·  T20  T20  BULL" />
+      <Scritta testo="BIG FISH!" colore={ORO} dimensione={92} ritardo={1700} basso="2%" dettaglio="170  ·  T20  T20  BULL" />
     </Animated.View>
   );
 }
@@ -595,6 +598,6 @@ const stili = StyleSheet.create({
   centro: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   velo: { backgroundColor: '#000000CC' },
   dettaglio: { color: '#FFFFFF', fontSize: 34, marginTop: 4 },
-  scritta: { fontFamily: caratteri.titolo, textAlign: 'center', textShadowColor: '#000', textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 } },
+  scritta: { fontFamily: caratteri.punteggio, textAlign: 'center', textShadowColor: '#000', textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 } },
 });
 

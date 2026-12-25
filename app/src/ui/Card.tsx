@@ -1,5 +1,7 @@
 import Feather from '@expo/vector-icons/Feather';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps, type ViewProps } from 'react-native';
+import type { Icona } from './Bottone';
 import { Testo } from './Testo';
 import { colori, misure, raggio, spazi } from './tema';
 
@@ -9,14 +11,20 @@ export function Card({ style, ...props }: ViewProps) {
 
 type Props = Omit<PressableProps, 'children' | 'style'> & {
   titolo: string;
-  descrizione: string;
-  icona: keyof typeof Feather.glyphMap;
+  descrizione?: string;
+  icona?: Icona;
+  /** Un disegno al posto del riquadro con l'icona. */
+  figura?: ReactNode;
+  /** A destra, al posto della freccia. */
+  coda?: ReactNode;
   accento?: 'primario' | 'secondario';
 };
 
-/** Le azioni in evidenza possono affiancarsi in un contenitore con flexWrap. */
-export function CardAzione({ titolo, descrizione, icona, accento, ...props }: Props) {
-  const tinta = accento ? 'testoSuChiaro' : 'testo';
+const SU = { primario: 'suPrimario', secondario: 'suSecondario' } as const;
+
+/** Una voce da toccare: una riga, oppure un riquadro colorato da affiancare in una `Fila`. */
+export function CardAzione({ titolo, descrizione, icona, figura, coda, accento, ...props }: Props) {
+  const tinta = accento ? SU[accento] : 'testo';
   return (
     <Pressable
       accessibilityLabel={titolo}
@@ -29,31 +37,25 @@ export function CardAzione({ titolo, descrizione, icona, accento, ...props }: Pr
         pressed && stili.premuta,
       ]}
     >
-      {accento ? (
-        <View style={stili.icone}>
-          <Feather name={icona} size={36} color={colori[tinta]} />
-          <Feather name="arrow-up-right" size={22} color={colori[tinta]} />
-        </View>
-      ) : (
-        <View style={stili.icona}>
-          <Feather name={icona} size={22} color={colori.primario} />
-        </View>
-      )}
+      {accento ? icona && <Feather name={icona} size={28} color={colori[tinta]} />
+        : figura ? <View style={stili.figura}>{figura}</View> : (icona && (
+          <View style={stili.icona}><Feather name={icona} size={22} color={colori.suPrimario} /></View>
+        ))}
       <View style={stili.testi}>
         <Testo variante="sottotitolo" colore={tinta}>{titolo}</Testo>
-        <Testo variante="nota" colore={accento ? tinta : 'testoTenue'}>{descrizione}</Testo>
+        {!!descrizione && <Testo variante="nota" colore={accento ? tinta : 'testoTenue'}>{descrizione}</Testo>}
       </View>
-      {!accento && <Feather name="chevron-right" size={20} color={colori.testoTenue} />}
+      {!accento && (coda ?? <Feather name="chevron-right" size={20} color={colori.testoTenue} />)}
     </Pressable>
   );
 }
 
 const stili = StyleSheet.create({
   card: { backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.m, gap: spazi.s },
-  grande: { flexGrow: 1, flexBasis: misure.cardMinima, gap: spazi.xl, justifyContent: 'space-between' },
-  riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.m },
-  icone: { flexDirection: 'row', justifyContent: 'space-between' },
-  icona: { backgroundColor: colori.superficieAlta, padding: spazi.sm, borderRadius: raggio.icona },
-  testi: { flexShrink: 1, flexGrow: 1, gap: spazi.xs },
-  premuta: { opacity: 0.8 },
+  grande: { flexGrow: 1, flexBasis: misure.cardMinima, gap: spazi.m, justifyContent: 'space-between' },
+  riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.m, paddingVertical: spazi.sm },
+  icona: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: colori.primario, borderRadius: raggio.icona },
+  figura: { flexShrink: 0 },
+  testi: { flexShrink: 1, flexGrow: 1 },
+  premuta: { opacity: 0.7 },
 });
