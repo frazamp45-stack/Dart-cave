@@ -64,8 +64,38 @@ Finché una parte non è pronta, si usa una versione finta (dati di esempio) per
 - ✅ Storico online 🧑‍💻 Riepiloghi senza limite di 30 partite, filtri per esito e caricamento su richiesta.
 - ✅ Rivincita online 🧑‍💻 Invito dal riepilogo e dallo storico, con riuso delle stanze attive.
 - ✅ [Pipeline IPA/APK e OTA](BUILD-E-OTA.md). Resta il collaudo con firma personale su dispositivi fisici.
-- Statistiche avanzate e confronto contro ogni amico (`stats/`) 🤖
-- Wrapped di fine anno (`wrapped/`) 🤖, con la lista delle card scelta da 🎯
-- Pubblicazione su App Store e Play Store
+- ✅ Animazioni in scala unica, audio del prematch, partita adattata all'altezza dello schermo 🤖
+
+## Prossimi passi (25 dicembre 2026, approvati da Fra)
+
+### Tappa 1: l'app sui telefoni
+
+| 🤖 Claude e Fra | 🧑‍💻 Alessio |
+|---|---|
+| Prova dell'APK sui Samsung | ✅ Build IPA e APK, aggiornamenti OTA ([guida](BUILD-E-OTA.md)). Firma dell'APK con la chiave del gruppo e prova su iPhone |
+| Controlli automatici a ogni PR (`.github/workflows/controlli.yml`) | Sfida online vera tra due telefoni |
+| Correzioni dalla prova dell'app: Gioco, FinePartita, Suoni, Wrapped | Correzioni dalla prova dell'app: le altre schermate |
+
+### Tappa 2: online come in locale
+
+| 🤖 Claude e Fra | 🧑‍💻 Alessio |
+|---|---|
+| Schermata di gioco (tastierino, colori, animazioni, audio) anche nelle sfide online | Il server accetta anche le freccette una per una, non solo il totale |
+| Chi tira per primo e prematch anche online | Il server decide chi inizia (oggi sempre chi invita) |
+| Wrapped con le partite online | Classifica tra amici: mese, anno, sempre, settimane in testa (`classifica` e `settimaneInTesta` in `stats/`) |
+
+Punto di contatto: il formato del turno online. Lo fissa Alessio in una PR a parte; intanto Claude parte con il totale.
+
+### Tappa 3: rifinitura
+
+| 🤖 Claude e Fra | 🧑‍💻 Alessio |
+|---|---|
+| Stile definitivo di partita e fine partita | Stesso stile nelle altre schermate, icona dell'app |
+| Wrapped: confronti con i professionisti | Copia di sicurezza delle partite locali |
+
+### Da decidere (🎯 e 🧑‍💻)
+
+- In classifica contano solo le sfide online o anche le partite sullo stesso telefono? Proposta: prima quelle online, poi le locali confermate dall'avversario.
+- Minimo di partite per entrare in classifica. Proposta: 5 nel periodo.
 
 Quando un compito è finito: segnalo con ✅ in questa tabella e aggiorna lo `STATO.md` della cartella e il README.
