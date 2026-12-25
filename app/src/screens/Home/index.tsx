@@ -80,6 +80,10 @@ export default function HomeSchermata() {
           <CardAzione titolo="Wrapped" descrizione="Il tuo anno nella Dart Cave" icona="gift" />
         </Link>
 
+        <Link href="/aggiornamenti" asChild>
+          <CardAzione titolo="Aggiornamenti" descrizione="Versione e aggiornamenti dell’app" icona="download" />
+        </Link>
+
         {dati && dati !== 'errore' && <UltimaPartita partita={dati.ultima} />}
       </Schermata>
       <Navigazione />

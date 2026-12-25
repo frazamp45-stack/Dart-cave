@@ -75,3 +75,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - Animazioni (`screens/Gioco/Festa.tsx`): 90+ festoni, 120+/140+ stelle, 160+ freccetta nel bersaglio, 180, chiusure 70/90/100/120+ (le freccette vere se inserite una per una), Big Fish con la canna da pesca. Prova: schermata `/anteprima-feste`.
 - Chi tira per primo (`screens/Gioco/ChiInizia.tsx`): a partita nuova, prima del prematch. Tiro al bull (si tocca il più vicino), moneta (2 giocatori) o sorteggio (3+), oppure scelta. Usa `scegliChiInizia` del core: chi inizia poi ruota a ogni leg partendo da lui.
 - Per Alessio: nella Home definitiva servono i link a `/suoni` (e `/anteprima-feste` finché serve); nella schermata Giocatori si può mostrare la canzone di ingresso.
+
+## IPA per iPhone e aggiornamenti
+
+Vedi [Build e aggiornamenti](../docs/BUILD-E-OTA.md) per generazione IPA/APK, anteprima e OTA.
