@@ -25,6 +25,8 @@ interface Props {
   /** I pezzi comuni del presentatore (benvenuto, primo sfidante, ...). */
   suoni: ImpostazioniSuoni;
   onFine: () => void;
+  /** Da dove vengono le statistiche dei giocatori, se non sono tutte le partite. */
+  notaStatistiche?: string;
 }
 
 /** La canzone di ingresso suona al massimo così a lungo. */
@@ -39,7 +41,7 @@ type Passo = { tipo: 'benvenuto' } | { tipo: 'giocatore'; i: number } | { tipo: 
  * canzone, mentre scorrono le sue statistiche), i precedenti tra i due e
  * infine «Inizia ...! Game on!». AVANTI e SALTA sempre disponibili.
  */
-export function Prematch({ giocatori, iniziaId, storico, suoni, onFine }: Props) {
+export function Prematch({ giocatori, iniziaId, storico, suoni, onFine, notaStatistiche }: Props) {
   const passi: Passo[] = [
     { tipo: 'benvenuto' },
     ...giocatori.map((_, i) => ({ tipo: 'giocatore' as const, i })),
@@ -108,7 +110,7 @@ export function Prematch({ giocatori, iniziaId, storico, suoni, onFine }: Props)
   return (
     <View style={StyleSheet.absoluteFill}>
       {passo.tipo === 'benvenuto' && <Benvenuto giocatori={giocatori} />}
-      {passo.tipo === 'giocatore' && <SchedaGiocatore key={passo.i} giocatore={giocatori[passo.i]} numero={passo.i + 1} storico={storico} />}
+      {passo.tipo === 'giocatore' && <SchedaGiocatore key={passo.i} giocatore={giocatori[passo.i]} numero={passo.i + 1} storico={storico} nota={notaStatistiche} />}
       {passo.tipo === 'precedenti' && <Precedenti a={giocatori[0]} b={giocatori[1]} storico={storico} />}
       {passo.tipo === 'inizia' && <Inizia giocatore={chiInizia} />}
       <SafeAreaView edges={['top', 'bottom']} style={stili.comandi} pointerEvents="box-none">
@@ -168,7 +170,7 @@ function righeStatistiche(s: StatisticheGiocatore): [string, string][] {
   ];
 }
 
-function SchedaGiocatore({ giocatore, numero, storico }: { giocatore: GiocatorePrematch; numero: number; storico: Partita[] }) {
+function SchedaGiocatore({ giocatore, numero, storico, nota }: { giocatore: GiocatorePrematch; numero: number; storico: Partita[]; nota?: string }) {
   const v = useEntrata();
   const testo = testoSu(giocatore.colore);
   const s = statisticheGiocatore(storico, giocatore.id);
@@ -192,9 +194,10 @@ function SchedaGiocatore({ giocatore, numero, storico }: { giocatore: GiocatoreP
           ♪ {giocatore.canzone.nome.replace(/\.[^.]+$/, '')}
         </Text>
       )}
+      {nota && s.partiteGiocate > 0 && <Text style={[stili.sopra, { color: testo, opacity: 0.8, marginTop: spazi.m }]}>{nota}</Text>}
       <View style={stili.righe}>
         {s.partiteGiocate === 0 ? (
-          <RigaStatistica etichetta="Prima partita nella Dart Cave!" valore="" colore={testo} ritardo={600} />
+          <RigaStatistica etichetta={nota ? 'Prima sfida online tra voi!' : 'Prima partita nella Dart Cave!'} valore="" colore={testo} ritardo={600} />
         ) : (
           righeStatistiche(s).map(([etichetta, valore], i) => <RigaStatistica key={etichetta} etichetta={etichetta} valore={valore} colore={testo} ritardo={600 + i * 380} />)
         )}

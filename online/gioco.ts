@@ -1,4 +1,4 @@
-import { creaPartita, registraTurno, statoPartita, type Partita, type PunteggioIniziale } from '@dartcave/core';
+import { creaPartita, registraTurno, statoPartita, type Freccetta, type Partita, type PunteggioIniziale } from '@dartcave/core';
 
 export type Stanza = {
   id: string; host: string; ospite: string; punti: PunteggioIniziale;
@@ -9,6 +9,8 @@ export type Stanza = {
 export type Comando = {
   id: string; revisione: number; azione: 'accetta' | 'lascia' | 'turno';
   punteggio?: number; lanciate?: 1 | 2 | 3; doppi?: number;
+  /** Le freccette una per una. Se ci sono valgono loro; il totale resta per i server che non le conoscono. */
+  freccette?: Freccetta[];
 };
 
 export function transizione(s: Stanza, utente: string, c: Comando, nomi: Record<string, string> = {}) {
@@ -36,6 +38,17 @@ export function transizione(s: Stanza, utente: string, c: Comando, nomi: Record<
   if (c.azione !== 'turno' || !s.partita) throw new Error('Azione non valida');
   const stato = statoPartita(s.partita);
   if (stato.giocatoreDiTurnoId !== utente) throw new Error('Turno dell’avversario');
+  if (c.freccette !== undefined) {
+    if (!Array.isArray(c.freccette)) throw new Error('Freccette non valide');
+    const freccette = c.freccette.map((f) => {
+      if (!Number.isInteger(f?.settore) || !(f.settore === 25 || (f.settore >= 0 && f.settore <= 20)) || ![1, 2, 3].includes(f.moltiplicatore)) {
+        throw new Error('Freccetta non valida');
+      }
+      return { settore: f.settore, moltiplicatore: f.moltiplicatore };
+    });
+    const partita = registraTurno(s.partita, { tipo: 'freccette', freccette });
+    return { ...base, fase: partita.stato, partita };
+  }
   if (typeof c.punteggio !== 'number') throw new Error('Punteggio mancante');
   const chiude = stato.punteggi.find((g) => g.giocatoreId === utente)!.rimanente === c.punteggio;
   const lanciate = c.lanciate ?? 3;

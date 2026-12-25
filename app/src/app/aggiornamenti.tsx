@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useRef, useState } from 'react';
 import { Platform } from 'react-native';
@@ -6,6 +5,8 @@ import { Bottone } from '@/ui/Bottone';
 import { Card } from '@/ui/Card';
 import { Schermata } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
+import { AggiornamentoPronto } from '@/ui/AggiornamentoPronto';
+import { VERSIONE } from '@/versione';
 
 export default function Aggiornamenti() {
   const [avviso, mostra] = useState('');
@@ -21,12 +22,12 @@ export default function Aggiornamenti() {
     try {
       const risultato = await Updates.checkForUpdateAsync();
       if (!risultato.isAvailable && !risultato.isRollBackToEmbedded) {
-        mostra('Nessun aggiornamento disponibile.');
+        mostra(`Hai già l’ultima versione, la ${VERSIONE}.`);
         return;
       }
       const scaricato = await Updates.fetchUpdateAsync();
       mostra(scaricato.isNew || scaricato.isRollBackToEmbedded
-        ? 'Pronto. Termina la partita prima di chiudere e riaprire Dart Cave.'
+        ? 'Pronto. Tocca «Riavvia e aggiorna».'
         : 'Nessun nuovo aggiornamento da scaricare.');
     } catch {
       mostra('Impossibile controllare gli aggiornamenti. Puoi continuare a giocare e riprovare quando hai rete.');
@@ -38,9 +39,10 @@ export default function Aggiornamenti() {
 
   return (
     <Schermata>
+      <AggiornamentoPronto />
       <Card>
         <Testo variante="sottotitolo">Aggiornamenti</Testo>
-        <Testo>Versione {Constants.expoConfig?.version ?? '—'}</Testo>
+        <Testo>Versione {VERSIONE}</Testo>
         {abilitati ? <>
           <Testo>Canale {Updates.channel ?? '—'}</Testo>
           <Testo selectable>Runtime {Updates.runtimeVersion ?? '—'}</Testo>

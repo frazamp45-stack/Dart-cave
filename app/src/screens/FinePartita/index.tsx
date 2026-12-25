@@ -3,11 +3,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { annullaUltimaFreccetta, creaPartita, nuovoId, type Partita } from '@dartcave/core';
-import { riepilogoPartita } from '@dartcave/stats';
 import { caricaPartita, salvaPartita } from '@/storage';
 import { salvaVisita } from '@/storage/ripresa';
-import { colori, caratteri, raggio, spazi } from '@/ui/tema';
+import { colori, spazi } from '@/ui/tema';
 import { Tasto } from '../Gioco/Tasto';
+import { Riepilogo } from './Riepilogo';
 
 /** Riepilogo a fine partita (compito C4). Si apre con il parametro `id`. */
 export default function FinePartitaSchermata() {
@@ -26,20 +26,6 @@ export default function FinePartitaSchermata() {
       </View>
     );
   }
-
-  const riepilogo = riepilogoPartita(partita);
-  const vincitore = partita.giocatori.find((g) => g.id === partita.vincitoreId);
-  const conSet = partita.impostazioni.setPerPartita > 1;
-  const righe: { nome: string; valore: (r: (typeof riepilogo)[number]) => string }[] = [
-    ...(conSet ? [{ nome: 'Set', valore: (r: (typeof riepilogo)[number]) => String(r.setVinti) }] : []),
-    { nome: 'Leg', valore: (r) => String(r.legVinti) },
-    { nome: 'Media 3 freccette', valore: (r) => r.media.toFixed(2) },
-    { nome: '% chiusura', valore: (r) => (r.percentualeDoppi === undefined ? '–' : `${Math.round(r.percentualeDoppi * 100)}%`) },
-    { nome: 'Chiusura migliore', valore: (r) => (r.chiusuraMigliore ? String(r.chiusuraMigliore) : '–') },
-    { nome: 'Turno migliore', valore: (r) => String(r.turnoMigliore) },
-    { nome: '180', valore: (r) => String(r.centottanta) },
-    { nome: 'Freccette', valore: (r) => String(r.freccette) },
-  ];
 
   async function rivincita() {
     const nuova = creaPartita({
@@ -63,29 +49,7 @@ export default function FinePartitaSchermata() {
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colori.sfondo }}>
       <ScrollView contentContainerStyle={stili.contenuto}>
-        <Text style={stili.etichetta}>VINCE</Text>
-        <Text style={stili.vincitore}>{vincitore?.nome ?? '–'}</Text>
-
-        <View style={stili.tabella}>
-          <View style={stili.riga}>
-            <Text style={[stili.cella, stili.nomeRiga]} />
-            {partita.giocatori.map((g) => (
-              <Text key={g.id} style={[stili.cella, stili.intestazione]} numberOfLines={1}>
-                {g.nome}
-              </Text>
-            ))}
-          </View>
-          {righe.map((r) => (
-            <View key={r.nome} style={stili.riga}>
-              <Text style={[stili.cella, stili.nomeRiga]}>{r.nome}</Text>
-              {riepilogo.map((x) => (
-                <Text key={x.giocatoreId} style={[stili.cella, stili.valore]}>
-                  {r.valore(x)}
-                </Text>
-              ))}
-            </View>
-          ))}
-        </View>
+        <Riepilogo partita={partita} />
 
         <View style={stili.bottoni}>
           <Tasto testo="RIVINCITA" tipo="primario" piccolo onPress={rivincita} />
@@ -103,13 +67,5 @@ const stili = StyleSheet.create({
   schermo: { flex: 1, backgroundColor: colori.sfondo, alignItems: 'center', justifyContent: 'center', gap: spazi.m },
   tenue: { color: colori.testoTenue },
   contenuto: { padding: spazi.l, gap: spazi.l, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  etichetta: { color: colori.testoTenue, textAlign: 'center', fontFamily: caratteri.medio, fontSize: 20, letterSpacing: 2 },
-  vincitore: { color: colori.primario, textAlign: 'center', fontSize: 64, fontFamily: caratteri.titolo, textTransform: 'uppercase', marginTop: -spazi.m },
-  tabella: { backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.m, gap: spazi.s },
-  riga: { flexDirection: 'row', alignItems: 'center' },
-  cella: { flex: 1, textAlign: 'right', paddingLeft: spazi.s },
-  nomeRiga: { flex: 1.6, textAlign: 'left', color: colori.testoTenue },
-  intestazione: { color: colori.testo, fontFamily: caratteri.titolo, fontSize: 20, textTransform: 'uppercase' },
-  valore: { color: colori.testo, fontSize: 24, fontFamily: caratteri.numero },
   bottoni: { flexDirection: 'row', gap: spazi.s },
 });

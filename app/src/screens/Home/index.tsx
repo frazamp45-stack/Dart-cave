@@ -5,6 +5,8 @@ import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { elencoPartite } from '@/storage';
 import { ultimaPartitaAperta } from '@/storage/ripresa';
+import { VERSIONE } from '@/versione';
+import { AggiornamentoPronto } from '@/ui/AggiornamentoPronto';
 import { CancellaPartita } from '@/ui/CancellaPartita';
 import { Bottone } from '@/ui/Bottone';
 import { Card, CardAzione } from '@/ui/Card';
@@ -51,6 +53,8 @@ export default function HomeSchermata() {
           {fontScale <= 1.35 && <View style={stili.disegno}><Bersaglio /></View>}
         </View>
 
+        <AggiornamentoPronto />
+
         {dati === undefined ? (
           <ActivityIndicator accessibilityLabel="Caricamento partite" color={colori.primario} />
         ) : dati === 'errore' ? (
@@ -70,7 +74,7 @@ export default function HomeSchermata() {
         </View>
 
         <Link href="/online" asChild>
-          <CardAzione titolo="Sfida online" descrizione="Amici e stanze private" icona="wifi" />
+          <CardAzione titolo="Sfida online" descrizione="Gioca a distanza con gli amici" icona="wifi" />
         </Link>
         <Link href="/suoni" asChild>
           <CardAzione titolo="Suoni" descrizione="Ingressi e prematch" icona="music" />
@@ -83,7 +87,7 @@ export default function HomeSchermata() {
         </Link>
 
         <Link href="/aggiornamenti" asChild>
-          <CardAzione titolo="Aggiornamenti" descrizione="Versione e aggiornamenti dell’app" icona="download" />
+          <CardAzione titolo="Aggiornamenti" descrizione={`Hai la versione ${VERSIONE}`} icona="download" />
         </Link>
 
         {dati && dati !== 'errore' && <UltimaPartita partita={dati.ultima} />}
