@@ -15,6 +15,7 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 | Storico | `/storico` | `src/screens/Storico` | M6 | Amico |
 | Statistiche | `/statistiche` | `src/screens/Statistiche` | M7 | Amico |
 | Sfida online | `/online` | `src/screens/Online` | Fase 2 | Amico |
+| Partita online | `/online-partita` | `src/screens/OnlinePartita` | 3.5–3.8 | Claude |
 
 Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvataggio (M2, Amico).
 
@@ -44,6 +45,8 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **Resa**: dal menu ESCI la partita finisce subito con il vincitore scelto e solo i tiri veri (`terminaPerResa` in core); da Fine partita si può riaprire
 - **Azzera statistiche**: in fondo a Statistiche, cancella tutte le partite del telefono scrivendo AZZERA (`eliminaTutteLePartite`). Giocatori e audio restano. Le sfide online stanno su Supabase e non vengono toccate
 - `src/storage/ripresa.ts`: ultima partita aperta e freccette del turno a metà, fuori dal formato dati (`expo-sqlite/kv-store`)
+
+- **1.1.0** Sfida online con il tavolo della partita locale (`Gioco/Tavolo.tsx`, condiviso), prematch e fine partita uguali; Online in due schede; numero di versione in Home, Aggiornamenti e accanto a ogni amico (`src/versione.ts`); avviso in Home quando l'aggiornamento è pronto
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.

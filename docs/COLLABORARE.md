@@ -43,6 +43,8 @@ Si importa così: `import { valoreFreccetta, type Partita } from '@dartcave/core
 5. Per aggiungere librerie usa `npx expo install nome-libreria` dentro `app/`, non `npm install`, così la versione è compatibile.
 6. **Aggiorna sempre lo `STATO.md`** della cartella e la sezione "Stato generale" del README quando finisci qualcosa.
 
+7. **Ogni PR che cambia l'app alza la versione**: `version` in `app/app.json`, in un posto solo. L'ultimo numero per le correzioni (1.1.1), quello in mezzo per le novità (1.2.0). I controlli automatici bloccano la PR se manca. Non cambia l'impronta delle build, quindi basta l'aggiornamento OTA.
+
 ## Consigli per chi usa ChatGPT
 
 - All'inizio di ogni chat incolla: questo file, `PIANO-DI-LAVORO.md`, `core/src/types.ts`, `app/src/storage/index.ts` e `app/AGENTS.md`.

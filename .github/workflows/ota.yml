@@ -57,4 +57,4 @@ jobs:
           for p in ios android; do
             echo "$p: $(npx expo-updates fingerprint:generate --platform "$p" 2>/dev/null | node -p 'JSON.parse(require("fs").readFileSync(0)).hash')" >> "$GITHUB_STEP_SUMMARY"
           done
-          npx --yes eas-cli@latest update --channel test --environment preview --platform all --non-interactive --message "$(head -c 200 <<< "$MESSAGGIO" | head -1)"
+          npx --yes eas-cli@latest update --channel test --environment preview --platform all --non-interactive --message "v$(node -p 'require("./app.json").expo.version') · $(head -1 <<< "$MESSAGGIO" | cut -c1-180)"

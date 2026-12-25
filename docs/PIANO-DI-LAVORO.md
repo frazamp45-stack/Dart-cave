@@ -29,7 +29,7 @@ Le schermate «In costruzione» viste nell'anteprima del 23 dicembre (Nuova part
 | 1.3 | 🧑‍💻 | Firma dell'APK con la chiave del gruppo | gli APK successivi si installano sopra senza perdere i dati |
 | 1.4 | 🧑‍💻 | IPA firmata e provata su iPhone 15 | una partita arriva alla fine con gli audio |
 | 1.5 | 🧑‍💻 | Sfida online vera tra due telefoni: provata da Fra, funziona. Resta la prova senza rete | partita finita, vista uguale da entrambi, anche dopo aver perso la rete |
-| 1.6 | 🤖 🔨 | Numero di versione che cambia a ogni aggiornamento, visibile nell'app | tutti leggono lo stesso numero sull'ultima versione |
+| 1.6 | 🤖 ✅ | Numero di versione che cambia a ogni aggiornamento, visibile nell'app | tutti leggono lo stesso numero sull'ultima versione |
 
 La 1.3 va fatta prima di giocare partite che si vogliono tenere: cambiando firma l'app si disinstalla e i dati sul telefono si perdono.
 
@@ -51,17 +51,17 @@ Oggi il turno online si scrive in un campo di testo, solo come totale, e inizia 
 
 | # | Chi | Compito | Fatto quando |
 |---|---|---|---|
-| 3.1 | 🧑‍💻 | Il server accetta le freccette una per una, oltre al totale. **Prima PR della tappa: fissa il formato** | test su chiusura, sballo e turno non valido |
+| 3.1 | 🤖 ✅ codice, 🧑‍💻 ripubblica la funzione | Il server accetta le freccette una per una, oltre al totale. **Prima PR della tappa: fissa il formato** | test su chiusura, sballo e turno non valido |
 | 3.2 | 🧑‍💻 | Il server registra chi inizia (bull, moneta o scelta) | i due telefoni vedono lo stesso risultato |
 | 3.3 | 🧑‍💻 | Correzione dell'ultimo turno online | si annulla il proprio turno finché l'altro non ha tirato |
 | 3.4 | 🧑‍💻 | Colore e soprannome nel profilo online | l'avversario li vede |
-| 3.5 | 🤖 🔨 | Schermata di gioco usata anche nelle sfide online: tastiera, colori, chiusure suggerite. Parte dal totale, poi usa la 3.1 | sostituisce il campo di testo |
-| 3.6 | 🤖 🔨 | Animazioni e suoni online, anche per i tiri dell'avversario | un 180 si vede su tutti e due i telefoni |
-| 3.7 | 🤖 | Chi tira per primo e prematch online. Dopo la 3.2 e la 3.4 | parte insieme sui due telefoni e si può saltare |
-| 3.8 | 🤖 | Fine partita uguale a quella locale, con la rivincita che c'è già | stesse statistiche in locale e online |
-| 3.9 | 🤖 🔨 | Schermata online in due schede: amici online da una parte, profilo e inviti dall'altra | si sfida un amico senza passare dalle impostazioni |
+| 3.5 | 🤖 ✅ | Schermata di gioco usata anche nelle sfide online: tastiera, colori, chiusure suggerite. Parte dal totale, poi usa la 3.1 | sostituisce il campo di testo |
+| 3.6 | 🤖 ✅ | Animazioni e suoni online, anche per i tiri dell'avversario | un 180 si vede su tutti e due i telefoni |
+| 3.7 | 🤖 | Chi tira per primo online (il prematch c'è già, ognuno sul suo telefono). Dopo la 3.2 e la 3.4 | parte insieme sui due telefoni e si può saltare |
+| 3.8 | 🤖 ✅ | Fine partita uguale a quella locale, con la rivincita che c'è già | stesse statistiche in locale e online |
+| 3.9 | 🤖 ✅ | Schermata online in due schede: amici online da una parte, profilo e inviti dall'altra | si sfida un amico senza passare dalle impostazioni |
 
-**Alessio:** la 3.5, la 3.6 e la 3.9 le fanno Claude e Fra, compresi i file in `app/src/screens/Online`. Lasciali fermi finché quella PR non è unita. La parte sul server (3.1–3.4) resta tua.
+**Alessio:** 3.1, 3.5, 3.6, 3.8 e 3.9 sono nella versione 1.1.0. Sul server resta da ripubblicare la funzione `partita` ([guida](../online/STATO.md)), poi 3.2–3.4.
 
 Queste modifiche escono insieme alle correzioni della PR 30 in un aggiornamento solo. Fino ad allora non si uniscono altre modifiche all'app su `main`, perché ogni unione viene pubblicata da sola quando c'è `EXPO_TOKEN`.
 
@@ -148,7 +148,6 @@ L'icona richiede una build nuova: conviene farla insieme alla 1.3 se il disegno 
 
 - 🤖 `Gioco`, `FinePartita`, `Suoni`, `Wrapped`, `core/`, `stats/`.
 - 🧑‍💻 `Online`, `Home`, `Giocatori`, `NuovaPartita`, `Storico`, `Statistiche`, `ui`, `storage`, `supabase/`, build e OTA.
-- Eccezione di adesso: `Online` lo tocca Claude per la 3.5, la 3.6 e la 3.9.
 - Ogni PR resta piccola e parte da `main` aggiornato. Si unisce quando i controlli automatici sono verdi.
 - Se cambia il motore in `core/`, Alessio rigenera e ripubblica la funzione del server ([guida](../online/STATO.md)).
 - Compito finito: ✅ in questa tabella, `STATO.md` della cartella e README aggiornati.

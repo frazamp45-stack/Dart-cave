@@ -139,7 +139,7 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
         mostraIntestazione={!mostraPrematch}
         mioId={utente}
         conferma
-        bloccato={errore ? 'Riconnessione… il tiro si invia appena torna la rete' : undefined}
+        bloccato={errore ? 'Connessione persa. Potrai inviare appena torna la rete' : undefined}
         nota={avviso || undefined}
       />
       {mostraPrematch && (
