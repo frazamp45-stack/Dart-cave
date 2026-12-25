@@ -1,35 +1,56 @@
-import { useFonts } from 'expo-font';
-import { LinearGradient } from 'expo-linear-gradient';
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FontPronto } from './Testo';
-import { colori, font, misure, spazi } from './tema';
+import { colori, misure, spazi } from './tema';
+import { Testo } from './Testo';
 
-/** L'intestazione dello Stack gestisce già il margine superiore. */
-export function Schermata({ children }: PropsWithChildren) {
-  const [pronto] = useFonts(font);
+type Props = PropsWithChildren<{
+  /** I tasti principali: restano fermi in basso mentre il resto scorre. */
+  azioni?: ReactNode;
+  /** Al posto delle azioni, una barra larga quanto lo schermo. */
+  barra?: ReactNode;
+}>;
+
+/** La testata gestisce già il margine superiore. */
+export function Schermata({ children, azioni, barra }: Props) {
   const margini = useSafeAreaInsets();
+  const lati = { paddingLeft: margini.left, paddingRight: margini.right };
+  const sotto = azioni || barra;
   return (
-    <FontPronto.Provider value={pronto}>
-      <LinearGradient colors={[colori.sfondoAlto, colori.sfondo]} style={stili.sfondo}>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{
-            paddingLeft: margini.left, paddingRight: margini.right, paddingBottom: margini.bottom,
-          }}
-        >
-          <View style={stili.colonna}>{children}</View>
-        </ScrollView>
-      </LinearGradient>
-    </FontPronto.Provider>
+    <View style={stili.sfondo}>
+      <ScrollView style={stili.sfondo} keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[lati, { paddingBottom: sotto ? 0 : margini.bottom }]}>
+        <View style={[stili.colonna, stili.contenuto]}>{children}</View>
+      </ScrollView>
+      {sotto && (
+        <View style={[lati, { paddingBottom: margini.bottom }]}>
+          {azioni ? <View style={[stili.colonna, stili.azioni]}>{azioni}</View> : barra}
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Etichetta e contenuto vicini tra loro. `azione` sta a destra dell'etichetta. */
+export function Gruppo({ children, titolo, azione }: PropsWithChildren<{ titolo?: string; azione?: ReactNode }>) {
+  return (
+    <View style={stili.gruppo}>
+      {titolo && (
+        <View style={stili.titolo}>
+          <Testo variante="etichetta" colore="testoTenue">{titolo}</Testo>
+          {azione}
+        </View>
+      )}
+      {children}
+    </View>
   );
 }
 
 const stili = StyleSheet.create({
-  sfondo: { flex: 1 },
-  colonna: {
-    width: '100%', maxWidth: misure.colonna, alignSelf: 'center',
-    paddingHorizontal: spazi.m, paddingVertical: spazi.xl, gap: spazi.m,
-  },
+  sfondo: { flex: 1, backgroundColor: colori.sfondo },
+  colonna: { width: '100%', maxWidth: misure.colonna, alignSelf: 'center', paddingHorizontal: spazi.m },
+  contenuto: { paddingTop: spazi.s, paddingBottom: spazi.l, gap: spazi.m },
+  azioni: { paddingVertical: spazi.m, gap: spazi.s },
+  gruppo: { gap: spazi.s },
+  titolo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spazi.s },
 });

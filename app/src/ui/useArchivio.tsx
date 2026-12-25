@@ -28,9 +28,9 @@ export function useArchivio<T>(leggi: () => Promise<T>) {
 
   const stato = errore ? (
     <>
-      <Testo accessibilityRole="alert">Lettura dei dati non riuscita.</Testo>
+      <Testo accessibilityRole="alert" colore="pericolo">Lettura dei dati non riuscita.</Testo>
       <Bottone testo="Riprova" onPress={aggiorna} />
     </>
-  ) : dati === undefined ? <ActivityIndicator color={colori.primario} accessibilityLabel="Caricamento" /> : null;
+  ) : dati === undefined ? <ActivityIndicator color={colori.primarioVivo} accessibilityLabel="Caricamento" /> : null;
   return { dati: errore ? undefined : dati, aggiorna, stato };
 }

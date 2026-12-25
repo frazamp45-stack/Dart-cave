@@ -1,10 +1,8 @@
-import { View } from 'react-native';
 import type { Stanza } from '../../../../online/gioco';
 import { invia, operazione, type Amico } from '@/online/client';
 import { Bottone } from '@/ui/Bottone';
 import { Card } from '@/ui/Card';
 import { Testo } from '@/ui/Testo';
-import { spazi } from '@/ui/tema';
 import { rivincita } from './rivincita';
 
 type Comune = {
@@ -23,7 +21,7 @@ export function SchedaStanza({ stanza: s, utente, amici, occupato, esegui, entra
   return (
     <Card>
       <Testo variante="sottotitolo">{rivale} · {s.punti}</Testo>
-      <Testo>Primo a {s.leg} leg · {s.set_vittoria} set</Testo>
+      <Testo colore="testoTenue">Primo a {s.leg} leg · {s.set_vittoria} set</Testo>
       {s.fase === 'invito' ? <>
         {mio ? <Testo>In attesa di risposta</Testo> :
           <Bottone testo="Accetta sfida" disabled={occupato} onPress={async () => {
@@ -44,11 +42,9 @@ export function AzioneRivincita({ fine, attive, ...comune }: Comune & { fine: St
   return (
     <Card>
       <Testo variante="sottotitolo">Rivincita con {proposta.nome}</Testo>
-      <Testo>{fine.punti} · Primo a {fine.leg} leg e {fine.set_vittoria} set · Inizi tu</Testo>
-      <View style={{ marginTop: spazi.s }}>
-        <Bottone testo="Invita alla rivincita" disabled={comune.occupato}
+      <Testo colore="testoTenue">{fine.punti} · Primo a {fine.leg} leg e {fine.set_vittoria} set · Inizi tu</Testo>
+      <Bottone testo="Invita alla rivincita" disabled={comune.occupato}
           onPress={() => comune.esegui(() => operazione('dc_invita', proposta.parametri))} />
-      </View>
     </Card>
   );
 }

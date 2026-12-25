@@ -4,10 +4,11 @@ import { isAuthError } from '@supabase/supabase-js';
 import { client } from '@/online/client';
 import { useSessione } from '@/online/useSessione';
 import { Bottone } from '@/ui/Bottone';
+import { Campo } from '@/ui/Campo';
 import { Card } from '@/ui/Card';
 import { Testo } from '@/ui/Testo';
 import { Schermata } from '@/ui/Schermata';
-import { Campo } from './Campo';
+import { colori } from '@/ui/tema';
 import { Sala } from './Sala';
 
 export default function Online() {
@@ -18,7 +19,7 @@ export default function Online() {
       {!client ? <Card>
         <Testo variante="sottotitolo">Online da configurare</Testo>
         <Testo>Questa installazione non è collegata a Supabase. Le partite locali restano disponibili.</Testo>
-      </Card> : sessione === undefined ? <ActivityIndicator /> : sessione
+      </Card> : sessione === undefined ? <ActivityIndicator color={colori.primarioVivo} /> : sessione
         ? <Sala key={sessione.user.id} utente={sessione.user.id} /> : <Accesso />}
     </Schermata>
   );
@@ -88,8 +89,6 @@ function Accesso() {
 
   return (
     <>
-      <Testo variante="etichetta" colore="secondario">Double out · 1 contro 1</Testo>
-      <Testo variante="titolo">Sfida un amico</Testo>
       {!conferma && <Testo colore="testoTenue">Invita un amico con il suo codice e giocate a distanza. Solo le partite online vengono salvate nel cloud.</Testo>}
       <Card>
         <Testo variante="sottotitolo">{conferma ? 'Conferma e-mail' : nuovo ? 'Crea account' : 'Accedi'}</Testo>
@@ -98,11 +97,11 @@ function Accesso() {
           <Campo titolo="Codice di conferma" keyboardType="number-pad" autoComplete="one-time-code"
             maxLength={10} value={codice} editable={!attesa} onChangeText={(v) => scrivi(v.replace(/\D/g, ''))} />
         </> : <>
-          <Campo titolo="E-mail" keyboardType="email-address" autoComplete="email" editable={!attesa} value={email} onChangeText={indirizzo} />
-          <Campo titolo="Password" secureTextEntry autoComplete={nuovo ? 'new-password' : 'current-password'}
+          <Campo titolo="E-mail" keyboardType="email-address" autoComplete="email" autoCapitalize="none" autoCorrect={false} editable={!attesa} value={email} onChangeText={indirizzo} />
+          <Campo titolo="Password" secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete={nuovo ? 'new-password' : 'current-password'}
             placeholder={nuovo ? 'Almeno 8 caratteri' : 'Password'} editable={!attesa} value={password} onChangeText={segreto} />
         </>}
-        {!!avviso && <Testo accessibilityRole="alert">{avviso}</Testo>}
+        {!!avviso && <Testo accessibilityRole="alert" colore="pericolo">{avviso}</Testo>}
         <Bottone testo={conferma ? 'Conferma ed entra' : nuovo ? 'Registrati' : 'Entra'}
           disabled={attesa || !destinatario || (conferma ? codice.length < 6 : password.length < (nuovo ? 8 : 1))}
           onPress={() => entra()} />

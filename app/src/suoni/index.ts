@@ -4,7 +4,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import { nuovoId, type AudioLocale } from '@dartcave/core';
 import { precaricaWeb, suonaWeb } from './audioWeb';
-import { abbinaFile, chiaveNome, type EventoPresentatore } from './abbina';
+import { abbinaFile, chiaveNome, type EventoAbbinato } from './abbina';
 
 /**
  * Suoni personali: file audio scelti dal telefono (Android e iPhone).
@@ -14,9 +14,9 @@ import { abbinaFile, chiaveNome, type EventoPresentatore } from './abbina';
 
 /**
  * Momenti a cui si può dare un suono proprio: i pezzi comuni del
- * presentatore (prematch) e i suoni delle feste.
+ * presentatore (prematch), la freccetta sui tasti e i suoni delle feste.
  */
-export type EventoSuono = EventoPresentatore | '180' | 'bigfish' | 'checkout' | 'alti';
+export type EventoSuono = EventoAbbinato | '180' | 'bigfish' | 'checkout' | 'alti';
 
 /** La voce del presentatore per un giocatore: «Francescooo!» e «Inizia Francesco!». */
 export interface Voce {
@@ -181,6 +181,13 @@ let fermaWeb: (() => void) | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let modoImpostato = false;
 
+function impostaModo(): void {
+  if (modoImpostato) return;
+  modoImpostato = true;
+  // Su iPhone suona anche con il tasto silenzioso attivo.
+  void setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+}
+
 /**
  * Suona un audio locale. Si ferma da solo dopo `massimoMs` (se dato) e
  * chiama `allaFine` quando il brano finisce o viene fermato dal timer.
@@ -199,11 +206,7 @@ export function suona(audio: AudioLocale, opzioni: { massimoMs?: number; allaFin
     if (opzioni.massimoMs) timer = setTimeout(fine, opzioni.massimoMs);
     return;
   }
-  if (!modoImpostato) {
-    modoImpostato = true;
-    // Su iPhone suona anche con il tasto silenzioso attivo.
-    void setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
-  }
+  impostaModo();
   const player = createAudioPlayer({ uri: audio.uri });
   corrente = player;
   let finito = false;
@@ -254,4 +257,47 @@ export function ferma(): void {
       // già fermo
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// La freccetta sui tasti: parte subito, si può sovrapporre a sé stessa e non
+// ferma gli altri audio.
+// ---------------------------------------------------------------------------
+
+export interface SuonoTasto {
+  suona: () => void;
+  libera: () => void;
+}
+
+/** Un colpo è breve: se il file è lungo se ne sente solo l'inizio. */
+export const TASTO_MS = 1500;
+
+/** Prepara l'audio dei tasti. Tre lettori a turno, così anche toccando in fretta si sente ogni colpo. */
+export function preparaSuonoTasto(audio: AudioLocale): SuonoTasto {
+  if (web) {
+    precaricaWeb([audio.uri]);
+    return {
+      suona: () => {
+        const ferma = suonaWeb(audio.uri, () => {});
+        setTimeout(ferma, TASTO_MS);
+      },
+      libera: () => {},
+    };
+  }
+  impostaModo();
+  const lettori = [0, 1, 2].map(() => ({ player: createAudioPlayer({ uri: audio.uri }), timer: undefined as ReturnType<typeof setTimeout> | undefined }));
+  let turno = 0;
+  return {
+    suona: () => {
+      const l = lettori[turno++ % lettori.length];
+      clearTimeout(l.timer);
+      void l.player.seekTo(0).catch(() => {});
+      l.player.play();
+      l.timer = setTimeout(() => l.player.pause(), TASTO_MS);
+    },
+    // Il colpo che ha chiuso la partita finisce di suonare.
+    libera: () => {
+      setTimeout(() => lettori.forEach((l) => { clearTimeout(l.timer); l.player.remove(); }), TASTO_MS);
+    },
+  };
 }

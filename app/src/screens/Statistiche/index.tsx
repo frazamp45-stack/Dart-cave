@@ -7,6 +7,7 @@ import { Link } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { elencoGiocatori, elencoPartite } from '@/storage';
+import { decimali, percentuale } from '@/ui/numeri';
 import { Bottone } from '@/ui/Bottone';
 import { Card } from '@/ui/Card';
 import { Scelta } from '@/ui/Scelta';
@@ -22,8 +23,8 @@ const categorie: Record<CategoriaClassifica, string> = {
   media: 'Media', mediaPrime9: 'Prime 9', centottanta: '180', percentualeChiusura: '% doppi',
   chiusuraMigliore: 'Chiusura', partiteVinte: 'Vinte', percentualeVittorie: '% vittorie',
 };
-const percentuale = (v?: number) => v === undefined ? '—' : (v * 100).toFixed(1).replace('.', ',') + '%';
-const decimali = (v: number) => v.toFixed(2).replace('.', ',');
+const perc = (v?: number) => percentuale(v, 1);
+const media = (v: number) => decimali(v, 2);
 
 async function leggi() {
   const [profili, partite] = await Promise.all([elencoGiocatori(), elencoPartite()]);
@@ -93,9 +94,9 @@ function Prestazioni({ partite, id, filtro, periodo }: {
   const massimo = Math.max(1, ...punti.map((p) => p.statistiche.media));
   const avversari = bilancioAvversari(scelte, id);
   const valori = [
-    ['Media a 3', decimali(dati.media)], ['Prime 9', decimali(dati.mediaPrime9)],
-    ['Chiusure', percentuale(dati.percentualeChiusura)], ['Dardi al doppio', dati.freccetteAlDoppio],
-    ['Leg vinti', `${dati.legVinti} / ${dati.legGiocati}`], ['Leg più corto', dati.legMigliore ?? '—'],
+    ['Media a 3', media(dati.media)], ['Prime 9', media(dati.mediaPrime9)],
+    ['Chiusure', perc(dati.percentualeChiusura)], ['Dardi al doppio', dati.freccetteAlDoppio],
+    ['Leg vinti', `${dati.legVinti} / ${dati.legGiocati}`], ['Leg più corto', dati.legMigliore ?? '–'],
     ['Miglior chiusura', dati.chiusuraMigliore], ['Chiusure da 100+', dati.chiusureDa100],
     ['100–139', dati.piu100], ['140–179', dati.piu140], ['180', dati.centottanta],
     ['Turno migliore', dati.turnoMigliore], ['Freccette totali', dati.freccetteTotali],
@@ -103,8 +104,8 @@ function Prestazioni({ partite, id, filtro, periodo }: {
   return (
     <>
       <Card>
-        <Testo variante="etichetta">Vittorie · {dati.partiteGiocate} {dati.partiteGiocate === 1 ? 'partita' : 'partite'}</Testo>
-        <Testo variante="titolo" colore="primario">{percentuale(dati.percentualeVittorie)}</Testo>
+        <Testo variante="etichetta" colore="testoTenue">Vittorie · {dati.partiteGiocate} {dati.partiteGiocate === 1 ? 'partita' : 'partite'}</Testo>
+        <Testo variante="enorme" colore="secondarioVivo">{perc(dati.percentualeVittorie)}</Testo>
         <View style={s.barra}>
           <View style={{ flex: dati.partiteVinte, backgroundColor: colori.verde }} />
           <View style={{ flex: dati.partitePerse, backgroundColor: colori.rosso }} />
@@ -117,7 +118,7 @@ function Prestazioni({ partite, id, filtro, periodo }: {
         {valori.map(([nome, valore]) => (
           <Card key={nome} style={s.valore}>
             <Testo variante="nota" colore="testoTenue">{nome}</Testo>
-            <Testo variante="sottotitolo">{valore}</Testo>
+            <Testo variante="titolo" accessibilityRole="none">{valore}</Testo>
           </Card>
         ))}
       </View>
@@ -127,7 +128,7 @@ function Prestazioni({ partite, id, filtro, periodo }: {
           <View key={inizio.getTime()} style={s.punto}>
             <Testo variante="nota">{periodo === 'Mese' ? inizio.toLocaleDateString('it-IT') : mesi[inizio.getMonth()] + ' ' + inizio.getFullYear()}</Testo>
             <View style={s.scala}><View style={[s.segmento, { width: `${100 * statistiche.media / massimo}%` }]} /></View>
-            <Testo variante="bottone">{decimali(statistiche.media)}</Testo>
+            <Testo variante="bottone">{media(statistiche.media)}</Testo>
           </View>
         ))}
       </Card>
@@ -159,8 +160,8 @@ function Classifica({ partite, nomi, filtro }: Awaited<ReturnType<typeof leggi>>
         <Card key={giocatoreId}>
           <View style={s.riga}>
             <Testo variante="sottotitolo">{posizione} · {nomi.get(giocatoreId)}</Testo>
-            <Testo variante="sottotitolo" colore="primario">
-              {categoria.startsWith('percentuale') ? percentuale(valore) : categoria.startsWith('media') ? decimali(valore) : valore}
+            <Testo variante="titolo" accessibilityRole="none" colore="secondarioVivo">
+              {categoria.startsWith('percentuale') ? perc(valore) : categoria.startsWith('media') ? media(valore) : valore}
             </Testo>
           </View>
           <Testo variante="nota" colore="testoTenue">Partite · {n}</Testo>
@@ -173,8 +174,8 @@ function Classifica({ partite, nomi, filtro }: Awaited<ReturnType<typeof leggi>>
 const s = StyleSheet.create({
   barra: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden' },
   riga: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spazi.s },
-  valore: { flexBasis: 140, flexGrow: 1 },
+  valore: { flexBasis: 140, flexGrow: 1, gap: spazi.xs },
   punto: { flexDirection: 'row', alignItems: 'center', gap: spazi.s },
   scala: { flex: 1, backgroundColor: colori.superficieAlta, borderRadius: 4 },
-  segmento: { height: 8, backgroundColor: colori.secondario, borderRadius: 4 },
+  segmento: { height: 8, backgroundColor: colori.secondarioVivo, borderRadius: 4 },
 });

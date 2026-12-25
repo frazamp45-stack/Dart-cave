@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import type { PunteggioGiocatore } from '@dartcave/core';
-import { colori, caratteri, raggio, spazi, testoSu } from '@/ui/tema';
+import { decimali } from '@/ui/numeri';
+import { Testo } from '@/ui/Testo';
+import { colori, raggio, spazi, suScuro, testoSu, tipografia } from '@/ui/tema';
 
 export interface DatiScheda {
   id: string;
@@ -31,15 +33,15 @@ interface Props {
 export function SchedeGiocatori({ schede, attivoId, mostraSet, impulso, densita }: Props) {
   const compatte = schede.length > 2;
   return (
-    <View style={[stili.blocco, compatte && { flexWrap: 'wrap', gap: spazi.s }]}>
-      {schede.map((s, i) => (
+    <View style={[stili.blocco, compatte && { flexWrap: 'wrap' }]}>
+      {schede.map((s) => (
         <Scheda
           key={s.id}
           s={s}
-          angoli={compatte ? 'tutti' : schede.length === 1 ? 'tutti' : i === 0 ? 'sinistra' : 'destra'}
           attiva={s.id === attivoId}
           compatta={compatte}
           stretta={densita !== 'comoda'}
+          minima={compatte && densita === 'minima'}
           mostraSet={mostraSet}
           impulso={impulso?.id === s.id ? impulso.n : 0}
         />
@@ -48,16 +50,10 @@ export function SchedeGiocatori({ schede, attivoId, mostraSet, impulso, densita 
   );
 }
 
-type Angoli = 'tutti' | 'sinistra' | 'destra';
-const ANGOLI: Record<Angoli, object> = {
-  tutti: { borderRadius: raggio.card },
-  sinistra: { borderTopLeftRadius: raggio.card, borderBottomLeftRadius: raggio.card },
-  destra: { borderTopRightRadius: raggio.card, borderBottomRightRadius: raggio.card },
-};
-
-function Scheda({ s, angoli, attiva, compatta, stretta, mostraSet, impulso }: { s: DatiScheda; angoli: Angoli; attiva: boolean; compatta: boolean; stretta: boolean; mostraSet: boolean; impulso: number }) {
+function Scheda({ s, attiva, compatta, stretta, minima, mostraSet, impulso }: { s: DatiScheda; attiva: boolean; compatta: boolean; stretta: boolean; minima: boolean; mostraSet: boolean; impulso: number }) {
   // Chi tira ha la scheda piena di colore, gli altri una scheda scura con il proprio colore.
-  const testo = attiva ? testoSu(s.colore) : s.colore;
+  const colore = attiva ? testoSu(s.colore) : suScuro(s.colore);
+  const testo = attiva ? colore : colori.testo;
   const scala = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (!impulso) return;
@@ -65,89 +61,70 @@ function Scheda({ s, angoli, attiva, compatta, stretta, mostraSet, impulso }: { 
     Animated.spring(scala, { toValue: 1, friction: 4, useNativeDriver: true }).start();
   }, [impulso, scala]);
 
+  // In tanti su uno schermo basso: nome e punti su una riga sola, il resto si vede a fine partita.
+  if (minima) return (
+    <View style={[stili.scheda, stili.schedaMinima, { backgroundColor: attiva ? s.colore : colori.superficie }]}>
+      <Testo variante="sottotitolo" style={{ color: colore, flexShrink: 1 }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{s.nome}</Testo>
+      <Animated.Text maxFontSizeMultiplier={MASSIMO} style={[tipografia.titolo, { color: colore, transform: [{ scale: scala }] }]}>{s.rimanente}</Animated.Text>
+    </View>
+  );
+
   return (
     <View
       style={[
         stili.scheda,
-        ANGOLI[angoli],
-        attiva ? { backgroundColor: s.colore } : { backgroundColor: colori.superficie },
-        compatta && { flexBasis: '48%', flexGrow: 1 },
+        { backgroundColor: attiva ? s.colore : colori.superficie },
+        compatta && { flexBasis: '45%', flexGrow: 1 },
         stretta && stili.schedaStretta,
       ]}
     >
       <View style={stili.riga}>
-        <Text style={[stili.nome, { color: testo, fontSize: s.nome.length > 7 ? 20 : 24 }]} numberOfLines={1}>
-          {s.nome}
-        </Text>
-        <View style={stili.badge}>
-          <Text style={stili.badgeTesto}>{mostraSet ? `${s.punteggio.setVinti}·${s.punteggio.legVintiNelSet}` : s.punteggio.legVintiNelSet}</Text>
-        </View>
+        <Testo variante="sottotitolo" style={{ color: colore, flexShrink: 1 }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{s.nome}</Testo>
+        <Testo variante="sottotitolo" style={{ color: testo }} maxFontSizeMultiplier={MASSIMO}>
+          {mostraSet ? `${s.punteggio.setVinti}·${s.punteggio.legVintiNelSet}` : s.punteggio.legVintiNelSet}
+        </Testo>
       </View>
       <View style={stili.riga}>
-        <Animated.Text style={[stili.rimanente, { color: testo, fontSize: stretta ? (compatta ? 44 : 54) : compatta ? 64 : 92, transform: [{ scale: scala }] }]}>{s.rimanente}</Animated.Text>
-        {stretta && (
-          <View>
-            <Dato etichetta="Media" valore={s.media.toFixed(1)} colore={testo} />
-            <Dato etichetta="Ultimo" valore={s.ultimo ?? '–'} colore={testo} />
+        <Animated.Text maxFontSizeMultiplier={MASSIMO} style={[stretta || compatta ? stili.rimanentePiccolo : tipografia.punteggio, { color: colore, transform: [{ scale: scala }] }]}>
+          {s.rimanente}
+        </Animated.Text>
+        {(stretta || compatta) && (
+          <View style={{ flexShrink: 1 }}>
+            <Riga etichetta="Med." valore={decimali(s.media)} colore={testo} piccola />
+            <Riga etichetta="Ult." valore={s.ultimo ?? '–'} colore={testo} piccola />
           </View>
         )}
       </View>
       {!compatta && !stretta && (
-        <View style={stili.dati}>
-          <Riga etichetta="Media" valore={s.media.toFixed(1)} colore={testo} />
+        <View>
+          <Riga etichetta="Media" valore={decimali(s.media)} colore={testo} />
           <Riga etichetta="Ultimo" valore={s.ultimo ?? '–'} colore={testo} />
           <Riga etichetta="Freccette" valore={String(s.freccetteLeg)} colore={testo} />
         </View>
       )}
-      {compatta && !stretta && <Riga etichetta="Media" valore={s.media.toFixed(1)} colore={testo} />}
-      {attiva && <View style={[stili.punta, { borderTopColor: s.colore }]} />}
     </View>
   );
 }
 
-/** Come Riga ma piccola, per stare accanto al punteggio. */
-function Dato({ etichetta, valore, colore }: { etichetta: string; valore: string; colore: string }) {
-  return (
-    <Text style={[stili.dato, { color: colore }]} numberOfLines={1}>
-      {etichetta} <Text style={stili.datoValore}>{valore}</Text>
-    </Text>
-  );
-}
+/** Le schede hanno un'altezza calcolata: oltre questo ingrandimento i numeri uscirebbero. */
+const MASSIMO = 1.15;
 
-function Riga({ etichetta, valore, colore }: { etichetta: string; valore: string; colore: string }) {
+function Riga({ etichetta, valore, colore, piccola }: { etichetta: string; valore: string; colore: string; piccola?: boolean }) {
   return (
-    <View style={stili.riga}>
-      <Text style={[stili.etichetta, { color: colore }]}>{etichetta}</Text>
-      <Text style={[stili.valore, { color: colore }]}>{valore}</Text>
+    <View style={[stili.riga, piccola && { gap: spazi.xs }]}>
+      <Testo variante="nota" style={{ color: colore }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{etichetta}</Testo>
+      <Testo variante="sottotitolo" style={[{ color: colore }, stili.valore, piccola && stili.valorePiccolo]} maxFontSizeMultiplier={MASSIMO}>{valore}</Testo>
     </View>
   );
 }
 
 const stili = StyleSheet.create({
-  blocco: { flexDirection: 'row' },
-  scheda: { flex: 1, padding: spazi.m, paddingBottom: spazi.m + 4 },
-  schedaStretta: { paddingVertical: spazi.s, paddingBottom: spazi.s },
-  dato: { fontSize: 11, fontWeight: '600', textAlign: 'right' },
-  datoValore: { fontFamily: caratteri.numero, fontSize: 17 },
+  blocco: { flexDirection: 'row', gap: spazi.s },
+  scheda: { flex: 1, padding: spazi.m, borderRadius: raggio.card },
+  schedaMinima: { flexBasis: '45%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, paddingVertical: spazi.s, paddingHorizontal: spazi.sm },
+  schedaStretta: { paddingVertical: spazi.s, paddingHorizontal: spazi.sm },
   riga: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s },
-  nome: { fontFamily: caratteri.titolo, fontSize: 24, textTransform: 'uppercase', flexShrink: 1 },
-  badge: { backgroundColor: colori.sfondo, borderRadius: 8, minWidth: 34, paddingHorizontal: 8, paddingVertical: 2, alignItems: 'center' },
-  badgeTesto: { color: colori.testo, fontFamily: caratteri.numero, fontSize: 22 },
-  rimanente: { fontFamily: caratteri.titolo, lineHeight: undefined, marginVertical: -4 },
-  dati: { gap: 2 },
-  etichetta: { fontSize: 15, fontWeight: '600', opacity: 0.85 },
-  valore: { fontFamily: caratteri.numero, fontSize: 20 },
-  punta: {
-    position: 'absolute',
-    bottom: -12,
-    left: '50%',
-    marginLeft: -12,
-    width: 0,
-    height: 0,
-    borderLeftWidth: 12,
-    borderRightWidth: 12,
-    borderTopWidth: 12,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-  },
+  rimanentePiccolo: { ...tipografia.punteggio, fontSize: 52, lineHeight: 60 },
+  valore: { lineHeight: 24 },
+  valorePiccolo: { fontSize: 16, lineHeight: 20 },
 });

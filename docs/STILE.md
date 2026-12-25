@@ -1,45 +1,60 @@
 # Guida di stile
 
-## Da Target prendiamo solo il layout
+Lo stile è deciso con Fra (25 dicembre 2026): forma **Morbida**, palette **Brace**. Vale per ogni schermata, anche quelle nuove.
+Colori, caratteri, spazi e misure stanno solo in [`app/src/ui/tema.ts`](../app/src/ui/tema.ts): nelle schermate non si scrivono numeri o colori a mano.
 
-Fra ha mandato schermate di Target Dart Counter come **punto di partenza per la disposizione**, non da copiare: Dart Cave deve avere il suo stile.
-Niente loro logo, nome, icone, colori o caratteri.
+## Regole
 
-Idee di layout che ci piacciono:
-- contenuti in **card con angoli arrotondati**, le azioni principali come **card grandi** con titolo, una riga di descrizione e un'icona;
-- due card affiancate per le azioni più usate (es. Gioca / Statistiche);
-- avviso in evidenza in alto se c'è una **partita non terminata**;
-- statistiche con **barra vittorie/sconfitte**, numeri grandi, mini grafico, e un selettore **Mese / Anno / Sempre** con l'anno;
-- **barra di navigazione in basso** con icone.
+1. **Una sola azione principale** per schermata, piena del colore principale e ferma in basso (`Schermata azioni={…}`). Le altre sono neutre, affiancate sotto.
+2. **Niente parole tutte in maiuscolo.** Fa eccezione il marchio DART CAVE in Home.
+3. **Stessa testata ovunque** (`Testata`, `Intestazione`): freccia a sinistra, titolo al centro, eventuale riga piccola sotto.
+4. **Il colore di un giocatore è solo suo**: scheda, nome, turno, vittoria. Non si usa per i tasti dell'app.
+5. **Cancellare** è sempre scritto in rosso chiaro, chiede conferma in una finestra e lì il tasto pieno è quello che non cancella.
+6. I numeri hanno la **virgola** (`ui/numeri.ts`). Un dato che manca è «–».
 
-## Il nostro stile: "la caverna" (proposta, da confermare con Fra)
-
-Il nome Dart Cave suggerisce un'atmosfera: una grotta buia illuminata da torce. Quindi:
-- sfondo **grafite/pietra scura**, con un leggerissimo gradiente;
-- accento caldo **ambra "torcia"** per le cose importanti;
-- un secondo colore freddo **turchese "cristallo"** per contrasto;
-- verde e rosso solo per vittoria/sconfitta e bust.
+## Colori
 
 | Nome | Uso | Colore |
 |---|---|---|
-| `sfondo` | sfondo delle schermate | `#101114` |
-| `superficie` | card normali | `#1B1D22` |
-| `superficieAlta` | card dentro card, campi, selettori | `#262931` |
-| `testo` | testo principale | `#F5F2EB` |
-| `testoTenue` | testo secondario | `#9C9A94` |
-| `testoSuChiaro` | testo su card ambra o chiare | `#101114` |
-| `primario` | ambra "torcia": azione principale, tab attiva | `#FFB020` |
-| `secondario` | turchese "cristallo": seconda azione, grafici | `#2EC4B6` |
-| `verde` | vittorie, chiusure | `#3DDC84` |
-| `rosso` | sconfitte, bust | `#EF4444` |
+| `sfondo` | sfondo, sempre piatto | `#0F0C0A` |
+| `superficie` | card | `#1D1916` |
+| `superficieAlta` | tasti neutri, campi, scelte | `#2D2722` |
+| `linea` | separatori | `#3F3730` |
+| `testo` · `testoTenue` | testo · etichette e note | `#F7F3EC` · `#B3ABA4` |
+| `primario` | arancio bruciato: andare avanti | `#CC4400` |
+| `primarioVivo` | lo stesso, per testi e icone sullo sfondo | `#FF6A1F` |
+| `secondario` | petrolio: scelta attiva e statistiche | `#0B7A88` |
+| `secondarioVivo` | lo stesso, per testi, bordi e grafici | `#35BFD0` |
+| `verde` · `rosso` | vittoria · sconfitta e bust | `#35C978` · `#D3122F` |
+| `pericolo` | cancellare, errori | `#FF7A7A` |
 
-## Caratteri (proposta)
+- Giocatori: arancio, blu, oro, turchese, viola, verde, fucsia (`coloriGiocatori`). Sullo sfondo scuro si schiariscono con `suScuro`, sopra il loro colore si scrive con `testoSu`. I profili creati prima della 1.2.0 passano da soli alla stessa tinta, più intensa (`coloreAttuale`).
+- Il bersaglio ha sempre i colori veri: nero, crema, rosso e verde (`bersaglio`).
+- Le animazioni (`Gioco/Festa.tsx`) usano gli stessi colori e caratteri: colore del giocatore e crema, niente oro. Tempi, scala e movimenti sono quelli approvati da Fra.
 
-- Titoli e numeri grandi: **Barlow Condensed** (grassetto, gratuito su Google Fonts).
-  `npx expo install @expo-google-fonts/barlow-condensed expo-font`
-- Testo normale: **Inter** (`@expo-google-fonts/inter`) o quello di sistema.
+## Testi
+
+Tutti con `Testo`. **Archivo** per leggere e per i tasti, **Anton** per titoli e numeri (scelti da Fra). Sono dentro l'app, quindi uguali su Samsung e iPhone. Il peso sta nel nome del carattere: niente `fontWeight`.
+
+| Variante | Grandezza | Uso |
+|---|---|---|
+| `punteggio` | 78 | punti rimasti |
+| `enorme` | 54 | marchio, vincitore |
+| `titolo` | 25 | testata, numeri medi |
+| `sottotitolo` | 20 | titoli delle card |
+| `corpo` · `bottone` | 16 | testo · tasti |
+| `nota` · `etichetta` | 14 | descrizioni · nome di un gruppo |
+
+## Spazi e forme
+
+- Margine dello schermo 16. Distanze: **8** dentro un gruppo (`Gruppo`), **16** tra le card, **24** tra le sezioni.
+- Tasti, campi e scelte alti 52 con angoli 26. Card con angoli 20 e senza bordo.
+- **Tasti dei numeri** (`TastoRilievo`): in rilievo, crema e nero alternati partendo dall'1 crema. Con Doppio o Triplo prendono il colore degli anelli: verde i crema, rosso i neri. Si abbassano quando si premono.
+
+## Pezzi pronti in `app/src/ui/`
+
+`Schermata` e `Gruppo`, `Testata` e `Intestazione`, `Testo`, `Bottone`, `BottoneIcona`, `Collegamento`, `Fila`, `Card`, `CardAzione`, `Scelta`, `Campo`, `SceltaGiocatore`, `Pallino`, `Dialogo`, `TastoRilievo`.
 
 ## Da decidere con Fra
 
-- Ti piace l'idea "caverna" (ambra + turchese su grafite)? Altrimenti dai 2–3 colori che senti tuoi.
-- Logo e icona dell'app.
+- Icona dell'app (6.4).

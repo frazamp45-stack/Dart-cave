@@ -19,7 +19,7 @@ it('separa gli omonimi e le medie delle sole sfide reciproche', () => {
   expect(c.avversari).toHaveLength(2);
   expect(c.totale.partiteVinte).toBe(1);
   expect(c.dettaglio?.righe[0]).toEqual(['Vittorie', 0, 1]);
-  expect(c.dettaglio?.righe[2]).toEqual(['Media a 3', '60.00', '170.00']);
+  expect(c.dettaglio?.righe[2]).toEqual(['Media a 3', '60,00', '170,00']);
 });
 
 it('esclude locali, abbandonate, altri giocatori e altri punteggi', () => {

@@ -2,6 +2,7 @@ import type { Partita } from '@dartcave/core';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Card } from '@/ui/Card';
+import { decimali } from '@/ui/numeri';
 import { Scelta } from '@/ui/Scelta';
 import { Testo } from '@/ui/Testo';
 import { colori, spazi } from '@/ui/tema';
@@ -19,8 +20,8 @@ export function Confronto({ partite, utente }: { partite: Partita[]; utente: str
       <Scelta<Formato> titolo="Punteggio iniziale" opzioni={['Tutti', 501, 301, 170]} valore={formato} scegli={filtra} />
       {totale.partiteGiocate ? <>
         <Testo>{totale.partiteGiocate} concluse · {totale.partiteVinte} vinte · {totale.partitePerse} perse</Testo>
-        <Testo>Media {totale.media.toFixed(2)} · {totale.centottanta} volte 180</Testo>
-        <Testo>Miglior chiusura · {totale.chiusuraMigliore || '—'}</Testo>
+        <Testo>Media {decimali(totale.media, 2)} · {totale.centottanta} volte 180</Testo>
+        <Testo>Miglior chiusura · {totale.chiusuraMigliore || '–'}</Testo>
       </> : <Testo>{partite.length ? 'Nessuna sfida conclusa con questo punteggio.' : 'Concludi una sfida per vedere le statistiche.'}</Testo>}
     </Card>
     {dettaglio && <Card>
@@ -32,22 +33,22 @@ export function Confronto({ partite, utente }: { partite: Partita[]; utente: str
         }} />}
       <Testo variante="nota" colore="testoTenue">Solo le sfide contro {dettaglio.scelto.nome}</Testo>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Testo variante="bottone" colore="primario" style={{ flex: 1 }}>Tu</Testo>
-        <Testo variante="bottone" colore="secondario" style={{ flex: 2, textAlign: 'right' }}>{dettaglio.scelto.nome}</Testo>
+        <Testo variante="bottone" colore="secondarioVivo" style={{ flex: 1 }}>Tu</Testo>
+        <Testo variante="bottone" style={{ flex: 2, textAlign: 'right' }}>{dettaglio.scelto.nome}</Testo>
       </View>
       {dettaglio.righe.map(([voce, io, altro]) => (
         <View key={voce} style={{ flexDirection: 'row', alignItems: 'center', paddingTop: spazi.s,
-          borderTopWidth: 1, borderTopColor: colori.superficieAlta }}>
+          borderTopWidth: 1, borderTopColor: colori.linea }}>
           <Testo variante="bottone" style={{ flex: 1 }}>{io}</Testo>
           <Testo variante="nota" colore="testoTenue" style={{ flex: 1.6, textAlign: 'center' }}>{voce}</Testo>
           <Testo variante="bottone" style={{ flex: 1, textAlign: 'right' }}>{altro}</Testo>
         </View>
       ))}
-      <Testo variante="etichetta">Dalla più recente</Testo>
+      <Testo variante="etichetta" colore="testoTenue">Dalla più recente</Testo>
       <View style={{ flexDirection: 'row', gap: spazi.s }}>
-        {dettaglio.ultime.map((esito, i) => <Testo key={i} variante="bottone" colore="testoSuChiaro"
+        {dettaglio.ultime.map((esito, i) => <Testo key={i} variante="bottone" colore={esito === 'V' ? 'suSecondario' : 'testo'}
           accessibilityLabel={esito === 'V' ? 'Vittoria' : 'Sconfitta'}
-          style={{ backgroundColor: esito === 'V' ? colori.primario : colori.testoTenue,
+          style={{ backgroundColor: esito === 'V' ? colori.secondario : colori.superficieAlta,
             width: 36, lineHeight: 36, borderRadius: 18, overflow: 'hidden', textAlign: 'center' }}>{esito}</Testo>)}
       </View>
       <Testo variante="nota" colore="testoTenue">V = vinta · P = persa</Testo>

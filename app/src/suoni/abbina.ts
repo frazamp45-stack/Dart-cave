@@ -1,19 +1,20 @@
 /**
- * Abbina i file del presentatore al loro posto guardando solo il nome del
+ * Abbina gli audio al loro posto guardando solo il nome del
  * file, così si caricano tutti insieme: «benvenuto.m4a», «game-on.m4a»,
- * «nome-francesco.m4a», «inizia-francesco.m4a»...
+ * «nome-francesco.m4a», «inizia-francesco.m4a», «freccetta.mp3»...
  */
-export type EventoPresentatore = 'presentazione' | 'primoSfidante' | 'avversario' | 'ancora' | 'precedenti' | 'gameOn';
+export type EventoAbbinato = 'presentazione' | 'primoSfidante' | 'avversario' | 'ancora' | 'precedenti' | 'gameOn' | 'tasto';
 
-export type Abbinamento = { tipo: 'evento'; evento: EventoPresentatore } | { tipo: 'voce'; chi: string; quale: 'nome' | 'inizia' };
+export type Abbinamento = { tipo: 'evento'; evento: EventoAbbinato } | { tipo: 'voce'; chi: string; quale: 'nome' | 'inizia' };
 
-const EVENTI: Record<string, EventoPresentatore> = {
+const EVENTI: Record<string, EventoAbbinato> = {
   benvenuto: 'presentazione',
   'primo-sfidante': 'primoSfidante',
   avversario: 'avversario',
   ancora: 'ancora',
   precedenti: 'precedenti',
   'game-on': 'gameOn',
+  freccetta: 'tasto',
 };
 
 /** Nome senza accenti, maiuscole e spazi: «Nicolò B» e «nicolo-b» sono uguali. */

@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import type { Stanza } from '../../../../online/gioco';
 import { client } from '@/online/client';
 import { Bottone } from '@/ui/Bottone';
-import { Card } from '@/ui/Card';
+import { CardAzione } from '@/ui/Card';
 import { Scelta } from '@/ui/Scelta';
+import { Gruppo } from '@/ui/Schermata';
+import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
+import { colori } from '@/ui/tema';
 import { dimensione, filtri, pagina, sintesi, type Cursore, type Filtro } from './pagine';
 import { Riepilogo } from '../FinePartita/Riepilogo';
 
@@ -52,32 +55,26 @@ export function Archivio({ utente, chiudi, azioneRivincita }: Props) {
   }
 
   if (scelta) return <>
-    <Bottone variante="neutro" testo="Torna allo storico online" onPress={() => apri(undefined)} />
+    <Intestazione titolo="Riepilogo" onIndietro={() => apri(undefined)} />
     <Riepilogo partita={scelta.partita!} />
     {azioneRivincita(scelta)}
   </>;
 
   return <>
-    <Testo variante="titolo">Storico online</Testo>
-    <Bottone variante="neutro" testo="Torna al profilo" onPress={chiudi} />
+    <Intestazione titolo="Storico online" onIndietro={chiudi} />
     <Scelta<Filtro> titolo="Risultato" opzioni={filtri} valore={filtro} scegli={v => { filtra(v); cambia([]); }} />
-    <Testo variante="nota" colore="testoTenue">Pagina {passi.length + 1} · Dalla più recente</Testo>
-    {dati === undefined ? <ActivityIndicator /> : dati === null ? <>
-      <Testo accessibilityRole="alert">Storico non disponibile.</Testo>
+    {dati === undefined ? <ActivityIndicator color={colori.primarioVivo} /> : dati === null ? <>
+      <Testo accessibilityRole="alert" colore="pericolo">Storico non disponibile.</Testo>
       <Bottone testo="Riprova" onPress={() => cambia([...passi])} />
-    </> : !dati.partite.length ? <Testo>Nessuna sfida con questo risultato.</Testo> :
-      dati.partite.map(s => {
-        const { esito, rivale } = sintesi(s, utente);
-        return <Pressable key={s.id} accessibilityRole="button" onPress={() => apri(s)}>
-          <Card>
-            <Testo variante="etichetta" colore={esito === 'Vinta' ? 'secondario' : 'testoTenue'}>{esito} · {s.punti}</Testo>
-            <Testo variante="sottotitolo">{rivale}</Testo>
-            <Testo variante="nota">{new Date(s.aggiornata).toLocaleString('it-IT')}</Testo>
-            <Testo colore="primario">Apri riepilogo →</Testo>
-          </Card>
-        </Pressable>;
-      })}
-    {dati?.dopo && <Bottone testo="Sfide precedenti" onPress={() => cambia([...passi, dati.dopo!])} />}
+    </> : <Gruppo titolo={`Pagina ${passi.length + 1} · Dalla più recente`}>
+      {!dati.partite.length ? <Testo>Nessuna sfida con questo risultato.</Testo> :
+        dati.partite.map(s => {
+          const { esito, rivale } = sintesi(s, utente);
+          return <CardAzione key={s.id} titolo={rivale} onPress={() => apri(s)}
+            descrizione={`${esito} · ${s.punti} · ${new Date(s.aggiornata).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })}`} />;
+        })}
+    </Gruppo>}
+    {dati?.dopo && <Bottone variante="neutro" testo="Sfide precedenti" onPress={() => cambia([...passi, dati.dopo!])} />}
     {!!passi.length && <Bottone variante="neutro" testo="Sfide più recenti" onPress={() => cambia(passi.slice(0, -1))} />}
   </>;
 }

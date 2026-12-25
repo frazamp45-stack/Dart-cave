@@ -2,18 +2,18 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import {
-  BarlowCondensed_600SemiBold,
-  BarlowCondensed_700Bold,
-  BarlowCondensed_800ExtraBold,
-  useFonts,
-} from '@expo-google-fonts/barlow-condensed';
-import { colori, caratteri } from '@/ui/tema';
+import { Anton_400Regular } from '@expo-google-fonts/anton/400Regular';
+import { Archivo_400Regular } from '@expo-google-fonts/archivo/400Regular';
+import { Archivo_600SemiBold } from '@expo-google-fonts/archivo/600SemiBold';
+import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold';
+import { useFonts } from '@expo-google-fonts/archivo/useFonts';
+import { testataRotta } from '@/ui/Testata';
+import { colori } from '@/ui/tema';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function Layout() {
-  const [caricati, errore] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold });
+  const [caricati, errore] = useFonts({ Anton_400Regular, Archivo_400Regular, Archivo_600SemiBold, Archivo_700Bold });
 
   useEffect(() => {
     if (caricati || errore) void SplashScreen.hideAsync();
@@ -26,25 +26,23 @@ export default function Layout() {
       <StatusBar style="light" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colori.sfondo },
-          headerTintColor: colori.testo,
-          headerTitleStyle: { fontFamily: caratteri.titolo, fontSize: 26 },
-          headerTitleAlign: 'center',
-          headerShadowVisible: false,
+          header: testataRotta,
           contentStyle: { backgroundColor: colori.sfondo },
         }}
       >
-        <Stack.Screen name="index" options={{ title: 'DART CAVE' }} />
-        <Stack.Screen name="giocatori" options={{ title: 'GIOCATORI' }} />
-        <Stack.Screen name="nuova-partita" options={{ title: 'NUOVA PARTITA' }} />
-        <Stack.Screen name="gioco" options={{ title: 'PARTITA', headerBackVisible: false }} />
-        <Stack.Screen name="fine-partita" options={{ title: 'FINE PARTITA', headerBackVisible: false }} />
-        <Stack.Screen name="storico" options={{ title: 'STORICO' }} />
-        <Stack.Screen name="statistiche" options={{ title: 'STATISTICHE' }} />
-        <Stack.Screen name="aggiornamenti" options={{ title: "AGGIORNAMENTI" }} />
-        <Stack.Screen name="online" options={{ title: 'ONLINE' }} />
-        <Stack.Screen name="online-partita" options={{ title: 'PARTITA', headerBackVisible: false }} />
-        <Stack.Screen name="wrapped" options={{ title: 'WRAPPED' }} />
+        <Stack.Screen name="index" options={{ title: 'Dart Cave', headerShown: false }} />
+        <Stack.Screen name="giocatori" options={{ title: 'Giocatori' }} />
+        <Stack.Screen name="nuova-partita" options={{ title: 'Nuova partita' }} />
+        <Stack.Screen name="gioco" options={{ title: 'Partita' }} />
+        <Stack.Screen name="fine-partita" options={{ title: 'Fine partita' }} />
+        <Stack.Screen name="storico" options={{ title: 'Storico' }} />
+        <Stack.Screen name="statistiche" options={{ title: 'Statistiche' }} />
+        <Stack.Screen name="aggiornamenti" options={{ title: 'Aggiornamenti' }} />
+        <Stack.Screen name="online" options={{ title: 'Online' }} />
+        <Stack.Screen name="online-partita" options={{ title: 'Partita' }} />
+        <Stack.Screen name="suoni" options={{ title: 'Suoni' }} />
+        <Stack.Screen name="anteprima-feste" options={{ title: 'Animazioni' }} />
+        <Stack.Screen name="wrapped" options={{ title: 'Wrapped' }} />
       </Stack>
     </>
   );

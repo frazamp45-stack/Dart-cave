@@ -41,13 +41,12 @@ export default function Aggiornamenti() {
     <Schermata>
       <AggiornamentoPronto />
       <Card>
-        <Testo variante="sottotitolo">Aggiornamenti</Testo>
-        <Testo>Versione {VERSIONE}</Testo>
+        <Testo variante="sottotitolo">Versione {VERSIONE}</Testo>
         {abilitati ? <>
-          <Testo>Canale {Updates.channel ?? '—'}</Testo>
-          <Testo selectable>Runtime {Updates.runtimeVersion ?? '—'}</Testo>
+          <Testo>Canale {Updates.channel ?? '–'}</Testo>
+          <Testo selectable>Runtime {Updates.runtimeVersion ?? '–'}</Testo>
           <Testo selectable>{Updates.isEmbeddedLaunch ? 'Versione inclusa nell’installazione' :
-            'Aggiornamento ' + (Updates.updateId ?? '—')}</Testo>
+            'Aggiornamento ' + (Updates.updateId ?? '–')}</Testo>
           <Bottone testo={attesa ? 'Verifica in corso…' : 'Verifica aggiornamenti'} disabled={attesa} onPress={verifica} />
           {!!avviso && <Testo accessibilityLiveRegion="polite">{avviso}</Testo>}
         </> : <Testo>Gli aggiornamenti OTA sono disponibili nelle build collegate a Expo.</Testo>}

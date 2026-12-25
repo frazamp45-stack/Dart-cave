@@ -42,7 +42,7 @@ _Ultimo aggiornamento: 25 dicembre 2026_
 - **C3** Schermata di gioco (totale o freccetta per freccetta)
 - **C4** Riepilogo di fine partita
 - **C5** Statistiche globali, per anno e contro ogni avversario (calcolo)
-- **M1** Componenti grafici riutilizzabili con il tema provvisorio La Caverna (F2 da confermare)
+- **M1** Componenti grafici riutilizzabili con il tema scelto da Fra (`docs/STILE.md`)
 - **M2** Salvataggio locale di giocatori e partite con SQLite (`app/src/storage/`)
 - **M3** Home con ripresa delle partite locali, ultimo riepilogo e navigazione
 - **M4** Profili locali
@@ -57,6 +57,7 @@ _Ultimo aggiornamento: 25 dicembre 2026_
 
 ### 🔨 In corso
 - 🤖 Versione 1.1.0: online con il tavolo della partita locale, due schede, numero di versione
+- 🤖 Versione 1.2.0: stesso stile su tutte le schermate, palette Brace, tasti dei numeri in rilievo, suono della freccetta sui tasti
 
 ### 📋 Da fare
 Scaletta completa, con chi fa cosa: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).

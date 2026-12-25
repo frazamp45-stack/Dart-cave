@@ -1,29 +1,31 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { annullaUltimaFreccetta, creaPartita, finitaPerResa, nuovoId, type Partita } from '@dartcave/core';
 import { caricaPartita, salvaPartita } from '@/storage';
 import { salvaVisita } from '@/storage/ripresa';
-import { colori, spazi } from '@/ui/tema';
-import { Tasto } from '../Gioco/Tasto';
+import { Bottone, Fila } from '@/ui/Bottone';
+import { Schermata } from '@/ui/Schermata';
+import { Testo } from '@/ui/Testo';
 import { Riepilogo } from './Riepilogo';
 
 /** Riepilogo a fine partita (compito C4). Si apre con il parametro `id`. */
 export default function FinePartitaSchermata() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [partita, setPartita] = useState<Partita>();
+  const [cercata, setCercata] = useState(false);
 
   useEffect(() => {
-    if (id) void caricaPartita(id).then(setPartita);
+    if (!id) return setCercata(true);
+    void caricaPartita(id).then(setPartita).finally(() => setCercata(true));
   }, [id]);
+
+  const home = () => router.dismissTo('/');
 
   if (!partita) {
     return (
-      <View style={stili.schermo}>
-        <Text style={stili.tenue}>Partita non trovata</Text>
-        <Tasto testo="HOME" tipo="primario" onPress={() => router.dismissTo('/')} style={{ flex: 0, minWidth: 200 }} />
-      </View>
+      <Schermata azioni={<Bottone testo="Home" icona="home" onPress={home} />}>
+        {cercata && <Testo colore="testoTenue">Partita non trovata</Testo>}
+      </Schermata>
     );
   }
 
@@ -47,25 +49,16 @@ export default function FinePartitaSchermata() {
   }
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colori.sfondo }}>
-      <ScrollView contentContainerStyle={stili.contenuto}>
-        <Riepilogo partita={partita} />
-
-        <View style={stili.bottoni}>
-          <Tasto testo="RIVINCITA" tipo="primario" piccolo onPress={rivincita} />
-          <Tasto testo="HOME" tipo="secondario" piccolo onPress={() => router.dismissTo('/')} />
-        </View>
+    <Schermata azioni={<>
+      <Bottone testo="Rivincita" icona="rotate-cw" onPress={rivincita} />
+      <Fila>
         {partita.stato === 'finita' && partita.origine === 'locale' && (
-          <Tasto testo={finitaPerResa(partita) ? '↶ RIAPRI LA PARTITA' : '↶ CORREGGI ULTIMO TIRO'} tipo="secondario" piccolo onPress={correggi} style={{ flex: 0 }} />
+          <Bottone testo={finitaPerResa(partita) ? 'Riapri partita' : 'Correggi tiro'} icona="corner-up-left" variante="neutro" affiancato onPress={correggi} />
         )}
-      </ScrollView>
-    </SafeAreaView>
+        <Bottone testo="Home" icona="home" variante="neutro" affiancato onPress={home} />
+      </Fila>
+    </>}>
+      <Riepilogo partita={partita} />
+    </Schermata>
   );
 }
-
-const stili = StyleSheet.create({
-  schermo: { flex: 1, backgroundColor: colori.sfondo, alignItems: 'center', justifyContent: 'center', gap: spazi.m },
-  tenue: { color: colori.testoTenue },
-  contenuto: { padding: spazi.l, gap: spazi.l, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  bottoni: { flexDirection: 'row', gap: spazi.s },
-});

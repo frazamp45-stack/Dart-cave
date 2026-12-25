@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Stack } from 'expo-router';
 import {
   eChiudibile,
   eDoppio,
@@ -18,10 +17,12 @@ import {
   type Partita,
 } from '@dartcave/core';
 import { mediaTreFreccette, turniPartita } from '@dartcave/stats';
-import { caratteri, colori, raggio, spazi } from '@/ui/tema';
+import { Intestazione } from '@/ui/Testata';
+import { Testo } from '@/ui/Testo';
+import { colori, raggio, spazi, suScuro, tipografia } from '@/ui/tema';
 import { Avviso, type DatiAvviso } from './Avviso';
 import { DomandaChiusura, type RispostaChiusura } from './DomandaChiusura';
-import { useEffetti } from './effetti';
+import { useEffetti, useSuonoTasto } from './effetti';
 import { DURATE, Festa, livelloFesta, type LivelloFesta } from './Festa';
 import { SchedeGiocatori, type DatiScheda, type Densita } from './SchedeGiocatori';
 import { Tastiera, type Modo } from './Tastiera';
@@ -46,7 +47,7 @@ interface Props {
   mostraIntestazione?: boolean;
   /** Online: chi usa questo telefono. Quando tocca all'altro la tastiera lascia il posto all'attesa. */
   mioId?: string;
-  /** Online: l'ultima freccetta si conferma con INVIA, perché dopo non si torna indietro. */
+  /** Online: l'ultima freccetta si conferma con Invia, perché dopo non si torna indietro. */
   conferma?: boolean;
   /** Online: perché ora non si può inviare (es. senza rete). */
   bloccato?: string;
@@ -71,9 +72,12 @@ export function Tavolo(props: Props) {
   const ultimoInvio = useRef(0);
   const { width } = useWindowDimensions();
   const effetti = useEffetti();
+  const colpo = useSuonoTasto();
   // Quanto spazio c'è davvero: sugli schermi più bassi schede e tasti si stringono.
   const [altezza, setAltezza] = useState(0);
-  const densita: Densita = altezza >= 750 || altezza === 0 ? 'comoda' : altezza >= 560 ? 'compatta' : 'minima';
+  const righeSchede = Math.ceil(partita.giocatori.length / 2);
+  const densita: Densita = altezza >= (righeSchede > 1 ? 580 + righeSchede * 100 : 660) || altezza === 0 ? 'comoda'
+    : altezza >= 460 + righeSchede * 100 ? 'compatta' : 'minima';
 
   const finita = partita.stato !== 'in_corso';
   const stato = statoPartita(partita);
@@ -87,7 +91,7 @@ export function Tavolo(props: Props) {
   const coloreAttivo = coloreDi(attivoId);
   const turni = turniPartita(partita);
   const sommaFreccette = freccette.reduce((n, f) => n + valoreFreccetta(f), 0);
-  // Con la conferma le freccette restano sul tavolo finché non si tocca INVIA.
+  // Con la conferma le freccette restano sul tavolo finché non si tocca Invia.
   const dopoFreccette = attivo.rimanente - sommaFreccette;
   const daConfermare = conferma && !finita && !inAttesa && modo === 'freccette' && freccette.length > 0 && turnoCompleto(freccette, attivo.rimanente);
   const sballo = daConfermare && (dopoFreccette < 0 || dopoFreccette === 1 || (dopoFreccette === 0 && !eDoppio(freccette[freccette.length - 1])));
@@ -104,7 +108,7 @@ export function Tavolo(props: Props) {
       colore: coloreDi(g.id),
       punteggio: p,
       media: mediaTreFreccette(turni.filter((t) => t.giocatoreId === g.id)),
-      ultimo: ultimo ? (ultimo.bust ? 'BUST' : String(ultimo.punteggio)) : undefined,
+      ultimo: ultimo ? (ultimo.bust ? 'Bust' : String(ultimo.punteggio)) : undefined,
       freccetteLeg: suoi.reduce((n, t) => n + t.freccetteLanciate, 0),
       rimanente: g.id === attivoId ? rimanenteAttivo : p.rimanente,
     };
@@ -135,9 +139,9 @@ export function Tavolo(props: Props) {
       effetti(livello);
       setAvviso(
         nuovo.bust
-          ? { titolo: 'BUST!', testo: `${nome} resta a ${nuovo.rimanentePrima}`, colore: colori.rosso, n }
+          ? { titolo: 'Bust!', testo: `${nome} resta a ${nuovo.rimanentePrima}`, colore: colori.rosso, n }
           : nuovo.chiusura && !livello && partita.stato === 'in_corso'
-            ? { titolo: `${nuovoSet ? 'SET' : 'LEG'} A ${nome.toUpperCase()}!`, testo: `Chiusura ${nuovo.punteggio}`, colore, n }
+            ? { titolo: `${nuovoSet ? 'Set' : 'Leg'} a ${nome}!`, testo: `Chiusura ${nuovo.punteggio}`, colore, n }
             : null,
       );
     }
@@ -210,59 +214,47 @@ export function Tavolo(props: Props) {
     invia({ tipo: 'totale', punteggio: 0, freccetteAlDoppio: 3 });
   }
 
-  const testoTurno = (
-    finita ? (partita.vincitoreId ? `VINCE ${nomeAttivo}!` : 'PARTITA ABBANDONATA')
-      : daConfermare ? (sballo ? 'BUST: CONFERMI?' : 'CONTROLLA E INVIA')
-        : attivoId === mioId ? 'TOCCA A TE!' : `TOCCA A ${nomeAttivo}!`
-  ).toUpperCase();
+  const testoTurno = finita ? (partita.vincitoreId ? `Vince ${nomeAttivo}!` : 'Partita abbandonata')
+    : daConfermare ? (sballo ? 'Bust: confermi?' : 'Controlla e invia')
+      : attivoId === mioId ? 'Tocca a te!' : `Tocca a ${nomeAttivo}!`;
   // La scritta si stringe quanto basta per non tagliare il nome accanto al suggerimento.
   const spazioChiusura = chiusura ? chiusura.map(etichettaFreccetta).join(' ').length * 9 + 40 : 0;
   const spazioTurno = Math.min(width, 640) - spazi.m * 2 - spazioChiusura;
-  const corpoTurno = Math.min(densita !== 'comoda' ? 28 : 38, Math.floor(spazioTurno / (testoTurno.length * 0.46)));
+  const corpoTurno = Math.min(tipografia.titolo.fontSize, Math.floor(spazioTurno / (testoTurno.length * 0.46)));
 
   const imp = partita.impostazioni;
-  const formato = imp.setPerPartita > 1 ? `PRIMO A ${imp.setPerPartita} SET` : imp.formatoScelto === 'alMeglioDi' ? `AL MEGLIO DI ${imp.legPerSet * 2 - 1} LEG` : `PRIMO A ${imp.legPerSet} LEG`;
-  const dettaglio = [String(imp.punteggioIniziale), imp.setPerPartita > 1 ? `SET ${stato.numeroSet}` : null, `LEG ${stato.numeroLeg}`].filter(Boolean).join(' · ');
+  const formato = imp.setPerPartita > 1 ? `Primo a ${imp.setPerPartita} set` : imp.formatoScelto === 'alMeglioDi' ? `Al meglio di ${imp.legPerSet * 2 - 1} leg` : `Primo a ${imp.legPerSet} leg`;
+  const dettaglio = [String(imp.punteggioIniziale), imp.setPerPartita > 1 ? `Set ${stato.numeroSet}` : null, `Leg ${stato.numeroLeg}`].filter(Boolean).join(' · ');
 
   const ultimo = turni.at(-1);
 
   return (
     <SafeAreaView edges={['bottom']} style={stili.schermo}>
-      <Stack.Screen options={{
-          title: formato,
-          headerShown: mostraIntestazione,
-          headerBackVisible: false,
-          headerLeft: () => (
-            <Pressable accessibilityRole="button" accessibilityLabel="Esci dalla partita" hitSlop={12} onPress={onEsci} style={stili.esci}>
-              <Text style={stili.esciTesto}>‹ ESCI</Text>
-            </Pressable>
-          ),
-        }} />
-      <View style={[stili.colonna, densita !== 'comoda' && { gap: spazi.s }]} onLayout={(e) => setAltezza(e.nativeEvent.layout.height)}>
-        <View style={{ gap: densita === 'comoda' ? spazi.m : spazi.s }}>
-          {densita !== 'minima' && <Text style={stili.dettaglio}>{dettaglio}</Text>}
+      <Intestazione titolo={formato} sotto={dettaglio} mostra={mostraIntestazione} onIndietro={onEsci} etichettaIndietro="Esci dalla partita" />
+      <View style={stili.colonna} onLayout={(e) => setAltezza(e.nativeEvent.layout.height)}>
+        <View style={{ gap: spazi.s }}>
           <SchedeGiocatori densita={densita} schede={schede} attivoId={attivoId} mostraSet={imp.setPerPartita > 1} impulso={impulso} />
           <View style={stili.turno}>
-            <Text style={[stili.tocca, { color: coloreAttivo, fontSize: corpoTurno }]} numberOfLines={1} adjustsFontSizeToFit>
+            <Testo variante="titolo" accessibilityRole="none" style={[stili.tocca, { color: suScuro(coloreAttivo), fontSize: corpoTurno }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.15}>
               {testoTurno}
-            </Text>
+            </Testo>
             {chiusura && (
-              <View style={[stili.chiusura, { borderColor: coloreAttivo }]}>
-                <Text style={stili.chiusuraTesto}>{chiusura.map(etichettaFreccetta).join(' ')}</Text>
+              <View style={[stili.chiusura, { borderColor: suScuro(coloreAttivo) }]}>
+                <Testo variante="sottotitolo" maxFontSizeMultiplier={1.15}>{chiusura.map(etichettaFreccetta).join(' ')}</Testo>
               </View>
             )}
           </View>
-          {!!(bloccato ?? nota) && <Text accessibilityRole="alert" style={stili.nota}>{bloccato ?? nota}</Text>}
+          {!!(bloccato ?? nota) && <Testo variante="etichetta" accessibilityRole="alert" colore="pericolo" style={stili.centro}>{bloccato ?? nota}</Testo>}
         </View>
 
         {inAttesa ? (
           <View style={stili.attesa} accessibilityLiveRegion="polite">
             {ultimo ? <>
-              <Text style={stili.attesaTesto}>{ultimo.giocatoreId === mioId ? 'IL TUO ULTIMO TIRO' : `ULTIMO TIRO DI ${partita.giocatori.find((g) => g.id === ultimo.giocatoreId)!.nome.toUpperCase()}`}</Text>
-              <Text style={[stili.attesaNumero, { color: ultimo.bust ? colori.rosso : colori.testo }]}>{ultimo.bust ? 'BUST' : ultimo.punteggio}</Text>
-              {ultimo.freccette && <Text style={stili.attesaFreccette}>{ultimo.freccette.map((f) => (f.settore === 0 ? '0' : etichettaFreccetta(f))).join('  ')}</Text>}
+              <Testo colore="testoTenue">{ultimo.giocatoreId === mioId ? 'Il tuo ultimo tiro' : `Ultimo tiro di ${partita.giocatori.find((g) => g.id === ultimo.giocatoreId)!.nome}`}</Testo>
+              <Testo variante="punteggio" colore={ultimo.bust ? 'pericolo' : 'testo'}>{ultimo.bust ? 'Bust' : ultimo.punteggio}</Testo>
+              {ultimo.freccette && <Testo variante="titolo" accessibilityRole="none">{ultimo.freccette.map((f) => (f.settore === 0 ? '0' : etichettaFreccetta(f))).join('  ')}</Testo>}
             </> : null}
-            <Text style={stili.attesaTesto}>Aspetta il tiro di {nomeAttivo}</Text>
+            <Testo colore="testoTenue" style={stili.centro}>Aspetta il tiro di {nomeAttivo}</Testo>
           </View>
         ) : (
           <Tastiera
@@ -275,6 +267,7 @@ export function Tavolo(props: Props) {
             }}
             colore={coloreAttivo}
             freccette={freccette}
+            onColpo={colpo}
             onFreccetta={aggiungiFreccetta}
             valore={valore}
             onCambiaValore={(v) => {
@@ -299,7 +292,7 @@ export function Tavolo(props: Props) {
           />
         )}
       </View>
-      {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={festa.colore} freccette={festa.freccette} numeroFreccette={festa.numeroFreccette} onFine={() => setFesta(null)} />}
+      {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={suScuro(festa.colore)} freccette={festa.freccette} numeroFreccette={festa.numeroFreccette} onFine={() => setFesta(null)} />}
       {avviso && <Avviso key={avviso.n} {...avviso} onFine={() => setAvviso(null)} />}
       {domanda && !inAttesa && <DomandaChiusura prima={domanda.prima} punteggio={domanda.punteggio} minimo={domanda.minimo} onRisposta={rispondi} onChiudi={() => setDomanda(null)} />}
     </SafeAreaView>
@@ -308,17 +301,10 @@ export function Tavolo(props: Props) {
 
 const stili = StyleSheet.create({
   schermo: { flex: 1, backgroundColor: colori.sfondo },
-  colonna: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: spazi.m, paddingTop: spazi.s, gap: spazi.m, justifyContent: 'space-between' },
-  esci: { paddingHorizontal: spazi.m, paddingVertical: spazi.s },
-  esciTesto: { color: colori.testo, fontFamily: caratteri.medio, fontSize: 20 },
-  nota: { color: colori.primario, fontFamily: caratteri.medio, fontSize: 18, textAlign: 'center' },
+  colonna: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: spazi.m, paddingBottom: spazi.s, gap: spazi.s, justifyContent: 'space-between' },
   attesa: { flex: 1, maxHeight: 400, alignItems: 'center', justifyContent: 'center', gap: spazi.s, backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.m },
-  attesaTesto: { color: colori.testoTenue, fontFamily: caratteri.medio, fontSize: 22, textAlign: 'center' },
-  attesaNumero: { fontFamily: caratteri.titolo, fontSize: 96, lineHeight: 104 },
-  attesaFreccette: { color: colori.testo, fontFamily: caratteri.numero, fontSize: 28, marginBottom: spazi.m },
-  dettaglio: { color: colori.testoTenue, fontFamily: caratteri.medio, fontSize: 18, textAlign: 'center', letterSpacing: 1, marginBottom: -spazi.s },
-  turno: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, marginTop: spazi.s },
-  tocca: { fontFamily: caratteri.titolo, fontSize: 38, flexShrink: 1 },
-  chiusura: { borderWidth: 2, borderRadius: raggio.bottone, paddingHorizontal: 12, paddingVertical: 2 },
-  chiusuraTesto: { color: colori.testo, fontFamily: caratteri.numero, fontSize: 22 },
+  turno: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, minHeight: 40 },
+  tocca: { flexShrink: 1 },
+  chiusura: { borderWidth: 2, borderRadius: raggio.bottone, paddingHorizontal: spazi.sm, paddingVertical: 2 },
+  centro: { textAlign: 'center' },
 });

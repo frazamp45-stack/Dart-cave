@@ -1,11 +1,10 @@
 import type { Partita } from '@dartcave/core';
 import { useState } from 'react';
-import { StyleSheet, TextInput } from 'react-native';
 import { eliminaTutteLePartite } from '@/storage';
 import { Bottone } from '@/ui/Bottone';
+import { Campo } from '@/ui/Campo';
 import { Card } from '@/ui/Card';
 import { Testo } from '@/ui/Testo';
-import { colori, raggio, spazi } from '@/ui/tema';
 
 const PAROLA = 'AZZERA';
 
@@ -36,7 +35,7 @@ export function Azzera({ partite, onAzzerate }: { partite: Partita[]; onAzzerate
     }
   }
 
-  if (!aperto) return <Bottone testo="Azzera statistiche" icona="trash-2" variante="neutro" onPress={() => apri(true)} />;
+  if (!aperto) return <Bottone testo="Azzera statistiche" icona="trash-2" variante="pericolo" onPress={() => apri(true)} />;
   return (
     <Card>
       <Testo variante="sottotitolo">Azzerare tutto?</Testo>
@@ -46,16 +45,11 @@ export function Azzera({ partite, onAzzerate }: { partite: Partita[]; onAzzerate
         {inCorso > 0 ? `, ${partite.length === inCorso ? 'anche se in corso' : 'comprese quelle in corso'}` : ''}.
       </Testo>
       <Testo colore="testoTenue">Giocatori e audio restano. Le sfide online non cambiano.</Testo>
-      <Testo variante="nota">Per confermare scrivi {PAROLA}</Testo>
-      <TextInput accessibilityLabel={`Scrivi ${PAROLA}`} placeholder={PAROLA} placeholderTextColor={colori.testoTenue}
-        autoCapitalize="characters" autoCorrect={false} style={s.campo} value={testo} editable={!occupato} onChangeText={scrivi} />
-      {errore && <Testo accessibilityRole="alert">Operazione non riuscita. Riprova.</Testo>}
-      <Bottone testo="Cancella tutte le partite" icona="trash-2" disabled={occupato || testo.trim().toUpperCase() !== PAROLA} onPress={azzera} />
+      <Campo titolo={`Per confermare scrivi ${PAROLA}`} accessibilityLabel={`Scrivi ${PAROLA}`} placeholder={PAROLA}
+        autoCapitalize="characters" autoCorrect={false} value={testo} editable={!occupato} onChangeText={scrivi} />
+      {errore && <Testo accessibilityRole="alert" colore="pericolo">Operazione non riuscita. Riprova.</Testo>}
+      <Bottone testo="Cancella tutte le partite" icona="trash-2" variante="pericolo" disabled={occupato || testo.trim().toUpperCase() !== PAROLA} onPress={azzera} />
       <Bottone testo="Annulla" variante="neutro" disabled={occupato} onPress={chiudi} />
     </Card>
   );
 }
-
-const s = StyleSheet.create({
-  campo: { minHeight: 50, color: colori.testo, backgroundColor: colori.superficieAlta, borderRadius: raggio.icona, padding: spazi.sm, fontSize: 17 },
-});
