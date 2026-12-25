@@ -179,11 +179,11 @@ function TastieraTotale({ valore, onColpo, onCambiaValore, onAnnulla, puoAnnulla
 }
 
 const stili = StyleSheet.create({
-  // Riempie lo spazio che resta: le file di tasti si stringono fino a 34 punti.
-  contenitore: { gap: spazi.s, flex: 1, maxHeight: 480 },
+  // Riempie lo spazio che resta: le file di tasti crescono con lo schermo, mai sotto i 34 punti.
+  contenitore: { gap: spazi.s, flex: 1 },
   tasti: { flex: 1, gap: 6 },
   riga: { flexDirection: 'row', gap: 6 },
-  fila: { flex: 1, minHeight: 34, maxHeight: 76 },
+  fila: { flex: 1, minHeight: 34 },
   filaBassa: { height: 52 },
   schede: { height: 48, gap: spazi.xs },
   barra: { flexDirection: 'row', alignItems: 'center', height: 52, backgroundColor: colori.superficie, borderRadius: raggio.bottone, borderWidth: 1, borderColor: colori.linea },
