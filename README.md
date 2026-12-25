@@ -61,6 +61,6 @@ _Ultimo aggiornamento: 25 dicembre 2026_
 ### 📋 Da fare
 Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
-- 🤖 Claude: APK per Android e controlli automatici, poi la schermata di gioco nelle sfide online
-- 🧑‍💻 Alessio: IPA per iPhone, prova online su due telefoni, poi classifica tra amici
+- 🤖 Claude: controlli automatici e prova dell'APK, poi la schermata di gioco nelle sfide online
+- 🧑‍💻 Alessio: firma di IPA e APK, prova online su due telefoni, poi classifica tra amici
 - 🎯 Fra: prova sui telefoni, stile definitivo (F2)

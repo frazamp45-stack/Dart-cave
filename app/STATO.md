@@ -67,10 +67,6 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - La barra è nella Home. Il bersaglio è un’illustrazione della Home, il logo definitivo resta da scegliere.
 - Verificato su web con un turno da 60 punti e riapertura a 441–501. Ripetere su Expo Go per iOS e Android. Per servire l’export web statico occorrono gli stessi header COOP e COEP configurati per Metro in `app/metro.config.js`.
 
-## APK per Android
-
-Actions → **Dart Cave APK → Run workflow** sul ramo da provare. L'APK è tra gli artefatti (`Dart-Cave-Android`, 7 giorni). Sul telefono si apre il file e si accetta l'installazione da questa origine. La firma di prova è uguale a ogni build: si aggiorna installando sopra, senza disinstallare, e i dati restano. Senza rete funziona il gioco locale.
-
 ## Suoni, prematch e animazioni (Claude)
 
 - `src/suoni/`: scelta di file audio dal telefono (expo-document-picker), copia nella memoria dell'app (expo-file-system, cartella `suoni/`), impostazioni in `suoni.json`. I file restano solo sul telefono, mai nel repo né nel cloud. Sul web l'audio vale solo finché la pagina è aperta.

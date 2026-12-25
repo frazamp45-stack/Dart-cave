@@ -72,7 +72,7 @@ Finché una parte non è pronta, si usa una versione finta (dati di esempio) per
 
 | 🤖 Claude e Fra | 🧑‍💻 Alessio |
 |---|---|
-| APK per i Samsung (`.github/workflows/apk.yml`) | PR per il file iPhone (`amico/ipa-ios`) e prova su iPhone |
+| Prova dell'APK sui Samsung | ✅ Build IPA e APK, aggiornamenti OTA ([guida](BUILD-E-OTA.md)). Firma dell'APK con la chiave del gruppo e prova su iPhone |
 | Controlli automatici a ogni PR (`.github/workflows/controlli.yml`) | Sfida online vera tra due telefoni |
 | Correzioni dalla prova dell'app: Gioco, FinePartita, Suoni, Wrapped | Correzioni dalla prova dell'app: le altre schermate |
 

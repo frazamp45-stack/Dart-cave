@@ -14,7 +14,6 @@
     },
     "android": {
       "package": "it.dartcave.mobile",
-      "package": "it.dartcave.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
