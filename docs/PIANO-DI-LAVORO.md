@@ -9,9 +9,9 @@ Questa scaletta elenca tutto quello che manca, confrontando l'app su `main` (25 
 
 | Tappa | Risultato | Compiti 🤖 | Compiti 🧑‍💻 |
 |---|---|---|---|
-| 1. App sui telefoni | Si installa e si aggiorna senza rifare la build | 1 | 4 |
-| 2. Partita locale completa | Nessun errore noto, ogni partita si gestisce dall'app | 4 | 3 |
-| 3. Online come in locale | Stessa schermata, stesse animazioni e audio | 4 | 4 |
+| 1. App sui telefoni | Si installa e si aggiorna senza rifare la build | 2 | 4 |
+| 2. Partita locale completa | Nessun errore noto, ogni partita si gestisce dall'app | 5 | 2 |
+| 3. Online come in locale | Stessa schermata, stesse animazioni e audio | 5 | 4 |
 | 4. Statistiche e classifica | Un solo profilo per locale e online, classifica tra amici | 3 | 5 |
 | 5. Wrapped completo | Traguardi, punti forti e deboli, professionisti | 4 | 1 |
 | 6. Stile e versione 1.0 | Grafica definitiva, icona, prova di tutto il gruppo | 3 | 4 |
@@ -24,11 +24,12 @@ Le schermate «In costruzione» viste nell'anteprima del 23 dicembre (Nuova part
 
 | # | Chi | Compito | Fatto quando |
 |---|---|---|---|
-| 1.1 | 🤖 🔨 | APK di prova per i Samsung | si installa su S26 e S26 Ultra e una partita arriva alla fine con gli audio |
+| 1.1 | 🤖 🔨 | APK di prova per i Samsung: installato e si apre, resta una partita intera con gli audio | si installa su S26 e S26 Ultra e una partita arriva alla fine con gli audio |
 | 1.2 | 🧑‍💻 | Secret `EXPO_TOKEN` su GitHub ([guida](BUILD-E-OTA.md)) | un'unione su `main` arriva sul telefono senza una nuova build |
 | 1.3 | 🧑‍💻 | Firma dell'APK con la chiave del gruppo | gli APK successivi si installano sopra senza perdere i dati |
 | 1.4 | 🧑‍💻 | IPA firmata e provata su iPhone 15 | una partita arriva alla fine con gli audio |
-| 1.5 | 🧑‍💻 | Sfida online vera tra due telefoni | partita finita, vista uguale da entrambi, anche dopo aver perso la rete |
+| 1.5 | 🧑‍💻 | Sfida online vera tra due telefoni: provata da Fra, funziona. Resta la prova senza rete | partita finita, vista uguale da entrambi, anche dopo aver perso la rete |
+| 1.6 | 🤖 🔨 | Numero di versione che cambia a ogni aggiornamento, visibile nell'app | tutti leggono lo stesso numero sull'ultima versione |
 
 La 1.3 va fatta prima di giocare partite che si vogliono tenere: cambiando firma l'app si disinstalla e i dati sul telefono si perdono.
 
@@ -36,15 +37,13 @@ La 1.3 va fatta prima di giocare partite che si vogliono tenere: cambiando firma
 
 | # | Chi | Compito | Fatto quando |
 |---|---|---|---|
-| 2.1 | 🤖 🔨 | Errori in partita: doppio tocco su INVIA, 200 letto come 20, freccette al doppio non chieste o impossibili | ogni caso ha un test |
-| 2.2 | 🤖 🔨 | Tastiera singolo / doppio / triplo come pagina principale, correzione di un tiro sbagliato, uscita dalla partita | si fa tutto senza il tasto indietro del telefono |
-| 2.3 | 🤖 🔨 | Cancellare una partita in corso | sparisce da Home e Storico, dopo una conferma |
-| 2.4 | 🤖 | Elenco dei turni del leg con correzione di un turno vecchio, annullamento della chiusura finale, avviso di leg vinto e di sballo | si corregge un turno senza annullare quelli dopo |
-| 2.5 | 🧑‍💻 | Storico: risultato in leg e set («3-1»), richiesto nella [issue 7](https://github.com/frazamp45-stack/Dart-cave/issues/7), e cancellazione di una partita finita. Dopo la 2.3 | il risultato si legge nella lista |
-| 2.6 | 🧑‍💻 | Home: la partita ripresa è l'ultima giocata, non l'ultima creata | con due partite aperte «Riprendi» apre quella giusta |
+| 2.1 | 🤖 ✅ | Errori in partita: doppio tocco su INVIA, 200 letto come 20, freccette al doppio non chieste o impossibili | ogni caso ha un test |
+| 2.2 | 🤖 ✅ | Tastiera singolo / doppio / triplo come pagina principale, correzione di un tiro sbagliato, uscita dalla partita | si fa tutto senza il tasto indietro del telefono |
+| 2.3 | 🤖 ✅ | Cancellare una partita in corso | sparisce da Home e Storico, dopo una conferma |
+| 2.4 | 🤖 | Elenco dei turni del leg con correzione di un turno vecchio. Già fatti: correzione della chiusura finale, avviso di leg vinto e di sballo | si corregge un turno senza annullare quelli dopo |
+| 2.5 | 🧑‍💻 | Storico: risultato in leg e set («3-1»), richiesto nella [issue 7](https://github.com/frazamp45-stack/Dart-cave/issues/7), e cancellazione di una partita finita, con `eliminaPartita` già pronta in `storage` | il risultato si legge nella lista |
+| 2.6 | 🤖 ✅ | Home: la partita ripresa è l'ultima giocata, non l'ultima creata | con due partite aperte «Riprendi» apre quella giusta |
 | 2.7 | 🧑‍💻 | Prova e adattamento delle schermate su iPad | niente tagliato o fuori posto |
-
-Per la 2.3 Claude tocca anche `Home` e `storage`: Alessio li lascia fermi finché quella PR non è unita.
 
 ## Tappa 3: online come in locale
 
@@ -56,10 +55,15 @@ Oggi il turno online si scrive in un campo di testo, solo come totale, e inizia 
 | 3.2 | 🧑‍💻 | Il server registra chi inizia (bull, moneta o scelta) | i due telefoni vedono lo stesso risultato |
 | 3.3 | 🧑‍💻 | Correzione dell'ultimo turno online | si annulla il proprio turno finché l'altro non ha tirato |
 | 3.4 | 🧑‍💻 | Colore e soprannome nel profilo online | l'avversario li vede |
-| 3.5 | 🤖 | Schermata di gioco usata anche nelle sfide online: tastiera, colori, chiusure suggerite. Parte dal totale, poi usa la 3.1 | sostituisce il campo di testo |
-| 3.6 | 🤖 | Animazioni e suoni online, anche per i tiri dell'avversario | un 180 si vede su tutti e due i telefoni |
+| 3.5 | 🤖 🔨 | Schermata di gioco usata anche nelle sfide online: tastiera, colori, chiusure suggerite. Parte dal totale, poi usa la 3.1 | sostituisce il campo di testo |
+| 3.6 | 🤖 🔨 | Animazioni e suoni online, anche per i tiri dell'avversario | un 180 si vede su tutti e due i telefoni |
 | 3.7 | 🤖 | Chi tira per primo e prematch online. Dopo la 3.2 e la 3.4 | parte insieme sui due telefoni e si può saltare |
 | 3.8 | 🤖 | Fine partita uguale a quella locale, con la rivincita che c'è già | stesse statistiche in locale e online |
+| 3.9 | 🤖 🔨 | Schermata online in due schede: amici online da una parte, profilo e inviti dall'altra | si sfida un amico senza passare dalle impostazioni |
+
+**Alessio:** la 3.5, la 3.6 e la 3.9 le fanno Claude e Fra, compresi i file in `app/src/screens/Online`. Lasciali fermi finché quella PR non è unita. La parte sul server (3.1–3.4) resta tua.
+
+Queste modifiche escono insieme alle correzioni della PR 30 in un aggiornamento solo. Fino ad allora non si uniscono altre modifiche all'app su `main`, perché ogni unione viene pubblicata da sola quando c'è `EXPO_TOKEN`.
 
 ## Tappa 4: statistiche e classifica
 
@@ -144,7 +148,7 @@ L'icona richiede una build nuova: conviene farla insieme alla 1.3 se il disegno 
 
 - 🤖 `Gioco`, `FinePartita`, `Suoni`, `Wrapped`, `core/`, `stats/`.
 - 🧑‍💻 `Online`, `Home`, `Giocatori`, `NuovaPartita`, `Storico`, `Statistiche`, `ui`, `storage`, `supabase/`, build e OTA.
-- **3.5**: Claude rende la schermata di gioco riutilizzabile; Alessio la collega in `Online/Duello.tsx`.
+- Eccezione di adesso: `Online` lo tocca Claude per la 3.5, la 3.6 e la 3.9.
 - Ogni PR resta piccola e parte da `main` aggiornato. Si unisce quando i controlli automatici sono verdi.
 - Se cambia il motore in `core/`, Alessio rigenera e ripubblica la funzione del server ([guida](../online/STATO.md)).
 - Compito finito: ✅ in questa tabella, `STATO.md` della cartella e README aggiornati.
