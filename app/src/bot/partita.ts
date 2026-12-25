@@ -1,8 +1,9 @@
 import {
-  annullaUltimaFreccetta, annullaUltimoTurno, creaPartita, finitaPerResa, nuovoId, statoPartita,
+  annullaUltimaFreccetta, annullaUltimoTurno, creaPartita, finitaPerResa, nuovoId, statoPartita, valoreFreccetta,
   type Freccetta, type Giocatore, type GiocatorePartita, type ImpostazioniPartita, type Partita,
 } from '@dartcave/core';
 import { nomeBreve, type Bot } from './livelli';
+import { dadoDa, tira, type Tiro } from './motore';
 
 /** In partita lo spazio è poco: del bot basta il personaggio. */
 export const nomeAlTavolo = (g: GiocatorePartita) => (g.bot ? nomeBreve(g.bot.personaggio) : g.nome);
@@ -22,6 +23,21 @@ export function preparaControBot(g: Giocatore, { id, nome, dati }: Bot, impostaz
 export function botDiTurno(p: Partita): GiocatorePartita | undefined {
   const { giocatoreDiTurnoId } = statoPartita(p);
   return p.giocatori.find((g) => g.bot && g.id === giocatoreDiTurnoId);
+}
+
+/**
+ * La prossima freccetta del bot di turno, dopo quelle già tirate in questo giro.
+ * Il caso dipende solo dalla partita e dal punto in cui si è: se si torna
+ * indietro a correggere un punteggio, il bot ripete le stesse freccette, anche
+ * dopo essere usciti e rientrati.
+ */
+export function tiroDelBot(p: Partita, bot: GiocatorePartita, tirate: Freccetta[]): Tiro {
+  const set = p.set.at(-1)!;
+  const giro = set.legs.at(-1)!.turni.filter((t) => t.giocatoreId === bot.id).length;
+  const prima = statoPartita(p).punteggi.find((x) => x.giocatoreId === bot.id)!.rimanente;
+  const resto = tirate.reduce((r, f) => r - valoreFreccetta(f), prima);
+  const caso = dadoDa([p.id, p.set.length, set.legs.length, giro, tirate.length].join('/'));
+  return tira(bot.bot!, resto, (3 - tirate.length) as 1 | 2 | 3, giro, caso);
 }
 
 /** C'è almeno un turno di una persona da poter correggere. */

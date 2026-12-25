@@ -96,6 +96,7 @@ Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate 
 - `screens/Gioco/TavoloBot.tsx` fa tirare il bot sul tavolo normale, `TiriBot.tsx` mostra le sue freccette. Un tocco finisce subito il turno. Annulla toglie il turno del bot e l'ultima freccetta della persona.
 - Niente prematch né tiro al bull contro un bot. `ui/FacciaBot.tsx` disegna i volti.
 - Le partite hanno `bot` nel giocatore (`GiocatorePartita`) e restano fuori da statistiche, classifica e Wrapped. In Statistiche si vedono con «Contro i bot».
+- Se si annulla e si corregge il proprio turno, il bot ripete le stesse freccette, anche dopo essere usciti e rientrati: il caso di ogni tiro dipende solo dalla partita e dal punto in cui si è (`tiroDelBot` in `app/src/bot/partita.ts`). Non si salva niente in più.
 
 ## IPA per iPhone e aggiornamenti
 
