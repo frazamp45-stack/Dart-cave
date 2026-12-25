@@ -2,7 +2,7 @@
 
 Uso:
     npx expo export --platform web --output-dir /tmp/web
-    python3 scripts/anteprima-web.py /tmp/web /percorso/anteprima
+    python3 scripts/anteprima-web.py /tmp/web /percorso/anteprima [--audio /cartella/audio]
 
 Cosa fa, perché l'artifact è servito sotto un percorso qualsiasi e non
 accetta file o cartelle che iniziano con "_":
@@ -12,14 +12,19 @@ accetta file o cartelle che iniziano con "_":
 - rende i percorsi relativi alla pagina (tag <base> + self.__dcB) e riporta
   l'indirizzo a "/" così Expo Router parte dalla Home.
 Se ricarichi la pagina si riparte dalla Home.
+
+Con --audio mette nell'anteprima anche gli audio del presentatore (nomi come in
+src/suoni/abbina.ts, in .mp3: gli artifact rifiutano .m4a). La cartella deve stare FUORI dal repo, che è pubblico.
 """
 import glob
+import json
 import os
 import re
 import shutil
 import sys
 
 sorgente, dest = sys.argv[1], sys.argv[2]
+audio = sys.argv[4] if sys.argv[3:4] == ['--audio'] else None
 if os.path.exists(dest):
     sys.exit(f'{dest} esiste già: scegli una cartella nuova')
 os.makedirs(dest)
@@ -70,6 +75,12 @@ avvio = (
     'Si naviga tra Home, nuova partita, gioco con tastierino, animazioni dei punteggi, Wrapped dell\'anno e statistiche. '
     'Grafica scura con colori accesi per ogni giocatore.">'
 )
+if audio:
+    file_audio = sorted(f for f in os.listdir(audio) if f.endswith(('.m4a', '.mp3', '.wav')))
+    os.makedirs(os.path.join(dest, 'audio'))
+    for f in file_audio:
+        shutil.copyfile(os.path.join(audio, f), os.path.join(dest, 'audio', f))
+    avvio += f'<script>self.__dcAudio={json.dumps(file_audio)}.map(function(f){{return self.__dcB+"audio/"+f}})</script>'
 html = html.replace('<head>', '<head>' + avvio, 1)
 with open(pagina, 'w') as h:
     h.write(html)
