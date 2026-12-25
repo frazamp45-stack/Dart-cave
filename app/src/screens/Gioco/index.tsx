@@ -14,6 +14,7 @@ import {
   registraTurno,
   scegliChiInizia,
   statoPartita,
+  terminaPerResa,
   suggerisciChiusura,
   valoreFreccetta,
   type Freccetta,
@@ -357,7 +358,7 @@ export default function GiocoSchermata() {
       )}
       {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={festa.colore} freccette={festa.freccette} numeroFreccette={festa.numeroFreccette} onFine={() => setFesta(null)} />}
       {avviso && <Avviso key={avviso.n} {...avviso} onFine={() => setAvviso(null)} />}
-      {uscita && <MenuUscita onContinua={() => setUscita(false)} onEsci={() => { setUscita(false); router.dismissTo('/'); }} onCancella={cancella} />}
+      {uscita && <MenuUscita onContinua={() => setUscita(false)} onEsci={() => { setUscita(false); router.dismissTo('/'); }} onCancella={cancella} giocatori={nessunTurno || finita ? [] : partita.giocatori} onResa={(gid) => { setUscita(false); setAvviso(null); setFesta(null); void aggiorna(terminaPerResa(partita, gid)); }} />}
       {domanda && <DomandaChiusura prima={domanda.prima} punteggio={domanda.punteggio} minimo={domanda.minimo} onRisposta={rispondi} onChiudi={() => setDomanda(null)} />}
     </SafeAreaView>
   );

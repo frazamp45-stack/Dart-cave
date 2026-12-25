@@ -298,8 +298,30 @@ function nuovoLeg(iniziaGiocatoreId: string): Leg {
 // Annulla
 // ---------------------------------------------------------------------------
 
-/** Toglie l'ultimo turno inserito, anche se aveva chiuso un leg, un set o la partita. */
+/**
+ * Finisce subito la partita dando la vittoria a un giocatore, quando gli altri
+ * si arrendono. I turni già giocati restano, il leg a metà non lo vince nessuno.
+ */
+export function terminaPerResa(p: Partita, vincitoreId: string): Partita {
+  if (p.stato !== 'in_corso') throw new Error('La partita è finita');
+  if (!p.giocatori.some((g) => g.id === vincitoreId)) throw new Error('Giocatore non in partita');
+  return { ...p, stato: 'finita', vincitoreId, finitaIl: new Date().toISOString() };
+}
+
+/** true se la partita è finita con una resa: l'ultimo leg non ha un vincitore. */
+export function finitaPerResa(p: Partita): boolean {
+  return p.stato === 'finita' && p.set.at(-1)?.legs.at(-1)?.vincitoreId === undefined;
+}
+
+/**
+ * Toglie l'ultimo turno inserito, anche se aveva chiuso un leg, un set o la
+ * partita. Dopo una resa toglie solo la resa: si riprende da dove si era.
+ */
 export function annullaUltimoTurno(p: Partita): Partita {
+  if (finitaPerResa(p)) {
+    const { finitaIl: _fine, vincitoreId: _chi, ...aperta } = p;
+    return { ...aperta, stato: 'in_corso' };
+  }
   const sets = p.set.map((s) => ({ ...s, legs: s.legs.map((l) => ({ ...l, turni: [...l.turni] })) }));
   let set = sets[sets.length - 1];
   let leg = set.legs[set.legs.length - 1];
@@ -327,6 +349,7 @@ export function annullaUltimoTurno(p: Partita): Partita {
  * freccetta toglie solo l'ultima: le altre tornano da completare.
  */
 export function annullaUltimaFreccetta(p: Partita): { partita: Partita; freccette: Freccetta[] } {
+  if (finitaPerResa(p)) return { partita: annullaUltimoTurno(p), freccette: [] };
   const ultimo = p.set.flatMap((s) => s.legs.flatMap((l) => l.turni)).at(-1);
   return { partita: annullaUltimoTurno(p), freccette: ultimo?.freccette?.slice(0, -1) ?? [] };
 }

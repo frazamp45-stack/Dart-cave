@@ -14,6 +14,7 @@ import { Schermata } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
 import { colori, spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
+import { Azzera } from './Azzera';
 import { intervallo, partecipanti, type Periodo } from './filtri';
 
 const mesi = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
@@ -30,11 +31,12 @@ async function leggi() {
 }
 
 export default function StatisticheSchermata() {
-  const { dati, stato } = useArchivio(leggi);
+  const { dati, aggiorna, stato } = useArchivio(leggi);
   return (
     <Schermata>
       {stato}
       {dati && (dati.nomi.size ? <Pannello {...dati} /> : <Invito />)}
+      {!!dati?.partite.length && <Azzera partite={dati.partite} onAzzerate={aggiorna} />}
     </Schermata>
   );
 }
@@ -133,7 +135,7 @@ function Prestazioni({ partite, id, filtro, periodo }: {
         <Testo variante="sottotitolo">Contro gli avversari</Testo>
         {avversari.map((a) => (
           <View style={s.riga} key={a.id}>
-            <Testo>{a.nome}</Testo><Testo>{a.vinte} vinte · {a.perse} perse</Testo>
+            <Testo>{a.nome}</Testo><Testo>{a.vinte} {a.vinte === 1 ? 'vinta' : 'vinte'} · {a.perse} {a.perse === 1 ? 'persa' : 'perse'}</Testo>
           </View>
         ))}
       </Card>}

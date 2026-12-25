@@ -102,6 +102,16 @@ it('elimina solo la partita richiesta', async () => {
   expect(await s.elencoPartite()).toEqual([altra]);
 });
 
+it('azzera le partite e conserva i giocatori', async () => {
+  const s = await import('./index');
+  await s.salvaGiocatore(fra);
+  await s.salvaPartita(partita);
+  await s.salvaPartita({ ...partita, id: randomUUID() });
+  await s.eliminaTutteLePartite();
+  expect(await s.elencoPartite()).toEqual([]);
+  expect(await s.elencoGiocatori()).toEqual([fra]);
+});
+
 it('propaga gli errori senza bloccare la coda o perdere dati', async () => {
   const s = await import('./index');
   await s.salvaPartita(partita);

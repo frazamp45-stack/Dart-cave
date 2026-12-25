@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { annullaUltimaFreccetta, creaPartita, nuovoId, type Partita } from '@dartcave/core';
+import { annullaUltimaFreccetta, creaPartita, finitaPerResa, nuovoId, type Partita } from '@dartcave/core';
 import { riepilogoPartita } from '@dartcave/stats';
 import { caricaPartita, salvaPartita } from '@/storage';
 import { salvaVisita } from '@/storage/ripresa';
@@ -29,6 +29,7 @@ export default function FinePartitaSchermata() {
 
   const riepilogo = riepilogoPartita(partita);
   const vincitore = partita.giocatori.find((g) => g.id === partita.vincitoreId);
+  const resa = finitaPerResa(partita);
   const conSet = partita.impostazioni.setPerPartita > 1;
   const righe: { nome: string; valore: (r: (typeof riepilogo)[number]) => string }[] = [
     ...(conSet ? [{ nome: 'Set', valore: (r: (typeof riepilogo)[number]) => String(r.setVinti) }] : []),
@@ -52,7 +53,7 @@ export default function FinePartitaSchermata() {
     router.replace({ pathname: '/gioco', params: { id: nuova.id } });
   }
 
-  /** Chiusura inserita per sbaglio: si torna in partita con l'ultimo tiro tolto. */
+  /** Chiusura o resa per sbaglio: si torna in partita con l'ultimo tiro (o la resa) tolto. */
   async function correggi() {
     const { partita: riaperta, freccette } = annullaUltimaFreccetta(partita!);
     await salvaPartita(riaperta);
@@ -65,6 +66,7 @@ export default function FinePartitaSchermata() {
       <ScrollView contentContainerStyle={stili.contenuto}>
         <Text style={stili.etichetta}>VINCE</Text>
         <Text style={stili.vincitore}>{vincitore?.nome ?? '–'}</Text>
+        {resa && <Text style={stili.resa}>Per resa: contano solo i tiri già fatti</Text>}
 
         <View style={stili.tabella}>
           <View style={stili.riga}>
@@ -92,7 +94,7 @@ export default function FinePartitaSchermata() {
           <Tasto testo="HOME" tipo="secondario" piccolo onPress={() => router.dismissTo('/')} />
         </View>
         {partita.stato === 'finita' && partita.origine === 'locale' && (
-          <Tasto testo="↶ CORREGGI ULTIMO TIRO" tipo="secondario" piccolo onPress={correggi} style={{ flex: 0 }} />
+          <Tasto testo={resa ? '↶ RIAPRI LA PARTITA' : '↶ CORREGGI ULTIMO TIRO'} tipo="secondario" piccolo onPress={correggi} style={{ flex: 0 }} />
         )}
       </ScrollView>
     </SafeAreaView>
@@ -101,6 +103,7 @@ export default function FinePartitaSchermata() {
 
 const stili = StyleSheet.create({
   schermo: { flex: 1, backgroundColor: colori.sfondo, alignItems: 'center', justifyContent: 'center', gap: spazi.m },
+  resa: { color: colori.testoTenue, textAlign: 'center', fontSize: 16, marginTop: -spazi.m },
   tenue: { color: colori.testoTenue },
   contenuto: { padding: spazi.l, gap: spazi.l, width: '100%', maxWidth: 640, alignSelf: 'center' },
   etichetta: { color: colori.testoTenue, textAlign: 'center', fontFamily: caratteri.medio, fontSize: 20, letterSpacing: 2 },

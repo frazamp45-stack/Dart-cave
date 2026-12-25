@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { annullaUltimaFreccetta, annullaUltimoTurno, creaPartita, daAlMeglioDi, freccetteAlDoppioPossibili, registraTurno, scegliChiInizia, statoPartita, type InputTurno } from './motore';
+import { annullaUltimaFreccetta, annullaUltimoTurno, creaPartita, daAlMeglioDi, finitaPerResa, freccetteAlDoppioPossibili, registraTurno, scegliChiInizia, statoPartita, terminaPerResa, type InputTurno } from './motore';
 import type { Freccetta, ImpostazioniPartita, Partita } from './types';
 
 const T = (n: number): Freccetta => ({ settore: n as Freccetta['settore'], moltiplicatore: 3 });
@@ -190,5 +190,26 @@ describe('annulla freccetta per freccetta', () => {
     expect(annullaUltimaFreccetta(p)).toMatchObject({ partita: { stato: 'in_corso' }, freccette: [T(20), T(20)] });
     expect(annullaUltimaFreccetta(gioca(partita(), tot(60))).freccette).toEqual([]);
     expect(annullaUltimaFreccetta(partita()).freccette).toEqual([]);
+  });
+});
+
+describe('resa', () => {
+  it('dà la vittoria senza aggiungere tiri e si può annullare', () => {
+    const p = gioca(partita(), tot(100), tot(60));
+    const r = terminaPerResa(p, 'bruno');
+    expect(r).toMatchObject({ stato: 'finita', vincitoreId: 'bruno', set: p.set });
+    expect(finitaPerResa(r)).toBe(true);
+    expect(annullaUltimaFreccetta(r)).toEqual({ partita: p, freccette: [] });
+    expect(() => terminaPerResa(r, 'anna')).toThrow();
+    expect(() => terminaPerResa(p, 'carlo')).toThrow();
+  });
+
+  it('subito dopo un leg vinto non riapre quel leg', () => {
+    const p = gioca(partita({ punteggioIniziale: 170, legPerSet: 2 }), tot(170));
+    expect(annullaUltimoTurno(terminaPerResa(p, 'anna'))).toEqual(p);
+  });
+
+  it('una partita chiusa ai doppi non è una resa', () => {
+    expect(finitaPerResa(gioca(partita({ punteggioIniziale: 170 }), tot(170)))).toBe(false);
   });
 });
