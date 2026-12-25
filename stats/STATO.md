@@ -23,6 +23,8 @@ Calcola le statistiche a partire dalle freccette salvate, **totali** e **per ann
 - **Classifica** tra giocatori per categoria (`classifica`): media, prime 9, 180, % chiusura, chiusura migliore, partite vinte, % vittorie; con minimo di partite e parità
 - **Settimane in testa** (`settimaneInTesta`): ogni settimana chi è primo nelle ultime N settimane (default 4)
 
+- **Torneo** (`statisticheTorneo`): leg vinti iniziando e break, differenza leg, cappotti, vittorie di fila, record di media e di 180 in una partita, leg da 9 freccette
+- **Simpatiche** (`statisticheSimpatiche`): record di errori al doppio prima di chiudere, leg buttati, rimonta, volte rimasto a 2, sballi, 26, tiri e centri per ogni doppio, doppio del cuore e maledetto
+
 ## 📋 Da fare
-- Statistiche in più dalla lista di Fra (F3)
-- Calcoli del Wrapped
+- Unire partite locali e online (4.2 del piano)
