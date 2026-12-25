@@ -53,6 +53,7 @@ _Ultimo aggiornamento: 23 dicembre 2026_
 - **Testa a testa online** Confronto tra amici per 501, 301 e 170, con gli ultimi cinque risultati.
 - **Storico online** Tutte le sfide giocate, con filtri per risultato e riepiloghi.
 - **Rivincita online** Nuovo invito con lo stesso formato dal riepilogo o dallo storico.
+- **iPhone** [Generazione IPA per prove su dispositivo](app/STATO.md#ipa-per-iphone) tramite GitHub Actions.
 
 ### 🔨 In corso
 - (niente per ora)

@@ -75,3 +75,11 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - Animazioni (`screens/Gioco/Festa.tsx`): 90+ festoni, 120+/140+ stelle, 160+ freccetta nel bersaglio, 180, chiusure 70/90/100/120+ (le freccette vere se inserite una per una), Big Fish con la canna da pesca. Prova: schermata `/anteprima-feste`.
 - Chi tira per primo (`screens/Gioco/ChiInizia.tsx`): a partita nuova, prima del prematch. Tiro al bull (si tocca il più vicino), moneta (2 giocatori) o sorteggio (3+), oppure scelta. Usa `scegliChiInizia` del core: chi inizia poi ruota a ogni leg partendo da lui.
 - Per Alessio: nella Home definitiva servono i link a `/suoni` (e `/anteprima-feste` finché serve); nella schermata Giocatori si può mostrare la canzone di ingresso.
+
+## IPA per iPhone
+
+Dal pannello Actions di GitHub scegliere **Dart Cave IPA → Run workflow** sul ramo da provare. Serve la variabile pubblica EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY del progetto indicato nel workflow. Il job è limitato ai repository pubblici e usa un Mac standard. Non inserire chiavi private né credenziali Apple.
+
+Scaricare Dart-Cave-iOS dagli artefatti entro un giorno, estrarre Dart-Cave.ipa e trasferirlo in File su iPhone. Firmare e installare con SideStore. La build Release include il codice e le risorse per avviarsi senza Metro o Expo Go. Il gioco locale funziona anche senza rete. Per le sfide online serve Internet.
+
+Per gli aggiornamenti mantenere la stessa identità di firma e lo stesso identificativo dell’app. Non disinstallare prima di aggiornare per evitare la perdita dei dati locali.
