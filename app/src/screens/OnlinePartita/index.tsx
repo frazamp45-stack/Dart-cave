@@ -1,0 +1,185 @@
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import type { Freccetta, Giocatore, InputTurno, Partita } from '@dartcave/core';
+import { turniPartita } from '@dartcave/stats';
+import type { Stanza } from '../../../../online/gioco';
+import { client, invia } from '@/online/client';
+import { sfideFinite } from '@/online/finite';
+import { seguiPresenze } from '@/online/presenza';
+import { useAzioni } from '@/online/useAzioni';
+import { useSessione } from '@/online/useSessione';
+import { useSincronizzazione } from '@/online/useSincronizzazione';
+import { elencoGiocatori } from '@/storage';
+import { caricaImpostazioniSuoni, voceDi, type ImpostazioniSuoni } from '@/suoni';
+import { chiaveNome } from '@/suoni/abbina';
+import { Bottone } from '@/ui/Bottone';
+import { Schermata } from '@/ui/Schermata';
+import { Testo } from '@/ui/Testo';
+import { colori, coloriGiocatori } from '@/ui/tema';
+import { Riepilogo } from '../FinePartita/Riepilogo';
+import { assegnaColori } from '../Gioco/colori';
+import { haAudioPrematch } from '../Gioco/haAudioPrematch';
+import { MenuUscita } from '../Gioco/MenuUscita';
+import { Prematch } from '../Gioco/Prematch';
+import { Tavolo } from '../Gioco/Tavolo';
+import { comandoTurno } from '../Online/comando';
+import { AzioneRivincita } from '../Online/SchedaStanza';
+
+const tornaAOnline = () => router.dismissTo('/online');
+
+/** Una sfida online, con lo stesso tavolo della partita locale. Si apre con `id` della stanza. */
+export default function OnlinePartita() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const sessione = useSessione();
+  if (!client || !id || sessione === null) return <NonDisponibile />;
+  if (!sessione) return <Caricamento />;
+  return <Sfida key={id} id={id} utente={sessione.user.id} />;
+}
+
+function Sfida({ id, utente }: { id: string; utente: string }) {
+  const { dati, errore, aggiorna } = useSincronizzazione(id);
+  const { attesa, avviso, esegui } = useAzioni(aggiorna);
+  const elenco = dati?.amici;
+  useEffect(() => {
+    if (elenco) seguiPresenze(utente, elenco);
+  }, [utente, elenco]);
+
+  const stanza = dati?.stanze.find((s) => s.id === id);
+  if (!stanza?.partita) return dati ? <NonDisponibile /> : <Caricamento errore={errore} />;
+  return (
+    <Gioco stanza={stanza as Stanza & { partita: Partita }} utente={utente} errore={errore} avviso={avviso} esegui={esegui}
+      rivincita={
+        <AzioneRivincita fine={stanza} utente={utente} amici={dati!.amici} occupato={attesa || errore} esegui={esegui}
+          attive={dati!.stanze.filter((s) => s.fase === 'invito' || s.fase === 'in_corso')}
+          entra={(nuova) => router.replace({ pathname: '/online-partita', params: { id: nuova } })} />
+      } />
+  );
+}
+
+type Props = {
+  stanza: Stanza & { partita: Partita };
+  utente: string;
+  errore: boolean;
+  avviso: string;
+  esegui: (azione: () => Promise<void>) => Promise<boolean>;
+  rivincita: React.ReactNode;
+};
+
+function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
+  // Il mio tiro si vede subito, senza aspettare il server. Se l'invio non riesce si torna indietro.
+  const [mia, anticipa] = useState<{ revisione: number; partita: Partita } | null>(null);
+  // Le freccette valgono solo per il turno in cui sono state segnate.
+  const [segnate, segna] = useState<{ revisione: number; freccette: Freccetta[] }>({ revisione: -1, freccette: [] });
+  const [finita, concludi] = useState(false);
+  const [uscita, chiediUscita] = useState(false);
+  const [prematchFatto, saltaPrematch] = useState(false);
+  const [giocatori, mostraGiocatori] = useState<Giocatore[]>([]);
+  const [suoni, impostaSuoni] = useState<ImpostazioniSuoni | null>(null);
+  const [storico, mostraStorico] = useState<Partita[]>();
+
+  // Colori, soprannomi e audio sono quelli dei giocatori di questo telefono con lo stesso nome.
+  useEffect(() => {
+    elencoGiocatori().then(mostraGiocatori).catch(() => {})
+      .finally(() => caricaImpostazioniSuoni().then(impostaSuoni));
+    sfideFinite(utente).then(mostraStorico, () => mostraStorico([]));
+  }, [utente]);
+
+  const server = stanza.partita;
+  // Dopo la conferma resta la mia copia dello stesso tiro: ha anche le singole freccette.
+  const valida = mia && (mia.revisione === stanza.revisione
+    ? stanza.fase === 'in_corso'
+    : mia.partita.stato === server.stato && turniPartita(mia.partita).length === turniPartita(server).length);
+  const partita = valida ? mia.partita : server;
+  const freccette = segnate.revisione === stanza.revisione && !valida ? segnate.freccette : [];
+
+  const profilo = (nome: string) => giocatori.find((g) => chiaveNome(g.nome) === chiaveNome(nome));
+  const tavolozza = assegnaColori(partita.giocatori.map((g) => profilo(g.nome)?.colore), coloriGiocatori);
+  const coloreDi = (gid: string) => tavolozza[Math.max(0, partita.giocatori.findIndex((g) => g.id === gid))];
+
+  async function gioca(input: InputTurno, nuova: Partita) {
+    const { revisione } = stanza;
+    const comando = comandoTurno(stanza, server, input);
+    anticipa({ revisione, partita: nuova });
+    if (await esegui(() => invia(comando))) return;
+    anticipa(null);
+    segna({ revisione, freccette: input.tipo === 'freccette' ? input.freccette : [] });
+  }
+
+  async function abbandona() {
+    if (!(await esegui(() => invia({ id: stanza.id, revisione: stanza.revisione, azione: 'lascia' })))) throw new Error('Abbandono non riuscito');
+    chiediUscita(false);
+  }
+
+  if (finita && partita.stato !== 'in_corso') return (
+    <Schermata>
+      <Stack.Screen options={{ title: 'FINE PARTITA', headerShown: true, headerBackVisible: false, headerLeft: () => null }} />
+      <Riepilogo partita={partita} />
+      {!!avviso && <Testo accessibilityRole="alert">{avviso}</Testo>}
+      {rivincita}
+      <Bottone testo="Torna agli amici" variante="neutro" onPress={tornaAOnline} />
+    </Schermata>
+  );
+
+  const nuova = partita.stato === 'in_corso' && turniPartita(partita).length === 0;
+  const haAudio = haAudioPrematch(suoni, partita.giocatori.map((g) => ({ nome: g.nome, profilo: profilo(g.nome) })));
+  const mostraPrematch = nuova && !prematchFatto && haAudio && storico !== undefined;
+  const [a, b] = partita.giocatori;
+
+  return (
+    <View style={stili.schermo}>
+      <Tavolo
+        partita={partita}
+        coloreDi={coloreDi}
+        freccette={freccette}
+        onFreccette={(f) => segna({ revisione: stanza.revisione, freccette: f })}
+        onTurno={(input, dopo) => void gioca(input, dopo)}
+        onFinita={() => concludi(true)}
+        onEsci={() => chiediUscita(true)}
+        mostraIntestazione={!mostraPrematch}
+        mioId={utente}
+        conferma
+        bloccato={errore ? 'Connessione persa. Potrai inviare appena torna la rete' : undefined}
+        nota={avviso || undefined}
+      />
+      {mostraPrematch && (
+        <Prematch
+          giocatori={partita.giocatori.map((g) => {
+            const p = profilo(g.nome);
+            const voce = voceDi(suoni, g.nome, p?.voce);
+            return { id: g.id, nome: g.nome, soprannome: p?.soprannome, colore: coloreDi(g.id), canzone: p?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
+          })}
+          iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
+          storico={storico.filter((p) => [a, b].every((g) => p.giocatori.some((x) => x.id === g.id)))}
+          notaStatistiche="NELLE VOSTRE SFIDE ONLINE"
+          suoni={suoni ?? {}}
+          onFine={() => saltaPrematch(true)}
+        />
+      )}
+      {uscita && partita.stato === 'in_corso' && <MenuUscita online onContinua={() => chiediUscita(false)} onEsci={() => { chiediUscita(false); tornaAOnline(); }} onCancella={abbandona} />}
+    </View>
+  );
+}
+
+function Caricamento({ errore }: { errore?: boolean }) {
+  return (
+    <View style={stili.caricamento}>
+      <ActivityIndicator color={colori.primario} />
+      {errore && <Testo>Riconnessione…</Testo>}
+    </View>
+  );
+}
+
+function NonDisponibile() {
+  return (
+    <Schermata>
+      <Testo variante="sottotitolo">Sfida non disponibile</Testo>
+      <Bottone testo="Torna a Online" onPress={tornaAOnline} />
+    </Schermata>
+  );
+}
+
+const stili = StyleSheet.create({
+  schermo: { flex: 1, backgroundColor: colori.sfondo },
+  caricamento: { flex: 1, backgroundColor: colori.sfondo, alignItems: 'center', justifyContent: 'center', gap: 16 },
+});

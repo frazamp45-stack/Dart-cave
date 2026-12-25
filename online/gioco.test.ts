@@ -44,3 +44,17 @@ it('riconosce bust, chiusure e abbandono', () => {
   expect(fine.partita?.stato).toBe('abbandonata');
   expect(() => transizione({ ...s, ...fine } as Stanza, 'ale', { ...turno, revisione: 2 })).toThrow();
 });
+
+it('registra le freccette una per una e respinge quelle impossibili', () => {
+  const s = partita();
+  const t20 = { settore: 20, moltiplicatore: 3 } as const;
+  const bull = { settore: 25, moltiplicatore: 2 } as const;
+  const chiuso = transizione(s, 'ale', { ...turno, punteggio: 170, freccette: [t20, t20, bull] });
+  expect(chiuso.fase).toBe('finita');
+  expect(chiuso.partita!.set[0].legs[0].turni[0].freccette).toEqual([t20, t20, bull]);
+  const sballo = transizione(s, 'ale', { ...turno, punteggio: 180, freccette: [t20, t20, t20] });
+  expect(sballo.partita!.set[0].legs[0].turni[0].bust).toBe(true);
+  expect(() => transizione(s, 'ale', { ...turno, freccette: [t20] })).toThrow();
+  expect(() => transizione(s, 'ale', { ...turno, freccette: [{ settore: 25, moltiplicatore: 3 }, t20, t20] })).toThrow();
+  expect(() => transizione(s, 'ale', { ...turno, freccette: [{ settore: 99, moltiplicatore: 1 } as never, t20, t20] })).toThrow();
+});

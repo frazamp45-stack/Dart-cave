@@ -71,5 +71,5 @@ export async function invia(comando: Comando) {
     const dati = await error.context.json().catch(() => null);
     if (dati?.messaggio) throw new Error(dati.messaggio);
   }
-  throw new Error('Invio non confermato. Aggiorna prima di riprovare.');
+  throw new Error('Invio non riuscito. Controlla e riprova.');
 }

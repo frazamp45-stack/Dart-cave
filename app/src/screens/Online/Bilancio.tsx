@@ -1,6 +1,6 @@
 import { Confronto } from './Confronto';
 import { useState } from 'react';
-import { client } from '@/online/client';
+import { sfideFinite } from '@/online/finite';
 import { Bottone } from '@/ui/Bottone';
 
 import { Testo } from '@/ui/Testo';
@@ -15,19 +15,7 @@ export function Bilancio({ utente }: { utente: string }) {
     attendi(true);
     segnala(false);
     try {
-      const partite: Partita[] = [];
-      let dopo = '';
-      for (;;) {
-        const richiesta = client!.from('dc_stanze').select('id,partita').eq('fase', 'finita')
-          .or('host.eq.' + utente + ',ospite.eq.' + utente).order('id').limit(50);
-        if (dopo) richiesta.gt('id', dopo);
-        const { data, error } = await richiesta;
-        if (error) throw error;
-        partite.push(...data.map((s) => s.partita));
-        if (data.length < 50) break;
-        dopo = data[data.length - 1].id;
-      }
-      mostra(partite);
+      mostra(await sfideFinite(utente));
     } catch {
       segnala(true);
     } finally {

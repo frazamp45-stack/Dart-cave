@@ -38,6 +38,11 @@ export async function eliminaPartita(id: string): Promise<void> {
   await esegui((db) => db.runAsync('DELETE FROM partite WHERE id = ?', id));
 }
 
+/** Cancella per sempre tutte le partite del telefono. I giocatori restano. */
+export async function eliminaTutteLePartite(): Promise<void> {
+  await esegui((db) => db.runAsync('DELETE FROM partite'));
+}
+
 export async function caricaPartita(id: string): Promise<Partita | undefined> {
   const riga = await esegui((db) => db.getFirstAsync<Riga>('SELECT dati FROM partite WHERE id = ?', id));
   return riga ? JSON.parse(riga.dati) : undefined;

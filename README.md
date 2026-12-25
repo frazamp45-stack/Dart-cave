@@ -56,7 +56,7 @@ _Ultimo aggiornamento: 25 dicembre 2026_
 - **iPhone** [Build IPA/APK e aggiornamenti OTA](docs/BUILD-E-OTA.md).
 
 ### 🔨 In corso
-- 🤖 APK di prova per i Samsung e correzioni dalla prova dell'app
+- 🤖 Versione 1.1.0: online con il tavolo della partita locale, due schede, numero di versione
 
 ### 📋 Da fare
 Scaletta completa, con chi fa cosa: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).

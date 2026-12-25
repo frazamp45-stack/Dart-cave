@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
-import { isAuthError, type Session } from '@supabase/supabase-js';
+import { isAuthError } from '@supabase/supabase-js';
 import { client } from '@/online/client';
+import { useSessione } from '@/online/useSessione';
 import { Bottone } from '@/ui/Bottone';
 import { Card } from '@/ui/Card';
 import { Testo } from '@/ui/Testo';
@@ -10,12 +11,7 @@ import { Campo } from './Campo';
 import { Sala } from './Sala';
 
 export default function Online() {
-  const [sessione, aggiorna] = useState<Session | null>();
-  useEffect(() => {
-    if (!client) return;
-    const { data } = client.auth.onAuthStateChange((_, session) => aggiorna(session));
-    return () => data.subscription.unsubscribe();
-  }, []);
+  const sessione = useSessione();
 
   return (
     <Schermata>

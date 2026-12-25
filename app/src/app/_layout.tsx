@@ -43,6 +43,7 @@ export default function Layout() {
         <Stack.Screen name="statistiche" options={{ title: 'STATISTICHE' }} />
         <Stack.Screen name="aggiornamenti" options={{ title: "AGGIORNAMENTI" }} />
         <Stack.Screen name="online" options={{ title: 'ONLINE' }} />
+        <Stack.Screen name="online-partita" options={{ title: 'PARTITA', headerBackVisible: false }} />
         <Stack.Screen name="wrapped" options={{ title: 'WRAPPED' }} />
       </Stack>
     </>
