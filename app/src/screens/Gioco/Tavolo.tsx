@@ -82,6 +82,10 @@ export function Tavolo(props: Props) {
   const densita: Densita = altezza >= (righeSchede > 1 ? 580 + righeSchede * 100 : 660) || altezza === 0 ? 'comoda'
     : altezza >= 460 + righeSchede * 100 ? 'compatta' : 'minima';
 
+  // I tasti si fermano a un'altezza comoda; quella che avanza (tolta la riga del turno) va alle schede.
+  const altezzaTasti = width >= 600 ? 640 : 480;
+  const altezzaSchede = altezza - altezzaTasti - ALTEZZA_TURNO - spazi.s * 3;
+
   const finita = partita.stato !== 'in_corso';
   const stato = statoPartita(partita);
   const inAttesa = !finita && mioId !== undefined && stato.giocatoreDiTurnoId !== mioId;
@@ -245,7 +249,7 @@ export function Tavolo(props: Props) {
       <Intestazione titolo={formato} sotto={dettaglio} mostra={mostraIntestazione} onIndietro={onEsci} etichettaIndietro="Esci dalla partita" />
       <View style={stili.colonna} onLayout={(e) => setAltezza(e.nativeEvent.layout.height)}>
         <View style={{ gap: spazi.s }}>
-          <SchedeGiocatori densita={densita} schede={schede} attivoId={attivoId} mostraSet={imp.setPerPartita > 1} impulso={impulso} onDettaglio={() => apriStatistiche(true)} />
+          <SchedeGiocatori densita={densita} altezza={altezzaSchede} larghezza={Math.min(width, 640) - spazi.m * 2} schede={schede} attivoId={attivoId} mostraSet={imp.setPerPartita > 1} impulso={impulso} onDettaglio={() => apriStatistiche(true)} />
           <View style={stili.turno}>
             <Testo variante="titolo" accessibilityRole="none" style={[stili.tocca, { color: suScuro(coloreAttivo), fontSize: corpoTurno }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.15}>
               {testoTurno}
@@ -260,7 +264,7 @@ export function Tavolo(props: Props) {
         </View>
 
         {inAttesa ? (
-          <StoricoTurni leg={leg} attivoId={attivoId} chiusura={suaChiusura?.map(etichettaFreccetta).join(' ')} giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.id === mioId ? 'Tu' : g.nome, colore: suScuro(coloreDi(g.id)) }))} />
+          <StoricoTurni massima={altezzaTasti} leg={leg} attivoId={attivoId} chiusura={suaChiusura?.map(etichettaFreccetta).join(' ')} giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.id === mioId ? 'Tu' : g.nome, colore: suScuro(coloreDi(g.id)) }))} />
         ) : (
           <Tastiera
             modo={modo}
@@ -294,6 +298,7 @@ export function Tavolo(props: Props) {
             aiDoppi={!finita && !daConfermare && rimanenteAttivo <= 50 && eChiudibile(rimanenteAttivo)}
             onMancatoTre={mancatoTre}
             piccola={densita === 'minima'}
+            massima={altezzaTasti}
           />
         )}
       </View>
@@ -305,10 +310,12 @@ export function Tavolo(props: Props) {
   );
 }
 
+const ALTEZZA_TURNO = 40;
+
 const stili = StyleSheet.create({
   schermo: { flex: 1, backgroundColor: colori.sfondo },
   colonna: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: spazi.m, paddingBottom: spazi.s, gap: spazi.s, justifyContent: 'space-between' },
-  turno: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, minHeight: 40 },
+  turno: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, minHeight: ALTEZZA_TURNO },
   tocca: { flexShrink: 1 },
   chiusura: { borderWidth: 2, borderRadius: raggio.bottone, paddingHorizontal: spazi.sm, paddingVertical: 2 },
   centro: { textAlign: 'center' },

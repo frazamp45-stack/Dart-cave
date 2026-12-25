@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { PunteggioGiocatore } from '@dartcave/core';
 import { decimali } from '@/ui/numeri';
 import { Testo } from '@/ui/Testo';
@@ -23,6 +23,9 @@ export type Densita = 'comoda' | 'compatta' | 'minima';
 
 interface Props {
   densita: Densita;
+  /** Spazio a disposizione: con due giocatori, se ce n'è, il punteggio cresce. */
+  altezza: number;
+  larghezza: number;
   schede: DatiScheda[];
   attivoId: string;
   mostraSet: boolean;
@@ -33,14 +36,19 @@ interface Props {
 }
 
 /** Le schede colorate dei giocatori, una accanto all'altra (2 per riga se sono di più). */
-export function SchedeGiocatori({ schede, attivoId, mostraSet, impulso, densita, onDettaglio }: Props) {
+export function SchedeGiocatori({ schede, attivoId, mostraSet, impulso, densita, altezza, larghezza, onDettaglio }: Props) {
+  const { fontScale } = useWindowDimensions();
   const compatte = schede.length > 2;
+  // Il punteggio prende gran parte dell'altezza in più, finché tre cifre stanno nella scheda.
+  const dentro = (larghezza - spazi.s) / 2 - spazi.m * 2;
+  const corpo = Math.max(tipografia.punteggio.fontSize, Math.min(tipografia.punteggio.fontSize + (altezza - ALTEZZA_NATURALE) * 0.7, dentro / 1.55 / Math.min(fontScale, MASSIMO)));
   return (
-    <View style={[stili.blocco, compatte && { flexWrap: 'wrap' }]}>
+    <View style={[stili.blocco, { minHeight: Math.max(0, altezza) }, compatte && stili.aCapo]}>
       {schede.map((s) => (
         <Scheda
           key={s.id}
           s={s}
+          corpo={corpo}
           attiva={s.id === attivoId}
           compatta={compatte}
           stretta={densita !== 'comoda'}
@@ -54,7 +62,7 @@ export function SchedeGiocatori({ schede, attivoId, mostraSet, impulso, densita,
   );
 }
 
-function Scheda({ s, attiva, compatta, stretta, minima, mostraSet, impulso, onDettaglio }: { s: DatiScheda; attiva: boolean; compatta: boolean; stretta: boolean; minima: boolean; mostraSet: boolean; impulso: number; onDettaglio: () => void }) {
+function Scheda({ s, corpo, attiva, compatta, stretta, minima, mostraSet, impulso, onDettaglio }: { s: DatiScheda; corpo: number; attiva: boolean; compatta: boolean; stretta: boolean; minima: boolean; mostraSet: boolean; impulso: number; onDettaglio: () => void }) {
   // Chi tira ha la scheda piena di colore, gli altri una scheda scura con il proprio colore.
   const colore = attiva ? testoSu(s.colore) : suScuro(s.colore);
   const testo = attiva ? colore : colori.testo;
@@ -97,7 +105,7 @@ function Scheda({ s, attiva, compatta, stretta, minima, mostraSet, impulso, onDe
         </Testo>
       </View>
       <View style={stili.riga}>
-        <Animated.Text maxFontSizeMultiplier={MASSIMO} style={[stretta || compatta ? stili.rimanentePiccolo : tipografia.punteggio, { color: colore, transform: [{ scale: scala }] }]}>
+        <Animated.Text maxFontSizeMultiplier={MASSIMO} style={[stretta || compatta ? stili.rimanentePiccolo : [tipografia.punteggio, { fontSize: corpo, lineHeight: corpo * RIGA }], { color: colore, transform: [{ scale: scala }] }]}>
           {s.rimanente}
         </Animated.Text>
         {(stretta || compatta) && (
@@ -121,6 +129,10 @@ function Scheda({ s, attiva, compatta, stretta, minima, mostraSet, impulso, onDe
 /** Le schede hanno un'altezza calcolata: oltre questo ingrandimento i numeri uscirebbero. */
 const MASSIMO = 1.15;
 
+/** Altezza della scheda comoda quando il punteggio non cresce. */
+const ALTEZZA_NATURALE = 204;
+const RIGA = tipografia.punteggio.lineHeight / tipografia.punteggio.fontSize;
+
 /** Una sigla e il suo numero, grande: si legge anche da lontano. Il nome per esteso è nel dettaglio. */
 function Dato({ sigla, valore, colore, piccolo }: { sigla: string; valore: string; colore: string; piccolo?: boolean }) {
   return (
@@ -133,7 +145,8 @@ function Dato({ sigla, valore, colore, piccolo }: { sigla: string; valore: strin
 
 const stili = StyleSheet.create({
   blocco: { flexDirection: 'row', gap: spazi.s },
-  scheda: { flex: 1, padding: spazi.m, borderRadius: raggio.card },
+  aCapo: { flexWrap: 'wrap', alignContent: 'stretch' },
+  scheda: { flex: 1, justifyContent: 'space-between', padding: spazi.m, borderRadius: raggio.card },
   schedaMinima: { flexBasis: '45%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, paddingVertical: spazi.s, paddingHorizontal: spazi.sm },
   schedaStretta: { paddingVertical: spazi.s, paddingHorizontal: spazi.sm },
   riga: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s },

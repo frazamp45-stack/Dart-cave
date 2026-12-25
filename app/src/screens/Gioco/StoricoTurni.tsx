@@ -13,15 +13,17 @@ interface Props {
   attivoId: string;
   /** Come può chiudere chi sta tirando, es. «T20 D16». */
   chiusura?: string;
+  /** Come i tasti di cui prende il posto, così le schede non cambiano misura a ogni turno. */
+  massima: number;
 }
 
 /** I turni del leg, mentre tira l'avversario: punti segnati, rimanente e puntini per chi deve ancora tirare. */
-export function StoricoTurni({ leg, giocatori, attivoId, chiusura }: Props) {
+export function StoricoTurni({ leg, giocatori, attivoId, chiusura, massima }: Props) {
   const elenco = useRef<ComponentRef<typeof ScrollView>>(null);
   const attivo = giocatori.find((g) => g.id === attivoId);
   const giri = turniDelLeg(leg, giocatori.map((g) => g.id));
   return (
-    <View style={stili.scheda}>
+    <View style={[stili.scheda, { maxHeight: massima }]}>
       <View style={stili.riga}>
         {giocatori.map((g, i) => [
           i > 0 && <Testo key={'n' + g.id} variante="etichetta" colore="testoTenue" style={stili.numero}>Turno</Testo>,
