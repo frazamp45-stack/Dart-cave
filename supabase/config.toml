@@ -1,0 +1,4 @@
+project_id = "dart-cave"
+
+[functions.partita]
+verify_jwt = true

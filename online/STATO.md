@@ -1,26 +1,36 @@
-# online/ — Multiplayer a distanza
+# Multiplayer a distanza
 
-**Responsabile:** Amico di Fra (con ChatGPT)
+Responsabile · Amico di Fra
 
-## Cosa fa
-- account e login
-- lista amici
-- partite a distanza in tempo reale: ognuno inserisce i suoi punti, l'altro li vede subito
-- copia delle partite sul server, così le statistiche non si perdono cambiando telefono
+## ✅ Implementato
 
-Tecnologia proposta: **Supabase** (database + tempo reale, gratuito per iniziare).
+- Supabase Free a Francoforte. Accesso con e-mail e password, profilo, codice amico, richieste e inviti privati.
+- Due giocatori, 501, 301 o 170 double out. Inizia chi invita. Ogni giocatore invia il totale del proprio turno, i tentativi al doppio e, alla chiusura, le freccette usate.
+- La funzione `partita` verifica la sessione, la partecipazione, il turno e la revisione. Calcola il risultato usando `core/`. Un secondo invio con la stessa revisione viene respinto.
+- Realtime avvisa i partecipanti. La sala rilegge il database quando torna in primo piano, su richiesta e ogni 10 secondi in caso di errore o canale disconnesso. Se un tiro resta senza conferma, aggiornare prima di reinviarlo.
+- Le sfide online sono salvate nel formato condiviso. La sala carica solo le stanze attive e la sfida aperta. In Storico online le sfide giocate sono ordinate per data di fine e ID, con dieci risultati per pagina e filtri per vittorie, sconfitte e abbandoni. Gli inviti rifiutati sono esclusi. Le statistiche su richiesta includono tutte le sfide finite dell’account. I dati locali di SQLite restano sul telefono.
+- Dal riepilogo di una sfida finita, anche nello storico, scegli Invita alla rivincita. Inizia chi invita. Il punteggio iniziale, i leg e i set restano gli stessi. La sfida precedente rimane nello storico. Se esiste già una stanza per la coppia, ne vengono mostrati formato e comandi. Per un nuovo invito serve ancora essere amici.
+- In Sfida online → Statistiche online scegli il punteggio e un avversario. Il riepilogo personale include tutti i rivali del formato selezionato. Il confronto usa solo le sfide concluse tra voi. I risultati sono ordinati dal più recente, dal tuo punto di vista. Aggiorna statistiche rilegge lo storico senza perdere la selezione.
 
-## Come si collega al resto
-- Usa i tipi e le regole di `core/` (non riscriverle)
-- Invia e riceve i dati nel formato di `docs/FORMATO-DATI.md`
-- Le schermate online si aggiungono dentro `app/` d'accordo con Claude
+## Collegare una nuova copia
 
-## ✅ Fatto
-- (niente ancora)
+Dalla radice eseguire `npm ci`. In `app/.env.local` inserire i due valori pubblici da Connect nel [progetto Dart Cave](https://supabase.com/dashboard/project/fbvmtmkxvwccykoyzveu). Riavviare Expo con `npm start`.
 
-## 📋 Da fare
-- Creare il progetto Supabase
-- Login
-- Amici
-- Partita online in tempo reale
-- Sincronizzazione delle partite
+```dotenv
+EXPO_PUBLIC_SUPABASE_URL=https://fbvmtmkxvwccykoyzveu.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+Non usare chiavi segrete o service_role nell’app. Senza configurazione la modalità locale continua a funzionare.
+
+## 📋 Attivazione per gli amici e collaudo
+
+SMTP configurato. In Supabase, Site URL è dartcave://online e il modello Confirm sign up usa {{ .Token }}. Inserire il codice direttamente nella sala. Se arriva un link, aprirlo e poi accedere con la password. In Expo Go riaprire manualmente il progetto. Per riprendere la conferma, accedere e richiedere un nuovo messaggio.
+
+Su due telefoni con account distinti aprire Home → Sfida online. Creare i profili, scambiare un codice, accettare l’amicizia e avviare una 170. Provare 60, 45, 110. Controllare che entrambi vedano il primo giocatore vincere anche dopo il rientro dall’offline. Verificare riepilogo, statistiche e uscita dall’account.
+
+## Manutenzione
+
+- Migrazione in `supabase/migrations/` già applicata. RLS limita profili, contatti e stanze. Le scritture passano dalle funzioni autorizzate. Non esporre lo schema dc_privato.
+- `npm test` comprende i controlli di turno, accesso, chiusura, bust e revisione.
+- Dopo modifiche a `core/`, `online/gioco.ts` o `online/edge.ts`, eseguire `node online/build.mjs` dalla radice. Dopo i test distribuire con `supabase functions deploy partita --project-ref fbvmtmkxvwccykoyzveu`. Mantenere la verifica JWT attiva. Non modificare il file generato.

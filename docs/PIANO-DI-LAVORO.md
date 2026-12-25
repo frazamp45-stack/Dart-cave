@@ -1,7 +1,7 @@
 # Piano di lavoro
 
 Obiettivo della prima fase: **un'app che funziona in locale** (stesso telefono, più giocatori) con partite 501/301/170 double out e le prime statistiche.
-Ci lavorano **Claude e l'amico in contemporanea**, su parti separate. L'online viene dopo.
+Ci lavorano **Claude e l'amico in contemporanea**, su parti separate. La fase 2 è in collaudo.
 
 Legenda: 🤖 Claude · 🧑‍💻 Amico · 🎯 Fra · ⛓️ dipende da
 
@@ -35,10 +35,10 @@ Appena sono su `main`, si parte in due.
 | ✅ M1 | Tema grafico (stile provvisorio fino a F2): caratteri, card e bottoni riutilizzabili, seguendo [`STILE.md`](STILE.md) | A1 | `app/src/ui/` |
 | ✅ M2 | Salvataggio sul telefono con SQLite: giocatori e partite (funzioni `salvaPartita`, `elencoPartite`, `salvaGiocatore`, ...) | A2 | `app/src/storage/` |
 | ✅ M3 | Home e ripresa delle partite locali | M1, M2, C1, C3, C4 | `app/src/screens/Home/` |
-| M4 | Schermata Giocatori: crea, rinomina, elimina, scegli il colore e il soprannome (campi `colore` e `soprannome` del giocatore: partita e prematch li usano già) | M1, M2 | `app/src/screens/Giocatori/` |
-| M5 | Schermata Nuova partita: scegli giocatori, 501/301/170, set e leg, chi inizia | M1, M2 | `app/src/screens/NuovaPartita/` |
-| M6 | Schermata Storico partite | M2 | `app/src/screens/Storico/` |
-| M7 | Schermata Statistiche (grafica, usa le funzioni di `stats/`) | M1, C5 | `app/src/screens/Statistiche/` |
+| ✅ M4 | Schermata Giocatori: crea, rinomina, elimina, scegli il colore e il soprannome (campi `colore` e `soprannome` del giocatore: partita e prematch li usano già) | M1, M2 | `app/src/screens/Giocatori/` |
+| ✅ M5 | Schermata Nuova partita: scegli giocatori, 501/301/170, set e leg, chi inizia | M1, M2 | `app/src/screens/NuovaPartita/` |
+| ✅ M6 | Schermata Storico partite | M2 | `app/src/screens/Storico/` |
+| ✅ M7 | Schermata Statistiche (grafica, usa le funzioni di `stats/`) | M1, C5 | `app/src/screens/Statistiche/` |
 
 ### 🎯 Fra
 
@@ -57,9 +57,12 @@ Appena sono su `main`, si parte in due.
 
 Finché una parte non è pronta, si usa una versione finta (dati di esempio) per non bloccarsi.
 
-## Fase 2 e 3 (dopo)
+## Fasi 2 e 3
 
-- Online con Supabase (`online/`) 🧑‍💻
+- ✅ [Online con Supabase](../online/STATO.md) 🧑‍💻 Account, amici, partite 1 contro 1 e sincronizzazione. Conferma e-mail in app. Resta la prova su due telefoni.
+- ✅ Testa a testa nella sala online 🧑‍💻 Interfaccia e filtri sulle funzioni già disponibili in stats/.
+- ✅ Storico online 🧑‍💻 Riepiloghi senza limite di 30 partite, filtri per esito e caricamento su richiesta.
+- ✅ Rivincita online 🧑‍💻 Invito dal riepilogo e dallo storico, con riuso delle stanze attive.
 - Statistiche avanzate e confronto contro ogni amico (`stats/`) 🤖
 - Wrapped di fine anno (`wrapped/`) 🤖, con la lista delle card scelta da 🎯
 - Pubblicazione su App Store e Play Store
