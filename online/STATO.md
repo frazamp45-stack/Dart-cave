@@ -15,6 +15,7 @@ Responsabile · Amico di Fra
 
 - Online ha due schede: **Amici** (sfide aperte, amici, chi è collegato e con quale versione) e **Profilo e inviti** (codice, richieste, statistiche, storico, nome, account).
 - Le versioni degli amici passano da un canale Realtime Presence per ogni amicizia (`app/src/online/presenza.ts`), senza tabelle nuove. Serve che in Realtime sia permesso l'accesso pubblico ai canali, com'è di norma. L'ultima versione vista resta salvata sul telefono.
+- Le freccette dell'altro si vedono mentre le segna, annulla compreso: passano da un canale Realtime Broadcast per ogni sfida (`app/src/online/useTiriInDiretta.ts`), da telefono a telefono. Il server non cambia e non le salva: il turno vale solo con Invia. Finché non segna niente, se inserisce il totale o ha una versione prima della 1.5.0, si vede lo storico dei turni.
 
 - Nessun conto alla rovescia e nessuna chiusura automatica: una sfida resta aperta finché non si gioca o si abbandona. È una scelta di Fra.
 

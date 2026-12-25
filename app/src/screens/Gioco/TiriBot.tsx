@@ -1,36 +1,40 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { etichettaFreccetta, type Freccetta, type GiocatorePartita } from '@dartcave/core';
-import { puntoDi, type Punto } from '@/bot/motore';
+import type { Punto } from '@/bot/motore';
 import { FacciaBot } from '@/ui/FacciaBot';
 import { Testo } from '@/ui/Testo';
 import { colori, raggio, spazi } from '@/ui/tema';
 import { Bersaglio } from './Bersaglio';
+import { puntiDi } from './puntiDi';
 
 interface Props {
-  bot: GiocatorePartita;
+  /** Un bot, oppure l'avversario online. */
+  chi: GiocatorePartita;
   colore: string;
   freccette: Freccetta[];
-  /** Dove sono cadute. Riprendendo una partita a metà turno mancano: si usa il centro della zona. */
-  punti: Punto[];
+  /** Dove sono cadute. Online, o riprendendo una partita a metà turno, si sa solo la zona. */
+  punti?: Punto[];
   /** Come i tasti di cui prende il posto. */
   massima: number;
-  onSvelto: () => void;
+  /** Solo il bot si può far andare veloce. */
+  onSvelto?: () => void;
 }
 
 /** Mezzo lato del disegno del bersaglio, nelle sue unità. */
 const MEZZO = 112;
 const SEGNO = 16;
 
-/** Mentre tira il bot: il bersaglio con le freccette che arrivano e quanto valgono. */
-export function TiriBot({ bot, colore, freccette, punti, massima, onSvelto }: Props) {
+/** Mentre tira il bot, o l'avversario online: il bersaglio con le freccette che arrivano e quanto valgono. */
+export function TiriBot({ chi, colore, freccette, punti = [], massima, onSvelto }: Props) {
   const [spazio, misura] = useState({ width: 0, height: 0 });
   const lato = Math.min(spazio.width, spazio.height);
+  const centri = puntiDi(freccette);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${bot.nome} sta tirando`} accessibilityHint="Tocca per finire subito il suo turno"
-      onPress={onSvelto} style={[stili.scheda, { maxHeight: massima }]}>
+    <Pressable accessibilityRole={onSvelto ? 'button' : undefined} accessibilityLabel={`${chi.nome} sta tirando`} accessibilityHint={onSvelto && 'Tocca per finire subito il suo turno'}
+      disabled={!onSvelto} onPress={onSvelto} style={[stili.scheda, { maxHeight: massima }]}>
       <View style={stili.riga}>
-        <FacciaBot personaggio={bot.bot!.personaggio} grado={bot.bot!.grado} dimensione={56} />
+        {chi.bot && <FacciaBot personaggio={chi.bot.personaggio} grado={chi.bot.grado} dimensione={56} />}
         {[0, 1, 2].map((i) => (
           <View key={i} style={stili.casella}>
             <Testo variante="titolo" accessibilityRole="none" colore={freccette[i] ? 'testo' : 'testoTenue'} maxFontSizeMultiplier={1.15}>
@@ -43,11 +47,11 @@ export function TiriBot({ bot, colore, freccette, punti, massima, onSvelto }: Pr
         {lato > 0 && (
           <View style={{ width: lato, height: lato }}>
             <Bersaglio dimensione={lato} coloreEvidenza={colore} />
-            {freccette.map((f, i) => <Segno key={i} punto={punti[i] ?? puntoDi(f)} lato={lato} />)}
+            {freccette.map((_, i) => <Segno key={i} punto={punti[i] ?? centri[i]} lato={lato} />)}
           </View>
         )}
       </View>
-      <Testo variante="nota" colore="testoTenue" style={stili.centro} maxFontSizeMultiplier={1.15}>Tocca per andare veloce</Testo>
+      {onSvelto && <Testo variante="nota" colore="testoTenue" style={stili.centro} maxFontSizeMultiplier={1.15}>Tocca per andare veloce</Testo>}
     </Pressable>
   );
 }

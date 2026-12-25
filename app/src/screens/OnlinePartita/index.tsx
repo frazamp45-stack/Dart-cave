@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { Freccetta, Giocatore, InputTurno, Partita } from '@dartcave/core';
+import { statoPartita, type Freccetta, type Giocatore, type InputTurno, type Partita } from '@dartcave/core';
 import { turniPartita } from '@dartcave/stats';
 import type { Stanza } from '../../../../online/gioco';
 import { client, invia } from '@/online/client';
@@ -11,6 +11,7 @@ import { seguiPresenze } from '@/online/presenza';
 import { useAzioni } from '@/online/useAzioni';
 import { useSessione } from '@/online/useSessione';
 import { useSincronizzazione } from '@/online/useSincronizzazione';
+import { useTiriInDiretta } from '@/online/useTiriInDiretta';
 import { elencoGiocatori } from '@/storage';
 import { caricaImpostazioniSuoni, voceDi, type ImpostazioniSuoni } from '@/suoni';
 import { chiaveNome } from '@/suoni/abbina';
@@ -18,13 +19,15 @@ import { Bottone } from '@/ui/Bottone';
 import { Schermata } from '@/ui/Schermata';
 import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
-import { colori, coloriGiocatori } from '@/ui/tema';
+import { colori, coloriGiocatori, suScuro } from '@/ui/tema';
 import { Riepilogo } from '../FinePartita/Riepilogo';
 import { assegnaColori } from '../Gioco/colori';
 import { haAudioPrematch } from '../Gioco/haAudioPrematch';
 import { MenuUscita } from '../Gioco/MenuUscita';
 import { Prematch } from '../Gioco/Prematch';
 import { Tavolo } from '../Gioco/Tavolo';
+import { TiriBot } from '../Gioco/TiriBot';
+import { useSuonoTasto } from '../Gioco/effetti';
 import { comandoTurno } from '../Online/comando';
 import { AzioneRivincita } from '../Online/SchedaStanza';
 
@@ -95,7 +98,20 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
     ? stanza.fase === 'in_corso'
     : mia.partita.stato === server.stato && turniPartita(mia.partita).length === turniPartita(server).length);
   const partita = valida ? mia.partita : server;
-  const freccette = segnate.revisione === stanza.revisione && !valida ? segnate.freccette : [];
+  const mie = segnate.revisione === stanza.revisione ? segnate.freccette : [];
+  const inDiretta = useTiriInDiretta(stanza.id, stanza.revisione, mie);
+  const altro = partita.giocatori.find((g) => g.id === statoPartita(partita).giocatoreDiTurnoId && g.id !== utente);
+  const sue = altro ? inDiretta : [];
+  const freccette = altro ? sue : valida ? [] : mie;
+
+  // Ogni freccetta che arriva suona come i miei tasti.
+  const colpo = useSuonoTasto();
+  const sentite = useRef(0);
+  useEffect(() => {
+    if (sue.length > sentite.current) colpo();
+    sentite.current = sue.length;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sue.length]);
 
   const profilo = (nome: string) => giocatori.find((g) => chiaveNome(g.nome) === chiaveNome(nome));
   const tavolozza = assegnaColori(partita.giocatori.map((g) => profilo(g.nome)?.colore), coloriGiocatori);
@@ -141,6 +157,7 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
         onEsci={() => chiediUscita(true)}
         mostraIntestazione={!mostraPrematch}
         mioId={utente}
+        attesa={altro && sue.length > 0 ? (massima) => <TiriBot chi={altro} colore={suScuro(coloreDi(altro.id))} freccette={sue} massima={massima} /> : undefined}
         conferma
         bloccato={errore ? 'Connessione persa. Potrai inviare appena torna la rete' : undefined}
         nota={avviso || undefined}
