@@ -14,6 +14,7 @@ L'idea di base: **si salva ogni turno** (e, se inserite una per una, ogni frecce
 - **Impostazioni partita**: 501 / 301 / 170, leg per vincere un set, set per vincere la partita, e se l'utente l'ha scelto come "al meglio di" o "primo a".
   - Si salva sempre come **"primo a"**: al meglio di 5 leg = primo a 3.
   - Partita solo a leg = `setPerPartita: 1`.
+- **Giocatore della partita**: `id`, `nome` e, solo se tira il telefono, `bot` con personaggio, grado e precisione di quel momento. Campo facoltativo: le partite vecchie restano valide.
 - **Partita**: `id`, data di inizio e fine, impostazioni, giocatori in ordine di lancio (con il nome di quel momento), i set, lo stato (`in_corso`, `finita`, `abbandonata`), il vincitore, e se è `locale` o `online`.
 
 ## Regole

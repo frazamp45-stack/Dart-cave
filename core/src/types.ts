@@ -115,6 +115,24 @@ export interface SetGioco {
 export interface GiocatorePartita {
   id: string;
   nome: string;
+  /** Solo se tira il telefono. Le partite con un bot hanno statistiche a parte. */
+  bot?: DatiBot;
+}
+
+/** Il bot come era al momento della partita: se poi i livelli cambiano, questa resta uguale. */
+export interface DatiBot {
+  /** Che personaggio è, per il volto e il nome breve. */
+  personaggio: string;
+  /** Da 1 a 4: quanto è forte tra quelli con lo stesso personaggio. */
+  grado: number;
+  /** Quanto gli trema la mano, in centesimi del raggio del bersaglio: più è alto, più sbaglia. */
+  tremore: number;
+  /** Lo stesso, quando mira a un doppio. */
+  tremoreDoppi: number;
+  /** Quanto parte peggio e finisce meglio nel corso del leg (0,25 = 25%). */
+  crescita?: number;
+  /** Il doppio che cerca di lasciarsi (1–20). */
+  doppioPreferito?: number;
 }
 
 export type StatoPartita = 'in_corso' | 'finita' | 'abbandonata';

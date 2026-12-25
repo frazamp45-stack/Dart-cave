@@ -30,7 +30,7 @@ export default function StoricoSchermata() {
       {dati && (dati.length === 0 ? (
         <Card>
           <Testo variante="sottotitolo">Nessuna partita salvata</Testo>
-          <Link href="/nuova-partita" asChild><Bottone testo="Nuova partita" icona="play" /></Link>
+          <Link href="/sfida-locale" asChild><Bottone testo="Sfida in locale" icona="play" /></Link>
         </Card>
       ) : (
         <>
@@ -55,7 +55,7 @@ function Incontro({ p, onCancellata }: { p: Partita; onCancellata: () => void })
     <Card>
       <View style={s.riga}>
         <Testo variante="nota" colore="testoTenue">{data.format(new Date(p.creataIl))}</Testo>
-        <Testo variante="etichetta" colore="secondarioVivo">{p.origine === 'online' ? 'Online' : 'Locale'}</Testo>
+        <Testo variante="etichetta" colore="secondarioVivo">{p.origine === 'online' ? 'Online' : p.giocatori.some((g) => g.bot) ? 'Bot' : 'Locale'}</Testo>
       </View>
       <Testo variante="sottotitolo">{p.giocatori.map((g) => g.nome).join(' · ')}</Testo>
       <Testo variante="nota" colore="testoTenue">{imp.punteggioIniziale} · Primo a {imp.legPerSet} leg · {imp.setPerPartita} set</Testo>

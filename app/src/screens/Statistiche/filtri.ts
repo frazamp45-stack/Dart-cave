@@ -15,7 +15,7 @@ export function partecipanti(profili: GiocatorePartita[], partite: Partita[]) {
   const nomi = new Map(profili.map((g) => [g.id, g.nome]));
   for (const p of partite) {
     if (p.stato !== 'finita') continue;
-    for (const g of p.giocatori) if (!nomi.has(g.id)) nomi.set(g.id, g.nome);
+    for (const g of p.giocatori) if (!g.bot && !nomi.has(g.id)) nomi.set(g.id, g.nome);
   }
   return nomi;
 }

@@ -65,11 +65,11 @@ export default function HomeSchermata() {
         ) : dati.aperte.length > 0 && <InCorso partite={dati.aperte} onCancellata={carica} />}
 
         <Fila style={fontScale > 1.15 && stili.colonna}>
-          <Link href="/nuova-partita" asChild>
-            <CardAzione titolo="Nuova partita" descrizione="501, 301 o 170" icona="target" accento="primario" />
+          <Link href="/sfida-locale" asChild>
+            <CardAzione titolo="Sfida in locale" descrizione="Contro amici o bot" icona="target" accento="primario" />
           </Link>
-          <Link href="/statistiche" asChild>
-            <CardAzione titolo="Statistiche" descrizione="Medie e vittorie" icona="bar-chart-2" accento="secondario" />
+          <Link href="/online" asChild>
+            <CardAzione titolo="Sfida online" descrizione="Amici a distanza" icona="wifi" accento="online" />
           </Link>
         </Fila>
 
@@ -84,7 +84,7 @@ export default function HomeSchermata() {
 }
 
 const altre = [
-  { href: '/online', titolo: 'Sfida online', descrizione: 'Gioca a distanza con gli amici', icona: 'wifi' },
+  { href: '/statistiche', titolo: 'Statistiche', descrizione: 'Medie, vittorie e classifica', icona: 'bar-chart-2' },
   { href: '/wrapped', titolo: 'Wrapped', descrizione: 'Il tuo anno nella Dart Cave', icona: 'gift' },
   { href: '/suoni', titolo: 'Suoni', descrizione: 'Ingressi e prematch', icona: 'music' },
   { href: '/anteprima-feste', titolo: 'Animazioni', descrizione: 'Prova le feste', icona: 'star' },

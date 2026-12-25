@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { finitaPerResa, type Partita } from '@dartcave/core';
 import { riepilogoPartita } from '@dartcave/stats';
+import { nomeAlTavolo } from '@/bot/partita';
 import { Card } from '@/ui/Card';
 import { decimali, percentuale } from '@/ui/numeri';
 import { Testo } from '@/ui/Testo';
@@ -42,7 +43,7 @@ export function Riepilogo({ partita }: { partita: Partita }) {
           {!tanti && <View style={stili.nomeRiga} />}
           {partita.giocatori.map((g) => (
             <Testo key={g.id} variante={partita.giocatori.length > 2 ? 'etichetta' : 'sottotitolo'} style={[stili.cella, { color: suScuro(coloreDi(g.id)) }]} numberOfLines={1} adjustsFontSizeToFit>
-              {g.nome}
+              {nomeAlTavolo(g)}
             </Testo>
           ))}
         </View>

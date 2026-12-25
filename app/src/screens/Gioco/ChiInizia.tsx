@@ -20,6 +20,8 @@ interface Props {
   giocatori: GiocatoreChiInizia[];
   /** Chi inizierebbe senza scegliere (l'ordine della partita). */
   iniziaId: string;
+  /** Contro un bot il tiro al bull non c'è: non ha una freccetta vera. */
+  conBull?: boolean;
   onScelta: (giocatoreId: string) => void;
   onEsci: () => void;
 }
@@ -38,7 +40,7 @@ const SPIEGAZIONE: Record<Modo, string> = {
  * leg, con il tiro al bull, la moneta (o il sorteggio con 3+ giocatori) o a
  * scelta. SALTA lascia l'ordine della partita.
  */
-export function ChiInizia({ giocatori, iniziaId, onScelta, onEsci }: Props) {
+export function ChiInizia({ giocatori, iniziaId, conBull = true, onScelta, onEsci }: Props) {
   const [fase, setFase] = useState<Fase>({ tipo: 'menu' });
   const predefinito = giocatori.find((g) => g.id === iniziaId) ?? giocatori[0];
 
@@ -59,8 +61,8 @@ export function ChiInizia({ giocatori, iniziaId, onScelta, onEsci }: Props) {
       <View style={stili.colonna}>
         {fase.tipo === 'menu' && (
           <View style={stili.voci}>
-            <CardAzione titolo="Tiro al bull" descrizione="Una freccetta a testa: chi va più vicino inizia." figura={<Bull dimensione={44} />}
-              onPress={() => setFase({ tipo: 'elenco', modo: 'bull' })} accessibilityLabel="BULL" />
+            {conBull && <CardAzione titolo="Tiro al bull" descrizione="Una freccetta a testa: chi va più vicino inizia." figura={<Bull dimensione={44} />}
+              onPress={() => setFase({ tipo: 'elenco', modo: 'bull' })} accessibilityLabel="BULL" />}
             <CardAzione titolo={giocatori.length === 2 ? 'Lancio della moneta' : 'Sorteggio'} descrizione="Decide la fortuna."
               figura={<MonetaIcona colori={giocatori.map((g) => g.colore)} />} onPress={() => setFase({ tipo: 'sorte' })} accessibilityLabel="SORTE" />
             <CardAzione titolo="Scelgo io" descrizione="Tocca chi inizia." figura={<View style={stili.icona}><Feather name="user-check" size={26} color={colori.testo} /></View>}
