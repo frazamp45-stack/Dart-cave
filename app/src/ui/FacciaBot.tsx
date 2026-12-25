@@ -60,7 +60,7 @@ const VOLTI: Record<string, Volto> = {
       <G>
         <Path d="M-28 -8 Q-31 -38 2 -39 Q31 -38 28 -8 Q24 -22 15 -25 Q-6 -22 -16 -29 Q-24 -22 -28 -8 Z" fill="#4A2F1D" />
         <G fill="#FFFFFF" fillOpacity={0.25} stroke={NERO} strokeWidth={2.5}><Rect x={-22} y={-11} width={19} height={15} rx={4} /><Rect x={3} y={-11} width={19} height={15} rx={4} /><Path d="M-3 -5 H3 M-22 -6 L-28 -8 M22 -6 L28 -8" /></G>
-        <G rotation={-24} origin="30, -14"><Rect x={13} y={-17} width={32} height={6} fill="#F2B705" /><Path d="M13 -17 L5 -14 L13 -11 Z" fill="#F2D2A8" /><Rect x={42} y={-17} width={6} height={6} fill="#E58A8A" /></G>
+        <G rotation={-62} origin="29, -14"><Rect x={20} y={-17} width={26} height={6} fill="#F2B705" /><Path d="M20 -17 L12 -14 L20 -11 Z" fill="#F2D2A8" /><Rect x={43} y={-17} width={6} height={6} fill="#E58A8A" /></G>
       </G>
     ),
   },
