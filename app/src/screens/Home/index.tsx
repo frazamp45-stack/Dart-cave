@@ -66,7 +66,7 @@ export default function HomeSchermata() {
 
         <Fila style={fontScale > 1.15 && stili.colonna}>
           <Link href="/sfida-locale" asChild>
-            <CardAzione titolo="Sfida in locale" descrizione="Contro amici o bot" icona="target" accento="primario" />
+            <CardAzione titolo="Sfida locale" descrizione="Contro amici o bot" icona="target" accento="primario" />
           </Link>
           <Link href="/online" asChild>
             <CardAzione titolo="Sfida online" descrizione="Amici a distanza" icona="wifi" accento="secondario" />

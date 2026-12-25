@@ -30,7 +30,7 @@ export default function StoricoSchermata() {
       {dati && (dati.length === 0 ? (
         <Card>
           <Testo variante="sottotitolo">Nessuna partita salvata</Testo>
-          <Link href="/sfida-locale" asChild><Bottone testo="Sfida in locale" icona="play" /></Link>
+          <Link href="/sfida-locale" asChild><Bottone testo="Sfida locale" icona="play" /></Link>
         </Card>
       ) : (
         <>

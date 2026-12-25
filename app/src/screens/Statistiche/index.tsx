@@ -48,7 +48,7 @@ function Invito() {
     <Card>
       <Testo variante="sottotitolo">Nessuna partita conclusa</Testo>
       <Testo colore="testoTenue">Completa la prima partita per vedere le tue statistiche.</Testo>
-      <Link href="/sfida-locale" asChild><Bottone testo="Sfida in locale" icona="play" /></Link>
+      <Link href="/sfida-locale" asChild><Bottone testo="Sfida locale" icona="play" /></Link>
     </Card>
   );
 }
