@@ -9,7 +9,7 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 |---|---|---|---|---|
 | Home | `/` | `src/screens/Home` | M3 | Amico |
 | Giocatori | `/giocatori` | `src/screens/Giocatori` | M4 | Amico |
-| Sfida in locale | `/sfida-locale` | `src/screens/SfidaLocale` | 2.8 | Claude |
+| Sfida locale | `/sfida-locale` | `src/screens/SfidaLocale` | 2.8 | Claude |
 | Contro uno sfidante | `/nuova-partita` | `src/screens/NuovaPartita` | M5 | Amico |
 | Contro un bot | `/sfida-bot` | `src/screens/SfidaBot` | 2.8 | Claude |
 | Partita | `/gioco` | `src/screens/Gioco` | C3 | Claude |

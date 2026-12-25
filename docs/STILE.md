@@ -68,7 +68,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 ## Home
 
 - In alto il marchio e il bersaglio con i colori veri, poi l'eventuale partita in corso.
-- Due riquadri grandi affiancati: **Sfida in locale** in arancio e **Sfida online** in petrolio.
+- Due riquadri grandi affiancati: **Sfida locale** in arancio e **Sfida online** in petrolio.
 - Sotto, le altre voci su righe tutte uguali, con l'icona su fondo arancio. Statistiche è la prima.
 
 ## Partita
