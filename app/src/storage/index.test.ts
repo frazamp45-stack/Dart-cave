@@ -93,6 +93,15 @@ it('rispetta la sequenza di scritture e letture senza duplicare le partite', asy
   expect(await s.elencoPartite()).toEqual([seconda, aggiornata]);
 });
 
+it('elimina solo la partita richiesta', async () => {
+  const s = await import('./index');
+  const altra = { ...partita, id: randomUUID() };
+  await s.salvaPartita(partita);
+  await s.salvaPartita(altra);
+  await s.eliminaPartita(partita.id);
+  expect(await s.elencoPartite()).toEqual([altra]);
+});
+
 it('propaga gli errori senza bloccare la coda o perdere dati', async () => {
   const s = await import('./index');
   await s.salvaPartita(partita);

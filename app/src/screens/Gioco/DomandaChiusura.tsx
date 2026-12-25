@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
+import { freccetteAlDoppioPossibili } from '@dartcave/core';
 import { colori, caratteri, raggio, spazi } from '@/ui/tema';
 import { Tasto } from './Tasto';
 
@@ -9,8 +10,9 @@ export interface RispostaChiusura {
 }
 
 interface Props {
-  /** true se il turno chiude il leg: si chiede anche quante freccette sono servite. */
-  chiude: boolean;
+  /** Punteggio rimasto prima del turno e totale inserito. Se sono uguali il turno chiude il leg. */
+  prima: number;
+  punteggio: number;
   /** Minimo di freccette per quella chiusura. */
   minimo: 1 | 2 | 3;
   onRisposta: (r: RispostaChiusura) => void;
@@ -21,10 +23,18 @@ interface Props {
  * Dopo un turno inserito come totale vicino alla chiusura, chiede quante
  * freccette sono andate al doppio (serve per la % di chiusura).
  */
-export function DomandaChiusura({ chiude, minimo, onRisposta, onChiudi }: Props) {
+export function DomandaChiusura({ prima, punteggio, minimo, onRisposta, onChiudi }: Props) {
+  const chiude = prima === punteggio;
   const [lanciate, setLanciate] = useState<1 | 2 | 3 | undefined>(chiude && minimo === 3 ? 3 : undefined);
   const chiediLanciate = chiude && minimo < 3 && lanciate === undefined;
-  const massimoDoppio = chiude ? (lanciate ?? 3) : 3;
+  // Solo le risposte possibili: chiudendo 120 è sempre 1.
+  const { min, max } = freccetteAlDoppioPossibili(prima, punteggio, lanciate ?? 3);
+  /** Se la risposta può essere una sola non si chiede. */
+  const chiusaCon = (n: 1 | 2 | 3) => {
+    const p = freccetteAlDoppioPossibili(prima, punteggio, n);
+    if (p.min === p.max) onRisposta({ freccetteLanciate: n, freccetteAlDoppio: p.min });
+    else setLanciate(n);
+  };
   return (
     <Modal transparent animationType="fade" onRequestClose={onChiudi}>
       <View style={stili.velo}>
@@ -37,8 +47,7 @@ export function DomandaChiusura({ chiude, minimo, onRisposta, onChiudi }: Props)
                   <Tasto
                     key={n}
                     testo={`${n}ª`}
-                    // Chiusa alla prima: per forza una sola freccetta al doppio.
-                    onPress={() => (n === 1 ? onRisposta({ freccetteLanciate: 1, freccetteAlDoppio: 1 }) : setLanciate(n))}
+                    onPress={() => chiusaCon(n)}
                   />
                 ))}
               </View>
@@ -48,7 +57,7 @@ export function DomandaChiusura({ chiude, minimo, onRisposta, onChiudi }: Props)
               <Text style={stili.titolo}>Quante freccette al doppio?</Text>
               <View style={stili.riga}>
                 {[0, 1, 2, 3]
-                  .filter((n) => n <= massimoDoppio && (!chiude || n >= 1))
+                  .filter((n) => n >= min && n <= max)
                   .map((n) => (
                     <Tasto key={n} testo={String(n)} onPress={() => onRisposta({ freccetteLanciate: chiude ? lanciate ?? 3 : undefined, freccetteAlDoppio: n })} />
                   ))}

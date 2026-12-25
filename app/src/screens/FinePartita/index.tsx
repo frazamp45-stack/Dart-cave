@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { creaPartita, nuovoId, type Partita } from '@dartcave/core';
+import { annullaUltimaFreccetta, creaPartita, nuovoId, type Partita } from '@dartcave/core';
 import { riepilogoPartita } from '@dartcave/stats';
 import { caricaPartita, salvaPartita } from '@/storage';
+import { salvaVisita } from '@/storage/ripresa';
 import { colori, caratteri, raggio, spazi } from '@/ui/tema';
 import { Tasto } from '../Gioco/Tasto';
 
@@ -51,6 +52,14 @@ export default function FinePartitaSchermata() {
     router.replace({ pathname: '/gioco', params: { id: nuova.id } });
   }
 
+  /** Chiusura inserita per sbaglio: si torna in partita con l'ultimo tiro tolto. */
+  async function correggi() {
+    const { partita: riaperta, freccette } = annullaUltimaFreccetta(partita!);
+    await salvaPartita(riaperta);
+    await salvaVisita(riaperta, freccette);
+    router.replace({ pathname: '/gioco', params: { id: riaperta.id } });
+  }
+
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colori.sfondo }}>
       <ScrollView contentContainerStyle={stili.contenuto}>
@@ -82,6 +91,9 @@ export default function FinePartitaSchermata() {
           <Tasto testo="RIVINCITA" tipo="primario" piccolo onPress={rivincita} />
           <Tasto testo="HOME" tipo="secondario" piccolo onPress={() => router.dismissTo('/')} />
         </View>
+        {partita.stato === 'finita' && partita.origine === 'locale' && (
+          <Tasto testo="↶ CORREGGI ULTIMO TIRO" tipo="secondario" piccolo onPress={correggi} style={{ flex: 0 }} />
+        )}
       </ScrollView>
     </SafeAreaView>
   );

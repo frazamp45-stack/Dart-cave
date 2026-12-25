@@ -9,6 +9,7 @@ import { Scelta } from '@/ui/Scelta';
 import { Schermata } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
 import { colori, raggio, spazi } from '@/ui/tema';
+import { CancellaPartita } from '@/ui/CancellaPartita';
 import { useArchivio } from '@/ui/useArchivio';
 import { filtra } from './filtra';
 
@@ -17,7 +18,7 @@ type Filtro = keyof typeof stati;
 const data = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export default function StoricoSchermata() {
-  const { dati, stato } = useArchivio(elencoPartite);
+  const { dati, aggiorna, stato } = useArchivio(elencoPartite);
   const [filtro, seleziona] = useState<Filtro>('tutte');
   const [ricerca, cerca] = useState('');
   const [limite, mostra] = useState(20);
@@ -38,7 +39,7 @@ export default function StoricoSchermata() {
           <Scelta<Filtro> titolo={`Partite · ${elenco.length}`} opzioni={Object.keys(stati) as Filtro[]} valore={filtro}
             etichetta={(v) => stati[v]} scegli={(v) => { seleziona(v); mostra(20); }} />
           {!elenco.length && <Testo>Nessuna partita con questi filtri.</Testo>}
-          {elenco.slice(0, limite).map((p) => <Incontro key={p.id} p={p} />)}
+          {elenco.slice(0, limite).map((p) => <Incontro key={p.id} p={p} onCancellata={aggiorna} />)}
           {limite < elenco.length && <Bottone testo="Mostra altre partite" variante="neutro" onPress={() => mostra(limite + 20)} />}
         </>
       ))}
@@ -46,7 +47,7 @@ export default function StoricoSchermata() {
   );
 }
 
-function Incontro({ p }: { p: Partita }) {
+function Incontro({ p, onCancellata }: { p: Partita; onCancellata: () => void }) {
   const vincitore = p.giocatori.find((g) => g.id === p.vincitoreId);
   const riprendi = p.stato === 'in_corso' && p.origine === 'locale';
   const imp = p.impostazioni;
@@ -66,6 +67,7 @@ function Incontro({ p }: { p: Partita }) {
           <Bottone testo={riprendi ? 'Riprendi' : 'Riepilogo'} icona={riprendi ? 'play' : 'award'} variante={riprendi ? 'primario' : 'neutro'} />
         </Link>
       )}
+      {riprendi && <CancellaPartita id={p.id} onCancellata={onCancellata} />}
     </Card>
   );
 }

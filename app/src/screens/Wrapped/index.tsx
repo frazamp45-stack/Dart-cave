@@ -14,6 +14,7 @@ const DURATA_PAGINA_MS = 6500;
 
 const numero = (n: number, decimali = 0) => n.toLocaleString('it-IT', { minimumFractionDigits: decimali, maximumFractionDigits: decimali });
 const percento = (x?: number) => (x === undefined ? '–' : `${numero(x * 100, 1)}%`);
+const volte = (n: number) => `${n} ${n === 1 ? 'volta' : 'volte'}`;
 function giorno(data: string) {
   const [, m, g] = data.split('-').map(Number);
   return `${g} ${MESI[m - 1]}`;
@@ -173,22 +174,22 @@ function pagine(w: Wrapped, colore: string): Pagina[] {
           conta: { valore: s.centottanta, dopo: s.centottanta === 1 ? ' VOLTA 180' : ' VOLTE 180' },
           sotto: [
             w.primo180 ? `Il primo il ${giorno(w.primo180.data)}${w.primo180.avversario ? ` contro ${w.primo180.avversario}` : ''}` : '',
-            `E ${s.piu140} volte 140 o più`,
+            `E ${volte(s.piu140)} 140 o più`,
           ].filter(Boolean),
         }
       : {
           sfondo: '#FFB020',
           sopra: 'I 180 DELL\'ANNO',
           grande: 'ZERO',
-          sotto: [`Però ${s.piu140} volte 140 o più`, `Il ${w.anno + 1} è il tuo anno`],
+          sotto: [s.piu140 > 0 ? `Però ${volte(s.piu140)} 140 o più` : 'E nemmeno un 140: c\'è da allenarsi', `Il ${w.anno + 1} è il tuo anno`],
         },
   );
 
   p.push({
     sfondo: '#3DDC84',
     sopra: 'LA TUA CHIUSURA MIGLIORE',
-    grande: '',
-    conta: { valore: s.chiusuraMigliore },
+    grande: '–',
+    conta: s.chiusuraMigliore ? { valore: s.chiusuraMigliore } : undefined,
     sotto: [
       `Chiusura: ${percento(s.percentualeChiusura)} delle freccette al doppio`,
       w.doppioPreferito ? `Il tuo doppio: ${w.doppioPreferito.doppio} (${w.doppioPreferito.volte} ${w.doppioPreferito.volte === 1 ? 'volta' : 'volte'})` : '',
@@ -203,8 +204,8 @@ function pagine(w: Wrapped, colore: string): Pagina[] {
       sopra: 'IL TUO RIVALE',
       grande: r.nome.toUpperCase(),
       sotto: [
-        `${r.partite} sfide: ${r.vinte} vinte, ${r.perse} perse`,
-        w.bestiaNera && w.bestiaNera.id !== r.id ? `La tua bestia nera: ${w.bestiaNera.nome}` : w.bestiaNera ? 'Ed è anche la tua bestia nera' : 'E non ti ha mai messo sotto',
+        `${r.partite} ${r.partite === 1 ? 'sfida' : 'sfide'}: ${r.vinte} ${r.vinte === 1 ? 'vinta' : 'vinte'}, ${r.perse} ${r.perse === 1 ? 'persa' : 'perse'}`,
+        w.bestiaNera && w.bestiaNera.id !== r.id ? `La tua bestia nera: ${w.bestiaNera.nome}` : w.bestiaNera ? 'Ed è anche la tua bestia nera' : r.perse === 0 ? 'E non ti ha mai messo sotto' : r.perse > r.vinte ? 'Per ora è in vantaggio' : r.perse === r.vinte ? 'Per ora siete pari' : 'Per ora sei in vantaggio',
       ],
     });
   }
@@ -322,7 +323,7 @@ function Riepilogo({ dati, colore }: { dati: Wrapped; colore: string }) {
     ['Vinte', percento(s.percentualeVittorie)],
     ['Media', numero(s.media, 1)],
     ['180', String(s.centottanta)],
-    ['Chiusura migliore', String(s.chiusuraMigliore)],
+    ['Chiusura migliore', s.chiusuraMigliore ? String(s.chiusuraMigliore) : '–'],
     ['% chiusura', percento(s.percentualeChiusura)],
     ['Freccette', numero(s.freccetteTotali)],
     ['Leg migliore', s.legMigliore ? `${s.legMigliore} fr.` : '–'],
