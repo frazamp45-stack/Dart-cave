@@ -28,7 +28,7 @@ Chi fa cosa e in che ordine: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md
 
 ## Stato generale
 
-_Ultimo aggiornamento: 23 dicembre 2026_
+_Ultimo aggiornamento: 25 dicembre 2026_
 
 ### ✅ Fatto
 - Repository creato con la struttura delle cartelle
@@ -61,7 +61,6 @@ _Ultimo aggiornamento: 23 dicembre 2026_
 ### 📋 Da fare
 Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
-- 🤖 Claude: andamento nel tempo per i grafici, poi Wrapped
-- 🧑‍💻 Amico: prova della conferma e-mail e partita online su due dispositivi
-- 🎯 Fra: screenshot di Target (F1), stile (F2), lista statistiche (F3), test con Expo Go (F4)
-- Dopo: Wrapped
+- 🤖 Claude: APK per Android e controlli automatici, poi la schermata di gioco nelle sfide online
+- 🧑‍💻 Alessio: IPA per iPhone, prova online su due telefoni, poi classifica tra amici
+- 🎯 Fra: prova sui telefoni, stile definitivo (F2)
