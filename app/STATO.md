@@ -50,6 +50,8 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 
 - **1.2.0** Stesso stile su tutte le schermate: forma Morbida, palette Brace, caratteri dentro l'app, tasti dei numeri in rilievo, animazioni con gli stessi colori, suono della freccetta sui tasti. Regole in [`docs/STILE.md`](../docs/STILE.md)
 
+- **1.3.0** Nelle schede Med, Ult e Chk% grandi; toccandole si apre `DettaglioPartita`. Online, mentre tira l'altro: turni del leg con i puntini per chi deve tirare (`StoricoTurni`), cosa gli serve per chiudere, due vibrazioni quando torna il proprio turno e schermo sempre acceso
+
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
 - Verifiche su iOS e Android della fase locale M1–M7

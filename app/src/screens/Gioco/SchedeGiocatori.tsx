@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import type { PunteggioGiocatore } from '@dartcave/core';
 import { decimali } from '@/ui/numeri';
 import { Testo } from '@/ui/Testo';
@@ -12,7 +12,8 @@ export interface DatiScheda {
   punteggio: PunteggioGiocatore;
   media: number;
   ultimo?: string;
-  freccetteLeg: number;
+  /** Chiusure riuscite su freccette al doppio (0–1), se ne ha tirate. */
+  chiusure?: number;
   /** Punti rimasti da mostrare (cambia mentre si inseriscono le freccette). */
   rimanente: number;
 }
@@ -27,10 +28,12 @@ interface Props {
   mostraSet: boolean;
   /** Cambia a ogni turno inserito: fa "pulsare" il punteggio di chi ha tirato. */
   impulso: { id: string; n: number } | null;
+  /** Toccando una scheda si apre il dettaglio della partita. */
+  onDettaglio: () => void;
 }
 
 /** Le schede colorate dei giocatori, una accanto all'altra (2 per riga se sono di più). */
-export function SchedeGiocatori({ schede, attivoId, mostraSet, impulso, densita }: Props) {
+export function SchedeGiocatori({ schede, attivoId, mostraSet, impulso, densita, onDettaglio }: Props) {
   const compatte = schede.length > 2;
   return (
     <View style={[stili.blocco, compatte && { flexWrap: 'wrap' }]}>
@@ -43,6 +46,7 @@ export function SchedeGiocatori({ schede, attivoId, mostraSet, impulso, densita 
           stretta={densita !== 'comoda'}
           minima={compatte && densita === 'minima'}
           mostraSet={mostraSet}
+          onDettaglio={onDettaglio}
           impulso={impulso?.id === s.id ? impulso.n : 0}
         />
       ))}
@@ -50,7 +54,7 @@ export function SchedeGiocatori({ schede, attivoId, mostraSet, impulso, densita 
   );
 }
 
-function Scheda({ s, attiva, compatta, stretta, minima, mostraSet, impulso }: { s: DatiScheda; attiva: boolean; compatta: boolean; stretta: boolean; minima: boolean; mostraSet: boolean; impulso: number }) {
+function Scheda({ s, attiva, compatta, stretta, minima, mostraSet, impulso, onDettaglio }: { s: DatiScheda; attiva: boolean; compatta: boolean; stretta: boolean; minima: boolean; mostraSet: boolean; impulso: number; onDettaglio: () => void }) {
   // Chi tira ha la scheda piena di colore, gli altri una scheda scura con il proprio colore.
   const colore = attiva ? testoSu(s.colore) : suScuro(s.colore);
   const testo = attiva ? colore : colori.testo;
@@ -61,16 +65,24 @@ function Scheda({ s, attiva, compatta, stretta, minima, mostraSet, impulso }: { 
     Animated.spring(scala, { toValue: 1, friction: 4, useNativeDriver: true }).start();
   }, [impulso, scala]);
 
+  const tocco = {
+    accessibilityRole: 'button' as const,
+    accessibilityLabel: `${s.nome}, resta ${s.rimanente}, media ${decimali(s.media)}, ultimo turno ${s.ultimo ?? 'nessuno'}`,
+    accessibilityHint: 'Apre le statistiche della partita',
+    onPress: onDettaglio,
+  };
+
   // In tanti su uno schermo basso: nome e punti su una riga sola, il resto si vede a fine partita.
   if (minima) return (
-    <View style={[stili.scheda, stili.schedaMinima, { backgroundColor: attiva ? s.colore : colori.superficie }]}>
+    <Pressable {...tocco} style={[stili.scheda, stili.schedaMinima, { backgroundColor: attiva ? s.colore : colori.superficie }]}>
       <Testo variante="sottotitolo" style={{ color: colore, flexShrink: 1 }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{s.nome}</Testo>
       <Animated.Text maxFontSizeMultiplier={MASSIMO} style={[tipografia.titolo, { color: colore, transform: [{ scale: scala }] }]}>{s.rimanente}</Animated.Text>
-    </View>
+    </Pressable>
   );
 
   return (
-    <View
+    <Pressable
+      {...tocco}
       style={[
         stili.scheda,
         { backgroundColor: attiva ? s.colore : colori.superficie },
@@ -89,31 +101,32 @@ function Scheda({ s, attiva, compatta, stretta, minima, mostraSet, impulso }: { 
           {s.rimanente}
         </Animated.Text>
         {(stretta || compatta) && (
-          <View style={{ flexShrink: 1 }}>
-            <Riga etichetta="Med." valore={decimali(s.media)} colore={testo} piccola />
-            <Riga etichetta="Ult." valore={s.ultimo ?? '–'} colore={testo} piccola />
+          <View style={[stili.dati, { gap: spazi.s }]}>
+            <Dato sigla="Med" valore={decimali(s.media)} colore={testo} piccolo />
+            <Dato sigla="Ult" valore={s.ultimo ?? '–'} colore={testo} piccolo />
           </View>
         )}
       </View>
       {!compatta && !stretta && (
-        <View>
-          <Riga etichetta="Media" valore={decimali(s.media)} colore={testo} />
-          <Riga etichetta="Ultimo" valore={s.ultimo ?? '–'} colore={testo} />
-          <Riga etichetta="Freccette" valore={String(s.freccetteLeg)} colore={testo} />
+        <View style={stili.dati}>
+          <Dato sigla="Med" valore={decimali(s.media)} colore={testo} />
+          <Dato sigla="Ult" valore={s.ultimo ?? '–'} colore={testo} />
+          <Dato sigla="Chk%" valore={s.chiusure === undefined ? '–' : decimali(s.chiusure * 100, 0)} colore={testo} />
         </View>
       )}
-    </View>
+    </Pressable>
   );
 }
 
 /** Le schede hanno un'altezza calcolata: oltre questo ingrandimento i numeri uscirebbero. */
 const MASSIMO = 1.15;
 
-function Riga({ etichetta, valore, colore, piccola }: { etichetta: string; valore: string; colore: string; piccola?: boolean }) {
+/** Una sigla e il suo numero, grande: si legge anche da lontano. Il nome per esteso è nel dettaglio. */
+function Dato({ sigla, valore, colore, piccolo }: { sigla: string; valore: string; colore: string; piccolo?: boolean }) {
   return (
-    <View style={[stili.riga, piccola && { gap: spazi.xs }]}>
-      <Testo variante="nota" style={{ color: colore }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{etichetta}</Testo>
-      <Testo variante="sottotitolo" style={[{ color: colore }, stili.valore, piccola && stili.valorePiccolo]} maxFontSizeMultiplier={MASSIMO}>{valore}</Testo>
+    <View style={stili.dato}>
+      <Testo variante="etichetta" style={{ color: colore }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{sigla}</Testo>
+      <Testo variante={piccolo ? 'sottotitolo' : 'titolo'} accessibilityRole="none" style={{ color: colore }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{valore}</Testo>
     </View>
   );
 }
@@ -124,7 +137,7 @@ const stili = StyleSheet.create({
   schedaMinima: { flexBasis: '45%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, paddingVertical: spazi.s, paddingHorizontal: spazi.sm },
   schedaStretta: { paddingVertical: spazi.s, paddingHorizontal: spazi.sm },
   riga: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s },
-  rimanentePiccolo: { ...tipografia.punteggio, fontSize: 52, lineHeight: 60 },
-  valore: { lineHeight: 24 },
-  valorePiccolo: { fontSize: 16, lineHeight: 20 },
+  rimanentePiccolo: { ...tipografia.punteggio, fontSize: 46, lineHeight: 56 },
+  dati: { flexDirection: 'row', justifyContent: 'space-between', gap: spazi.xs },
+  dato: { alignItems: 'center' },
 });

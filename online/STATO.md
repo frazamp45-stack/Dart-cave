@@ -16,6 +16,8 @@ Responsabile · Amico di Fra
 - Online ha due schede: **Amici** (sfide aperte, amici, chi è collegato e con quale versione) e **Profilo e inviti** (codice, richieste, statistiche, storico, nome, account).
 - Le versioni degli amici passano da un canale Realtime Presence per ogni amicizia (`app/src/online/presenza.ts`), senza tabelle nuove. Serve che in Realtime sia permesso l'accesso pubblico ai canali, com'è di norma. L'ultima versione vista resta salvata sul telefono.
 
+- Nessun conto alla rovescia e nessuna chiusura automatica: una sfida resta aperta finché non si gioca o si abbandona. È una scelta di Fra.
+
 ## Collegare una nuova copia
 
 Dalla radice eseguire `npm ci`. In `app/.env.local` inserire i due valori pubblici da Connect nel [progetto Dart Cave](https://supabase.com/dashboard/project/fbvmtmkxvwccykoyzveu). Riavviare Expo con `npm start`.
