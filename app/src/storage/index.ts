@@ -33,6 +33,11 @@ export async function salvaPartita(p: Partita): Promise<void> {
   ));
 }
 
+/** Cancella per sempre una partita (per esempio una in corso che non si finirà). */
+export async function eliminaPartita(id: string): Promise<void> {
+  await esegui((db) => db.runAsync('DELETE FROM partite WHERE id = ?', id));
+}
+
 export async function caricaPartita(id: string): Promise<Partita | undefined> {
   const riga = await esegui((db) => db.getFirstAsync<Riga>('SELECT dati FROM partite WHERE id = ?', id));
   return riga ? JSON.parse(riga.dati) : undefined;

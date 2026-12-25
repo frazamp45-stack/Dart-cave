@@ -149,7 +149,8 @@ function turnoDaFreccette(giocatoreId: string, prima: number, freccette: Freccet
     usate.push(f);
     const dopo = r - valoreFreccetta(f);
     if (dopo < 0 || dopo === 1 || (dopo === 0 && !eDoppio(f))) {
-      return { giocatoreId, punteggio: 0, rimanentePrima: prima, bust: true, freccetteLanciate: usate.length as 1 | 2 | 3, freccette: usate, freccetteAlDoppio: alDoppio, chiusura: false };
+      // Un bust conta sempre 3 freccette, come quando si inserisce il totale: così la media non cambia.
+      return { giocatoreId, punteggio: 0, rimanentePrima: prima, bust: true, freccetteLanciate: 3, freccette: usate, freccetteAlDoppio: alDoppio, chiusura: false };
     }
     r = dopo;
     if (r === 0) break;
@@ -195,6 +196,54 @@ export function minimoFreccettePerChiudere(r: number): 1 | 2 | 3 {
   if (eChiudibileConUna(r)) return 1;
   if (r <= 110 && ![99, 102, 103, 105, 106, 108, 109].includes(r)) return 2;
   return 3;
+}
+
+const VALORI: { valore: number; doppio: boolean }[] = [
+  { valore: 0, doppio: false },
+  { valore: 25, doppio: false },
+  { valore: 50, doppio: true },
+  ...Array.from({ length: 20 }, (_, i) => i + 1).flatMap((n) => [
+    { valore: n, doppio: false },
+    { valore: n * 2, doppio: true },
+    { valore: n * 3, doppio: false },
+  ]),
+];
+
+/**
+ * Quante freccette possono essere andate al doppio in un turno inserito come
+ * totale: il minimo e il massimo davvero possibili. Per esempio chiudendo 120
+ * è sempre 1, mentre da 60 facendo 20 può arrivare a 2.
+ */
+export function freccetteAlDoppioPossibili(prima: number, punteggio: number, lanciate: 1 | 2 | 3 = 3): { min: number; max: number } {
+  const finale = prima - punteggio;
+  const bust = finale < 0 || finale === 1;
+  let min = Infinity;
+  let max = -1;
+  const segna = (n: number) => {
+    min = Math.min(min, n);
+    max = Math.max(max, n);
+  };
+  // Tutte le situazioni raggiungibili: "rimanente/freccette al doppio".
+  let stati = new Map([[`${prima}/0`, { r: prima, n: 0 }]]);
+  for (let i = 1; i <= lanciate; i++) {
+    const prossimi: typeof stati = new Map();
+    for (const { r, n } of stati.values()) {
+      const m = n + (eChiudibileConUna(r) ? 1 : 0);
+      for (const { valore, doppio } of VALORI) {
+        const dopo = r - valore;
+        if (dopo < 0 || dopo === 1 || (dopo === 0 && !doppio)) {
+          if (bust) segna(m);
+        } else if (dopo === 0) {
+          if (finale === 0 && i === lanciate) segna(m);
+        } else {
+          prossimi.set(`${dopo}/${m}`, { r: dopo, n: m });
+        }
+      }
+    }
+    stati = prossimi;
+  }
+  if (!bust && finale > 0) for (const { r, n } of stati.values()) if (r === finale) segna(n);
+  return max < 0 ? { min: 0, max: 0 } : { min, max };
 }
 
 function applicaTurno(p: Partita, turno: Turno): Partita {
@@ -271,4 +320,13 @@ export function annullaUltimoTurno(p: Partita): Partita {
   delete set.vincitoreId;
   const { finitaIl: _f, vincitoreId: _v, ...resto } = p;
   return { ...resto, set: sets, stato: 'in_corso' };
+}
+
+/**
+ * Come annullaUltimoTurno, ma se il turno era stato inserito freccetta per
+ * freccetta toglie solo l'ultima: le altre tornano da completare.
+ */
+export function annullaUltimaFreccetta(p: Partita): { partita: Partita; freccette: Freccetta[] } {
+  const ultimo = p.set.flatMap((s) => s.legs.flatMap((l) => l.turni)).at(-1);
+  return { partita: annullaUltimoTurno(p), freccette: ultimo?.freccette?.slice(0, -1) ?? [] };
 }

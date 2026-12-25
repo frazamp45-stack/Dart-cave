@@ -12,7 +12,11 @@ describe('suggerimenti di chiusura', () => {
     expect(testo(100)).toBe('T20 D20');
     expect(testo(40)).toBe('D20');
     expect(testo(32)).toBe('D16');
-    expect(testo(50)).toBe('BULL');
+    expect(testo(50)).toBe('S10 D20');
+    expect(testo(50, 1)).toBe('BULL');
+    expect(testo(66)).toBe('T10 D18');
+    expect(testo(120)).toBe('T20 S20 D20');
+    expect(testo(126)).toBe('T19 T19 D6');
     expect(testo(2)).toBe('D1');
   });
 

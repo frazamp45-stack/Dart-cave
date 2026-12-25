@@ -40,7 +40,10 @@ function costoPreparazione(f: Freccetta): number {
 function costo(combinazione: Freccetta[]): number {
   const finale = combinazione[combinazione.length - 1];
   const preparazione = combinazione.slice(0, -1).reduce((c, f) => c + costoPreparazione(f), 0);
-  return combinazione.length * 1000 + costoDoppio(finale) * 2 + preparazione;
+  // A parità di freccette si tira prima quella che vale di più (T20 S20, non S20 T20).
+  const [a, b] = combinazione;
+  const ordine = combinazione.length === 3 && valoreFreccetta(a) < valoreFreccetta(b) ? 0.01 : 0;
+  return combinazione.length * 1000 + costoDoppio(finale) * 2 + preparazione + ordine;
 }
 
 /**
@@ -50,9 +53,12 @@ function costo(combinazione: Freccetta[]): number {
  */
 const CLASSICHE: Record<number, string> = {
   41: 'S9 D16',
+  50: 'S10 D20',
   61: 'T15 D8',
+  66: 'T10 D18',
   99: 'T19 S10 D16',
   121: 'T17 T10 D20',
+  126: 'T19 T19 D6',
 };
 
 function daEtichetta(e: string): Freccetta {

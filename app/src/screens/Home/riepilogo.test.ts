@@ -19,6 +19,12 @@ it('mostra solo le partite locali riprendibili e conserva ordine e ID', () => {
   expect(dati.ultima?.id).toBe('chiusa');
 });
 
+it('mette in cima la partita giocata per ultima, se è ancora in corso', () => {
+  const partite = [{ ...base, id: 'c' }, { ...base, id: 'b' }, base];
+  expect(riepilogo(partite, 'b').aperte.map((p) => p.id)).toEqual(['b', 'c', 'a']);
+  expect(riepilogo(partite, 'finita').aperte.map((p) => p.id)).toEqual(['c', 'b', 'a']);
+});
+
 it('riporta i punti e il turno dal motore dopo un tiro', () => {
   const p = registraTurno(base, { tipo: 'totale', punteggio: 60 });
   expect(riepilogo([p]).aperte[0]).toMatchObject({

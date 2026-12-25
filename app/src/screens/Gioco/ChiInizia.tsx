@@ -16,6 +16,7 @@ interface Props {
   /** Chi inizierebbe senza scegliere (l'ordine della partita). */
   iniziaId: string;
   onScelta: (giocatoreId: string) => void;
+  onEsci: () => void;
 }
 
 type Modo = 'bull' | 'sorte' | 'scelta';
@@ -32,7 +33,7 @@ const SPIEGAZIONE: Record<Modo, string> = {
  * leg, con il tiro al bull, la moneta (o il sorteggio con 3+ giocatori) o a
  * scelta. SALTA lascia l'ordine della partita.
  */
-export function ChiInizia({ giocatori, iniziaId, onScelta }: Props) {
+export function ChiInizia({ giocatori, iniziaId, onScelta, onEsci }: Props) {
   const [fase, setFase] = useState<Fase>({ tipo: 'menu' });
   const predefinito = giocatori.find((g) => g.id === iniziaId) ?? giocatori[0];
 
@@ -49,6 +50,9 @@ export function ChiInizia({ giocatori, iniziaId, onScelta }: Props) {
   return (
     <SafeAreaView style={stili.schermo}>
       <View style={stili.colonna}>
+        <Pressable onPress={onEsci} hitSlop={12} style={stili.esci} accessibilityRole="button" aria-label="ESCI">
+          <Text style={stili.indietroTesto}>‹ ESCI</Text>
+        </Pressable>
         <Text style={stili.titolo}>CHI TIRA PER PRIMO?</Text>
 
         {fase.tipo === 'menu' && (
@@ -276,7 +280,8 @@ function Risultato({ giocatore, spiegazione, onAvanti, onRifai }: { giocatore: G
 const stili = StyleSheet.create({
   schermo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colori.sfondo },
   colonna: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', padding: spazi.l, gap: spazi.l },
-  titolo: { fontFamily: caratteri.titolo, fontSize: 46, color: colori.primario, textAlign: 'center', marginTop: spazi.l },
+  titolo: { fontFamily: caratteri.titolo, fontSize: 46, color: colori.primario, textAlign: 'center' },
+  esci: { alignSelf: 'flex-start', paddingVertical: spazi.s },
   voci: { gap: spazi.sm, flex: 1 },
   voce: { flexDirection: 'row', alignItems: 'center', gap: spazi.m, backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.m, borderWidth: 1, borderColor: colori.linea },
   icona: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center' },

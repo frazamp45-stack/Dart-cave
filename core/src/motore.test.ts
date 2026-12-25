@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { annullaUltimoTurno, creaPartita, daAlMeglioDi, registraTurno, scegliChiInizia, statoPartita, type InputTurno } from './motore';
+import { annullaUltimaFreccetta, annullaUltimoTurno, creaPartita, daAlMeglioDi, freccetteAlDoppioPossibili, registraTurno, scegliChiInizia, statoPartita, type InputTurno } from './motore';
 import type { Freccetta, ImpostazioniPartita, Partita } from './types';
 
 const T = (n: number): Freccetta => ({ settore: n as Freccetta['settore'], moltiplicatore: 3 });
@@ -143,5 +143,52 @@ describe('motore X01', () => {
     const p = gioca(partita(), tot(60));
     expect(() => scegliChiInizia(p, 'bruno')).toThrow();
     expect(() => scegliChiInizia(partita(), 'zeno')).toThrow();
+  });
+});
+
+describe('freccette al doppio possibili', () => {
+  it('accetta solo le risposte possibili quando si chiude', () => {
+    for (const r of [120, 154, 170]) expect(freccetteAlDoppioPossibili(r, r)).toEqual({ min: 1, max: 1 });
+    expect(freccetteAlDoppioPossibili(40, 40, 1)).toEqual({ min: 1, max: 1 });
+    expect(freccetteAlDoppioPossibili(40, 40, 3).max).toBe(3);
+    expect(freccetteAlDoppioPossibili(100, 100, 3).max).toBe(2);
+  });
+
+  it('conta i doppi anche partendo sopra 50', () => {
+    expect(freccetteAlDoppioPossibili(60, 20).max).toBe(2);
+    expect(freccetteAlDoppioPossibili(100, 60).max).toBe(2);
+    expect(freccetteAlDoppioPossibili(501, 60)).toEqual({ min: 0, max: 0 });
+    expect(freccetteAlDoppioPossibili(230, 180)).toEqual({ min: 0, max: 0 });
+  });
+
+  it('funziona con i bust e con i tre errori sul doppio', () => {
+    expect(freccetteAlDoppioPossibili(40, 0)).toEqual({ min: 3, max: 3 });
+    expect(freccetteAlDoppioPossibili(40, 45)).toEqual({ min: 1, max: 3 });
+    expect(freccetteAlDoppioPossibili(60, 59).max).toBe(2);
+  });
+});
+
+it('un bust vale 3 freccette in tutti e due i modi di inserire', () => {
+  const inizio = { punteggioIniziale: 170 as const };
+  const a = gioca(partita(inizio), tot(150), tot(0), tot(60));
+  const b = gioca(partita(inizio), tot(150), tot(0), { tipo: 'freccette', freccette: [T(20)] });
+  for (const p of [a, b]) expect(p.set[0].legs[0].turni[2]).toMatchObject({ bust: true, freccetteLanciate: 3 });
+});
+
+describe('annulla freccetta per freccetta', () => {
+  it('riapre il turno togliendo solo l\'ultima freccetta', () => {
+    const p = gioca(partita(), { tipo: 'freccette', freccette: [T(20), S(20), S(5)] });
+    const r = annullaUltimaFreccetta(p);
+    expect(r.freccette).toEqual([T(20), S(20)]);
+    expect(statoPartita(r.partita).giocatoreDiTurnoId).toBe('anna');
+    expect(rim(r.partita, 'anna')).toBe(501);
+  });
+
+  it('riapre anche una partita finita e non inventa freccette per i totali', () => {
+    const p = gioca(partita({ punteggioIniziale: 170 }), { tipo: 'freccette', freccette: [T(20), T(20), D(25)] });
+    expect(p.stato).toBe('finita');
+    expect(annullaUltimaFreccetta(p)).toMatchObject({ partita: { stato: 'in_corso' }, freccette: [T(20), T(20)] });
+    expect(annullaUltimaFreccetta(gioca(partita(), tot(60))).freccette).toEqual([]);
+    expect(annullaUltimaFreccetta(partita()).freccette).toEqual([]);
   });
 });

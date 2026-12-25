@@ -68,7 +68,7 @@ export interface Turno {
   /** Punteggio rimasto prima del turno. */
   rimanentePrima: number;
   bust: boolean;
-  /** Freccette lanciate davvero (1–3; meno di 3 solo se si chiude). */
+  /** Freccette contate per la media (1–3; meno di 3 solo se si chiude: un bust vale sempre 3). */
   freccetteLanciate: 1 | 2 | 3;
   /**
    * Le singole freccette, se inserite una per una.

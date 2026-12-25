@@ -4,6 +4,8 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { elencoPartite } from '@/storage';
+import { ultimaPartitaAperta } from '@/storage/ripresa';
+import { CancellaPartita } from '@/ui/CancellaPartita';
 import { Bottone } from '@/ui/Bottone';
 import { Card, CardAzione } from '@/ui/Card';
 import { Schermata } from '@/ui/Schermata';
@@ -22,7 +24,7 @@ export default function HomeSchermata() {
     const id = ++richiesta.current;
     setDati(undefined);
     try {
-      const risultato = riepilogo(await elencoPartite());
+      const risultato = riepilogo(await elencoPartite(), await ultimaPartitaAperta());
       if (id === richiesta.current) setDati(risultato);
     } catch {
       if (id === richiesta.current) setDati('errore');
@@ -56,7 +58,7 @@ export default function HomeSchermata() {
             <Testo accessibilityRole="alert">Non riesco a leggere le partite salvate.</Testo>
             <Bottone testo="Riprova" icona="refresh-cw" onPress={carica} />
           </Card>
-        ) : dati.aperte.length > 0 && <InCorso partite={dati.aperte} />}
+        ) : dati.aperte.length > 0 && <InCorso partite={dati.aperte} onCancellata={carica} />}
 
         <View style={[stili.azioni, fontScale > 1.15 && stili.colonna]}>
           <Link href="/nuova-partita" asChild>
@@ -91,14 +93,14 @@ export default function HomeSchermata() {
   );
 }
 
-function InCorso({ partite }: { partite: Dati['aperte'] }) {
+function InCorso({ partite, onCancellata }: { partite: Dati['aperte']; onCancellata: () => void }) {
   const [tutte, mostraTutte] = useState(false);
   return (
     <>
       {(tutte ? partite : partite.slice(0, 1)).map((p) => (
         <Card key={p.id} style={stili.inCorso}>
           <Testo variante="etichetta" colore="primario">Partita in corso</Testo>
-          <Testo variante="nota" colore="testoTenue">{p.formato} · Set {p.set} · Leg {p.leg}</Testo>
+          <Testo variante="nota" colore="testoTenue">{p.formato}{p.aSet ? ` · Set ${p.set}` : ''} · Leg {p.leg}</Testo>
           {p.giocatori.map((g) => (
             <View key={g.id} style={stili.riga}>
               <Testo style={stili.giocatore}>{g.nome}{g.attivo ? ' · al tiro' : ''}</Testo>
@@ -108,6 +110,7 @@ function InCorso({ partite }: { partite: Dati['aperte'] }) {
           <Link href={{ pathname: '/gioco', params: { id: p.id } }} asChild>
             <Bottone testo="Riprendi" icona="play" />
           </Link>
+          <CancellaPartita id={p.id} onCancellata={onCancellata} />
         </Card>
       ))}
       {partite.length > 1 && (
