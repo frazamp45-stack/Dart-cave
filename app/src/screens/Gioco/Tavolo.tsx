@@ -38,7 +38,7 @@ const PAUSA_DOPO_TURNO_MS = 400;
 interface Props {
   partita: Partita;
   coloreDi: (giocatoreId: string) => string;
-  /** Le freccette del turno a metà. Le tiene chi usa il tavolo, che può salvarle. */
+  /** Le freccette del turno a metà, di chi sta tirando. Le tiene chi usa il tavolo, che può salvarle. */
   freccette: Freccetta[];
   onFreccette: (f: Freccetta[]) => void;
   /** Turno valido inserito: `nuova` è la partita con il turno dentro. */
@@ -51,7 +51,7 @@ interface Props {
   mostraIntestazione?: boolean;
   /** Online: chi usa questo telefono. Quando tocca all'altro la tastiera lascia il posto ai turni del leg. */
   mioId?: string;
-  /** Contro un bot: cosa si vede al posto della tastiera mentre tira, alto al massimo così. */
+  /** Il bersaglio al posto della tastiera mentre tira il bot, o l'avversario online che segna le freccette. Alto al massimo così. */
   attesa?: (massima: number) => ReactNode;
   /** Online: l'ultima freccetta si conferma con Invia, perché dopo non si torna indietro. */
   conferma?: boolean;
@@ -106,7 +106,7 @@ export function Tavolo(props: Props) {
   // Con la conferma le freccette restano sul tavolo finché non si tocca Invia.
   const dopoFreccette = attivo.rimanente - sommaFreccette;
   const daConfermare = conferma && !finita && !inAttesa && modo === 'freccette' && freccette.length > 0 && turnoCompleto(freccette, attivo.rimanente);
-  // Il bot tira sempre una freccetta alla volta, comunque sia messa la tastiera.
+  // Le freccette dell'altro arrivano una alla volta, comunque sia messa la tastiera.
   const unaPerUna = modo === 'freccette' || (inAttesa && !!attesa);
   const sballo = (daConfermare || (inAttesa && freccette.length > 0)) && (dopoFreccette < 0 || dopoFreccette === 1 || (dopoFreccette === 0 && !eDoppio(freccette[freccette.length - 1])));
   const rimanenteAttivo = unaPerUna && !sballo ? dopoFreccette : attivo.rimanente;

@@ -53,6 +53,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.2.0** Stesso stile su tutte le schermate: forma Morbida, palette Brace, caratteri dentro l'app, tasti dei numeri in rilievo, animazioni con gli stessi colori, suono della freccetta sui tasti. Regole in [`docs/STILE.md`](../docs/STILE.md)
 
 - **1.3.0** Nelle schede Med, Ult e Chk% grandi; toccandole si apre `DettaglioPartita`. Online, mentre tira l'altro: turni del leg con i puntini per chi deve tirare (`StoricoTurni`), cosa gli serve per chiudere, due vibrazioni quando torna il proprio turno e schermo sempre acceso
+- **1.5.0** Online, dalla prima freccetta segnata dall'avversario compare il bersaglio con i suoi tiri in diretta: la stessa schermata del bot (`TiriBot`), con le freccette nella zona colpita (`puntiDi`).
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.

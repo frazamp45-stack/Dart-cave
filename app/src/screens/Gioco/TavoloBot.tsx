@@ -66,7 +66,7 @@ export function TavoloBot({ bot, fermo, ...tavolo }: Props) {
       mioId={partita.giocatori.find((g) => !g.bot)!.id}
       onAnnullaTurno={haTiriDaAnnullare(partita) ? onAnnullaTurno : undefined}
       attesa={(massima) => (
-        <TiriBot bot={bot} colore={suScuro(coloreDi(bot.id))} freccette={freccette} punti={punti} massima={massima} onSvelto={() => setSvelto(true)} />
+        <TiriBot chi={bot} colore={suScuro(coloreDi(bot.id))} freccette={freccette} punti={punti} massima={massima} onSvelto={() => setSvelto(true)} />
       )}
     />
   );
