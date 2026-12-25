@@ -67,12 +67,41 @@ Oggi il turno online si scrive in un campo di testo, solo come totale, e inizia 
 |---|---|---|---|
 | 4.1 | 🧑‍💻 | Collegare il giocatore locale all'account online | un solo profilo per persona |
 | 4.2 | 🤖 | Calcoli che uniscono partite locali e online senza contarle due volte. Dopo la 4.1 | test con partite miste |
-| 4.3 | 🤖 | Percentuale per ogni doppio e doppio più difficile, dalle freccette inserite una per una | calcolo in `stats/` con test |
-| 4.4 | 🤖 | Altre statistiche scelte da Fra (F3) | la lista è coperta |
-| 4.5 | 🧑‍💻 | Schermata Statistiche con partite locali, online o tutte, e i dati nuovi | i filtri valgono per tutti i numeri |
+| 4.3 | 🤖 ✅ | Percentuale per ogni doppio, doppio del cuore e doppio maledetto | `statisticheSimpatiche` in `stats/`, con test |
+| 4.4 | 🤖 ✅ | Statistiche dei tornei e statistiche simpatiche (F3): [elenco](#statistiche-da-mostrare) | `statisticheTorneo` e `statisticheSimpatiche` in `stats/`, con test |
+| 4.5 | 🧑‍💻 | Schermata Statistiche con partite locali, online o tutte, e i dati nuovi dell'[elenco](#statistiche-da-mostrare) | i filtri valgono per tutti i numeri |
 | 4.6 | 🧑‍💻 | Classifica tra amici per categoria: mese, anno, sempre ([issue 6](https://github.com/frazamp45-stack/Dart-cave/issues/6)) | tutti gli amici vedono gli stessi numeri |
 | 4.7 | 🧑‍💻 | Settimane in testa, con il calcolo `settimaneInTesta` già pronto in `stats/` | compare per ogni categoria |
 | 4.8 | 🧑‍💻 | Copia di sicurezza delle partite locali e recupero su un telefono nuovo | si disinstalla, si reinstalla e lo storico torna |
+
+### Statistiche da mostrare
+
+Punto di partenza scelto da Fra: quelle dei tornei ufficiali, come Mondiale e Premier League, più qualcuna simpatica.
+
+**Già nella schermata Statistiche:** media a 3 freccette, prime 9, % di chiusura, 100+, 140+, 180, chiusura più alta, chiusure da 100 in su, leg vinti, leg più corto, vittorie e sconfitte.
+
+| Da tornei, da aggiungere | Campo in `statisticheTorneo` |
+|---|---|
+| Leg vinti iniziando e break | `legIniziatiVinti` / `legIniziati`, `break` / `legIniziatiDaAltri` |
+| Differenza leg | `differenzaLeg` |
+| Cappotti: partite vinte senza perdere un leg | `cappotti` |
+| Vittorie di fila, record e attuale | `serieVittorieMigliore`, `serieVittorieAttuale` |
+| Media più alta in una partita | `mediaMigliorePartita` |
+| Più 180 in una partita | `piu180InPartita` |
+| Leg da 9 freccette | `legDa9Freccette` |
+
+| Simpatiche, da aggiungere | Campo in `statisticheSimpatiche` | Solo freccetta per freccetta |
+|---|---|---|
+| Record di errori al doppio prima di chiudere | `piuErroriPrimaDiChiudere` | no |
+| Leg buttati: persi dopo aver tirato per chiudere | `legButtati` | no |
+| Rimonta più grande | `rimontaMigliore` | no |
+| Volte rimasto a 2 | `volteRimastoA2` | no |
+| Sballi | `sballi` | no |
+| Numero di 26 | `ventisei` | no |
+| Doppio del cuore e doppio maledetto (almeno 10 tiri) | `doppioDelCuore`, `doppioMaledetto`, `perDoppio` | sì |
+| Freccette fuori dal bersaglio | `fuoriBersaglio` | sì |
+
+Con i totali, errori al doppio e leg buttati dipendono dalla risposta a «Quante freccette al doppio?».
 
 ## Tappa 5: Wrapped completo
 
@@ -106,7 +135,7 @@ L'icona richiede una build nuova: conviene farla insieme alla 1.3 se il disegno 
 |---|---|---|---|
 | 🎯 🧑‍💻 | In classifica contano anche le partite sullo stesso telefono? | Prima le online, poi le locali confermate dall'avversario | 4.6 |
 | 🎯 🧑‍💻 | Quante partite servono per entrare in classifica? | 5 nel periodo | 4.6 |
-| 🎯 | Quali statistiche mancano (F3)? | Partire dalla percentuale per doppio | 4.4 |
+| 🎯 | Quali statistiche simpatiche dell'elenco tenere? Fra ha chiesto il record di errori al doppio | Tutte, poi si toglie | 4.5 |
 | 🎯 | Colori e stile di adesso vanno bene come base (F2)? | Sì, si rifinisce da qui | 6.1 |
 | 🎯 🧑‍💻 | Online anche in più di due? | Dopo la 1.0 | — |
 | 🎯 🧑‍💻 | Notifica sul telefono quando arriva una sfida? | Dopo la 1.0 | — |
