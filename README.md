@@ -28,7 +28,7 @@ Chi fa cosa e in che ordine: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md
 
 ## Stato generale
 
-_Ultimo aggiornamento: 23 dicembre 2026_
+_Ultimo aggiornamento: 25 dicembre 2026_
 
 ### ✅ Fatto
 - Repository creato con la struttura delle cartelle
@@ -56,12 +56,14 @@ _Ultimo aggiornamento: 23 dicembre 2026_
 - **iPhone** [Build IPA/APK e aggiornamenti OTA](docs/BUILD-E-OTA.md).
 
 ### 🔨 In corso
-- (niente per ora)
+- 🤖 APK di prova per i Samsung e correzioni dalla prova dell'app
 
 ### 📋 Da fare
-Dettaglio dei compiti in [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
+Scaletta completa, con chi fa cosa: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
 
-- 🤖 Claude: andamento nel tempo per i grafici, poi Wrapped
-- 🧑‍💻 Amico: prova della conferma e-mail e partita online su due dispositivi
-- 🎯 Fra: screenshot di Target (F1), stile (F2), lista statistiche (F3), test con Expo Go (F4)
-- Dopo: Wrapped
+1. App sui telefoni, con aggiornamenti senza rifare la build
+2. Partita locale completa e senza errori noti
+3. Online con la stessa schermata di gioco, animazioni e audio
+4. Statistiche locali e online unite, classifica tra amici
+5. Wrapped completo, con i paragoni con i professionisti
+6. Stile definitivo, icona e versione 1.0

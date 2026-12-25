@@ -30,7 +30,9 @@ Il progetto Expo [Dart Cave](https://expo.dev/accounts/muybaratos-team/projects/
 
 Il piano [Expo Free](https://expo.dev/pricing) include fino a 1.000 utenti attivi mensili per gli aggiornamenti. L’organizzazione ha 100 GiB di traffico mensile, verificabili con `eas account:usage muybaratos-team`. Nessun piano a pagamento è necessario. Monitorare le quote prima di distribuire fuori dal gruppo di prova.
 
-Dalla cartella `app/`, con il proprio account Expo abilitato sul progetto:
+Sul canale `test` pubblica da solo il workflow **Aggiornamento OTA** a ogni modifica dell'app unita a `main`. Serve il secret `EXPO_TOKEN` del repository. Senza, il workflow avvisa e non pubblica. Il riepilogo del job riporta le impronte: se non sono quelle delle build installate, serve una build nuova.
+
+A mano, dalla cartella `app/`, con il proprio account Expo abilitato sul progetto:
 
 ```powershell
 npx eas-cli@latest login
