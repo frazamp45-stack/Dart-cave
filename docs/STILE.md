@@ -1,16 +1,25 @@
 # Guida di stile
 
-Lo stile è deciso con Fra (25 dicembre 2026): forma **Morbida**, palette **Brace**. Vale per ogni schermata, anche quelle nuove.
-Colori, caratteri, spazi e misure stanno solo in [`app/src/ui/tema.ts`](../app/src/ui/tema.ts): nelle schermate non si scrivono numeri o colori a mano.
+È il foglio di riferimento per la grafica di Dart Cave: chi disegna o cambia una schermata parte da qui.
+Raccoglie le scelte di Fra: forma **Morbida**, palette **Brace**, caratteri **Anton** e **Archivo**. Vale per ogni schermata, anche quelle nuove.
+
+Colori, caratteri, spazi e misure stanno solo in [`app/src/ui/tema.ts`](../app/src/ui/tema.ts): nelle schermate non si scrivono numeri o colori a mano. Se questo foglio e il tema non coincidono, si corregge uno dei due nella stessa modifica.
+
+## Prima di cambiare la grafica
+
+1. **Si usano solo i colori della tabella qui sotto.** Se una richiesta sembra chiedere un colore nuovo, prima si guarda quale colore della palette ci somiglia; se resta il dubbio si chiede a Fra.
+2. **Fra vede le immagini prima.** Le schermate nuove o rifatte si mostrano prima di pubblicarle, a risoluzione piena.
+3. **Una scelta nuova di Fra si scrive qui** nella stessa modifica che la applica.
 
 ## Regole
 
-1. **Una sola azione principale** per schermata, piena del colore principale e ferma in basso (`Schermata azioni={…}`). Le altre sono neutre, affiancate sotto.
+1. **Una sola azione principale** per schermata, piena d'arancio e ferma in basso (`Schermata azioni={…}`). Le altre sono neutre, affiancate sotto.
 2. **Niente parole tutte in maiuscolo.** Fa eccezione il marchio DART CAVE in Home.
 3. **Stessa testata ovunque** (`Testata`, `Intestazione`): freccia a sinistra, titolo al centro, eventuale riga piccola sotto.
-4. **Il colore di un giocatore è solo suo**: scheda, nome, turno, vittoria. Non si usa per i tasti dell'app.
-5. **Cancellare** è sempre scritto in rosso chiaro, chiede conferma in una finestra e lì il tasto pieno è quello che non cancella.
-6. I numeri hanno la **virgola** (`ui/numeri.ts`). Un dato che manca è «–».
+4. **Il colore di un giocatore è solo suo**: scheda, nome, turno, vittoria. Non si usa per i tasti dell'app. Unica eccezione «Mancato ×3», che appartiene a chi tira.
+5. **Il verde non è un colore per i tasti.** Si vede solo sugli anelli del bersaglio, sui tasti dei numeri con Doppio o Triplo, e nei testi e segnali di vittoria e di amico collegato.
+6. **Cancellare** è sempre scritto in rosso chiaro, chiede conferma in una finestra e lì il tasto pieno è quello che non cancella.
+7. I numeri hanno la **virgola** (`ui/numeri.ts`). Un dato che manca è «–».
 
 ## Colori
 
@@ -21,22 +30,22 @@ Colori, caratteri, spazi e misure stanno solo in [`app/src/ui/tema.ts`](../app/s
 | `superficieAlta` | tasti neutri, campi, scelte | `#2D2722` |
 | `linea` | separatori | `#3F3730` |
 | `testo` · `testoTenue` | testo · etichette e note | `#F7F3EC` · `#B3ABA4` |
-| `primario` | arancio bruciato: andare avanti | `#CC4400` |
+| `primario` | arancio bruciato: andare avanti, icone delle voci | `#CC4400` |
 | `primarioVivo` | lo stesso, per testi e icone sullo sfondo | `#FF6A1F` |
-| `secondario` | petrolio: scelta attiva e statistiche | `#0B7A88` |
-| `secondarioVivo` | lo stesso, per testi, bordi e grafici | `#35BFD0` |
-| `online` | giocare a distanza: «Sfida online» in Home | `#0A7A3C` |
-| `bot` | il giocatore tirato dal telefono | `#5F6B78` |
-| `verde` · `rosso` | vittoria · sconfitta e bust | `#35C978` · `#D3122F` |
+| `secondario` | petrolio: scelta attiva, «Sfida online» in Home | `#0B7A88` |
+| `secondarioVivo` | lo stesso, per testi, bordi, statistiche e grafici | `#35BFD0` |
+| `verde` · `rosso` | vittoria e collegato · sconfitta e bust | `#35C978` · `#D3122F` |
 | `pericolo` | cancellare, errori | `#FF7A7A` |
+| `bot` | acciaio: il giocatore tirato dal telefono | `#5F6B78` |
 
-- Giocatori: arancio, blu, oro, turchese, viola, verde, fucsia (`coloriGiocatori`). Sullo sfondo scuro si schiariscono con `suScuro`, sopra il loro colore si scrive con `testoSu`. I profili creati prima della 1.2.0 passano da soli alla stessa tinta, più intensa (`coloreAttuale`).
-- Il bersaglio ha sempre i colori veri: nero, crema, rosso e verde (`bersaglio`).
-- Le animazioni (`Gioco/Festa.tsx`) usano gli stessi colori e caratteri: colore del giocatore e crema, niente oro. Tempi, scala e movimenti sono quelli approvati da Fra.
+- Sopra `primario` e `secondario` si scrive in bianco (`suPrimario`, `suSecondario`).
+- **Giocatori** (`coloriGiocatori`): arancio `#E0480B`, blu `#2F6BFF`, oro `#F2B705`, turchese `#0B8A94`, viola `#7A35E8`, verde `#0E8A45`, fucsia `#D6248A`. In una partita non ce ne sono mai due uguali. Sullo sfondo scuro si schiariscono con `suScuro`, sopra il loro colore si scrive con `testoSu`. I profili creati prima della 1.2.0 passano da soli alla stessa tinta, più intensa (`coloreAttuale`).
+- **Il bersaglio** ha sempre i colori veri (`bersaglio`): nero `#17171A`, crema `#EFE3C6`, rosso `#D3122F`, verde `#0B8A43`.
+- I disegni possono avere colori propri: volti dei bot, canna da pesca del Big Fish, rilievo dei tasti. Restano dentro il loro file e non passano a tasti, testi o sfondi.
 
 ## Testi
 
-Tutti con `Testo`. **Archivo** per leggere e per i tasti, **Anton** per titoli e numeri (scelti da Fra). Sono dentro l'app, quindi uguali su Samsung e iPhone. Il peso sta nel nome del carattere: niente `fontWeight`.
+Tutti con `Testo`. **Archivo** per leggere e per i tasti, **Anton** per titoli e numeri. Sono dentro l'app, quindi uguali su Samsung e iPhone. Il peso sta nel nome del carattere: niente `fontWeight`.
 
 | Variante | Grandezza | Uso |
 |---|---|---|
@@ -47,11 +56,36 @@ Tutti con `Testo`. **Archivo** per leggere e per i tasti, **Anton** per titoli e
 | `corpo` · `bottone` | 16 | testo · tasti |
 | `nota` · `etichetta` | 14 | descrizioni · nome di un gruppo |
 
+Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo il punteggio nelle schede, «Tocca a…», i nomi nel prematch e i numeri del Wrapped e delle animazioni.
+
 ## Spazi e forme
 
 - Margine dello schermo 16. Distanze: **8** dentro un gruppo (`Gruppo`), **16** tra le card, **24** tra le sezioni.
-- Tasti, campi e scelte alti 52 con angoli 26. Card con angoli 20 e senza bordo.
+- Tasti, campi e scelte alti 52 con angoli 26 (pillole). Card con angoli 20 e senza bordo.
+- Una scelta attiva è piena di petrolio; un riquadro scelto (giocatore, bot) ha il bordo petrolio chiaro.
+- Su schermi larghi il contenuto si ferma a 640 e resta al centro.
+
+## Home
+
+- In alto il marchio e il bersaglio con i colori veri, poi l'eventuale partita in corso.
+- Due riquadri grandi affiancati: **Sfida in locale** in arancio e **Sfida online** in petrolio.
+- Sotto, le altre voci su righe tutte uguali, con l'icona su fondo arancio. Statistiche è la prima.
+
+## Partita
+
+- **Schede dei giocatori**: piena del suo colore quella di chi tira, scura con il nome e i punti colorati le altre. I dati (Med, Ult, Chk%) sono grandi, da leggere da lontano.
+- **I tasti non si allungano**: sugli schermi alti lo spazio che avanza va alle schede dei giocatori.
 - **Tasti dei numeri** (`TastoRilievo`): in rilievo, crema e nero alternati partendo dall'1 crema. Con Doppio o Triplo prendono il colore degli anelli: verde i crema, rosso i neri. Si abbassano quando si premono.
+- **La pagina principale** è l'inserimento freccetta per freccetta; il totale è dietro il tasto 123.
+- **Animazioni** (`Gioco/Festa.tsx`): colore di chi tira e crema, niente oro, stessi caratteri dell'app. Tempi, scala e movimenti sono approvati da Fra: non si cambiano.
+- **Suono dei tasti**: quello scelto in Suoni. Senza un file non suona niente.
+
+## Bot
+
+- Volti disegnati in un cerchio (`FacciaBot`), uno per personaggio. L'anello arancio ha quattro archi: se ne accendono quanti il grado, e lo sguardo si fa più cattivo.
+- Il Gemello è un fantasma su petrolio, con l'anello intero.
+- In partita la scheda è color acciaio per tutti i bot. Il bersaglio con le sue freccette prende il posto dei tasti, alto uguale.
+- Dove c'è poco spazio si scrive solo il personaggio («Il Turista»), altrove anche l'aggettivo («Il Turista Smarrito»).
 
 ## Pezzi pronti in `app/src/ui/`
 

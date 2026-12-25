@@ -15,15 +15,12 @@ export const colori = {
   suPrimario: '#FFFFFF',
   /** Il principale più chiaro, per testi e icone sullo sfondo scuro. */
   primarioVivo: '#FF6A1F',
-  /** Scelta attiva e statistiche. */
+  /** Scelta attiva, statistiche e, in Home, la seconda azione: «Sfida online». */
   secondario: '#0B7A88',
   suSecondario: '#FFFFFF',
   secondarioVivo: '#35BFD0',
-  /** Vittorie e chi è collegato. */
+  /** Vittorie e chi è collegato. Mai per i tasti: il verde lì è solo degli anelli del bersaglio. */
   verde: '#35C978',
-  /** Giocare a distanza: la sfida online in Home. */
-  online: '#0A7A3C',
-  suOnline: '#FFFFFF',
   /** Il giocatore tirato dal telefono: acciaio, così non si confonde con le persone. */
   bot: '#5F6B78',
   /** Sconfitte e bust. */

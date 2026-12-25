@@ -110,7 +110,7 @@ function Linguetta({ testo, attiva, numero = 0, onPress }: { testo: string; atti
     <Pressable accessibilityRole="tab" accessibilityState={{ selected: attiva }} accessibilityLabel={numero ? `${testo}, ${numero} da vedere` : testo}
       onPress={onPress} style={[stili.linguetta, attiva && stili.attiva]}>
       <Testo variante="bottone" colore={attiva ? 'suSecondario' : 'testo'}>{testo}</Testo>
-      {numero > 0 && <View style={stili.numero}><Testo variante="etichetta" style={{ color: '#FFFFFF' }}>{numero}</Testo></View>}
+      {numero > 0 && <View style={stili.numero}><Testo variante="etichetta" colore="suPrimario">{numero}</Testo></View>}
     </Pressable>
   );
 }
