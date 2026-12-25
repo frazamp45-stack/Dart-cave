@@ -9,44 +9,45 @@ interface Props {
   /** Torna alla Home: la partita resta salvata. */
   onEsci: () => void;
   onCancella: () => Promise<void>;
-  /** Chi può vincere per resa (vuoto = non si è ancora tirato). */
-  giocatori: GiocatorePartita[];
-  /** Finisce subito la partita: vince questo giocatore. */
-  onResa: (vincitoreId: string) => void;
+  /** Online la partita non si cancella: si abbandona, per tutti e due. */
+  online?: boolean;
+  /** Solo locale: finisce subito la partita e sceglie chi vince. Se manca, il tasto non c'è. */
+  resa?: { giocatori: GiocatorePartita[]; onVince: (giocatoreId: string) => void };
 }
 
 /** Uscita dalla partita non finita: si riprende dopo, si chiude con una resa o si cancella. */
-export function MenuUscita({ onContinua, onEsci, onCancella, giocatori, onResa }: Props) {
+export function MenuUscita({ onContinua, onEsci, onCancella, online, resa }: Props) {
   const [conferma, setConferma] = useState(false);
-  const [resa, setResa] = useState(false);
+  const [chiVince, setChiVince] = useState(false);
   const [errore, setErrore] = useState(false);
-  const conResa = giocatori.length > 1;
   return (
     <Modal transparent animationType="fade" onRequestClose={onContinua}>
       <View style={stili.velo}>
         <View style={stili.scheda}>
-          <Text style={stili.titolo}>{resa ? 'Chi vince?' : conferma ? 'Cancellare la partita?' : 'Uscire dalla partita?'}</Text>
+          <Text style={stili.titolo}>{chiVince ? 'Chi vince?' : conferma ? (online ? 'Abbandonare la partita?' : 'Cancellare la partita?') : 'Uscire dalla partita?'}</Text>
           <Text style={stili.testo}>
-            {resa ? 'La partita finisce qui e conta nelle statistiche solo con i tiri già fatti.' : errore ? 'Cancellazione non riuscita. Riprova.' : conferma ? 'Non si può recuperare.' : 'Se esci resta salvata e la riprendi dalla Home.'}
+            {chiVince ? 'La partita finisce qui e conta nelle statistiche solo con i tiri già fatti.' : errore ? (online ? 'Abbandono non riuscito. Riprova.' : 'Cancellazione non riuscita. Riprova.')
+              : conferma ? (online ? 'Finisce per tutti e due.' : 'Non si può recuperare.')
+                : online ? 'Se esci la partita resta aperta e la riprendi da Online.' : 'Se esci resta salvata e la riprendi dalla Home.'}
           </Text>
-          {resa ? (
+          {chiVince && resa ? (
             <>
-              {giocatori.map((g) => (
-                <Tasto key={g.id} testo={`VINCE ${g.nome.toUpperCase()}`} piccolo tipo="primario" onPress={() => onResa(g.id)} style={stili.tasto} />
+              {resa.giocatori.map((g) => (
+                <Tasto key={g.id} testo={`VINCE ${g.nome.toUpperCase()}`} piccolo tipo="primario" onPress={() => resa.onVince(g.id)} style={stili.tasto} />
               ))}
-              <Tasto testo="INDIETRO" piccolo onPress={() => setResa(false)} style={stili.tasto} />
+              <Tasto testo="INDIETRO" piccolo onPress={() => setChiVince(false)} style={stili.tasto} />
             </>
           ) : conferma ? (
             <>
-              <Tasto testo="SÌ, CANCELLA" piccolo tipo="primario" onPress={() => void onCancella().catch(() => setErrore(true))} style={stili.tasto} />
-              <Tasto testo="NO, TIENILA" piccolo onPress={() => setConferma(false)} style={stili.tasto} />
+              <Tasto testo={online ? 'SÌ, ABBANDONA' : 'SÌ, CANCELLA'} piccolo tipo="primario" onPress={() => void onCancella().catch(() => setErrore(true))} style={stili.tasto} />
+              <Tasto testo={online ? 'NO, CONTINUA' : 'NO, TIENILA'} piccolo onPress={() => setConferma(false)} style={stili.tasto} />
             </>
           ) : (
             <>
               <Tasto testo="CONTINUA A GIOCARE" piccolo tipo="primario" onPress={onContinua} style={stili.tasto} />
               <Tasto testo="ESCI E RIPRENDI DOPO" piccolo onPress={onEsci} style={stili.tasto} />
-              {conResa && <Tasto testo="MI ARRENDO, FINISCE QUI" piccolo onPress={() => setResa(true)} style={stili.tasto} />}
-              <Tasto testo="CANCELLA PARTITA" piccolo onPress={() => setConferma(true)} style={stili.tasto} />
+              {!online && resa && resa.giocatori.length > 1 && <Tasto testo="MI ARRENDO, FINISCE QUI" piccolo onPress={() => setChiVince(true)} style={stili.tasto} />}
+              <Tasto testo={online ? 'ABBANDONA PARTITA' : 'CANCELLA PARTITA'} piccolo onPress={() => setConferma(true)} style={stili.tasto} />
             </>
           )}
         </View>

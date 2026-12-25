@@ -8,7 +8,7 @@ import { Card } from '@/ui/Card';
 import { Scelta } from '@/ui/Scelta';
 import { Testo } from '@/ui/Testo';
 import { dimensione, filtri, pagina, sintesi, type Cursore, type Filtro } from './pagine';
-import { Duello } from './Duello';
+import { Riepilogo } from '../FinePartita/Riepilogo';
 
 async function carica(utente: string, filtro: Filtro, dopo?: Cursore) {
   const q = client!.from('dc_stanze').select('*').not('partita', 'is', null)
@@ -53,13 +53,13 @@ export function Archivio({ utente, chiudi, azioneRivincita }: Props) {
 
   if (scelta) return <>
     <Bottone variante="neutro" testo="Torna allo storico online" onPress={() => apri(undefined)} />
-    <Duello stanza={scelta} utente={utente} disabilitato invio={() => {}} />
+    <Riepilogo partita={scelta.partita!} />
     {azioneRivincita(scelta)}
   </>;
 
   return <>
     <Testo variante="titolo">Storico online</Testo>
-    <Bottone variante="neutro" testo="Torna alle stanze" onPress={chiudi} />
+    <Bottone variante="neutro" testo="Torna al profilo" onPress={chiudi} />
     <Scelta<Filtro> titolo="Risultato" opzioni={filtri} valore={filtro} scegli={v => { filtra(v); cambia([]); }} />
     <Testo variante="nota" colore="testoTenue">Pagina {passi.length + 1} · Dalla più recente</Testo>
     {dati === undefined ? <ActivityIndicator /> : dati === null ? <>

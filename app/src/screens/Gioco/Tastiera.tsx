@@ -19,6 +19,10 @@ interface Props {
   /** false quando non c'è ancora niente da annullare. */
   puoAnnullare: boolean;
   errore?: string;
+  /** Turno completo da confermare: al posto della somma compare INVIA. */
+  onConferma?: () => void;
+  /** true quando non si può inviare (es. senza rete). */
+  bloccata?: boolean;
   /** true quando chi tira è sui doppi: compare il tasto MANCATO ×3. */
   aiDoppi: boolean;
   /** Tre freccette fuori (o tutte quelle rimaste nel turno). */
@@ -45,7 +49,7 @@ export function Tastiera(p: Props) {
   );
 }
 
-function Barra({ modo, onCambiaModo, freccette, valore, onInvia, errore }: Props) {
+function Barra({ modo, onCambiaModo, freccette, valore, onInvia, errore, onConferma, bloccata }: Props) {
   const somma = freccette.reduce((n, f) => n + valoreFreccetta(f), 0);
   return (
     <View style={stili.barra}>
@@ -71,8 +75,12 @@ function Barra({ modo, onCambiaModo, freccette, valore, onInvia, errore }: Props
         <Text style={stili.display}>{valore || '–'}</Text>
       )}
       {modo === 'totale' ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="OK" disabled={!valore} onPress={onInvia} style={({ pressed }) => [stili.invia, pressed && { opacity: 0.7 }, !valore && { opacity: 0.4 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="OK" disabled={!valore || bloccata} onPress={onInvia} style={({ pressed }) => [stili.invia, pressed && { opacity: 0.7 }, (!valore || bloccata) && { opacity: 0.4 }]}>
           <Text style={stili.inviaTesto}>INVIA</Text>
+        </Pressable>
+      ) : onConferma ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Invia ${somma}`} disabled={bloccata} onPress={onConferma} style={({ pressed }) => [stili.invia, pressed && { opacity: 0.7 }, bloccata && { opacity: 0.4 }]}>
+          <Text style={stili.inviaTesto}>INVIA {somma}</Text>
         </Pressable>
       ) : (
         <View style={[stili.invia, { backgroundColor: colori.superficieAlta }]}>
