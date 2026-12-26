@@ -144,6 +144,7 @@ L'icona richiede una build nuova: conviene farla insieme alla 1.3 se il disegno 
 | 🎯 | Colori e stile di adesso vanno bene come base (F2)? | Sì, si rifinisce da qui | 6.1 |
 | 🎯 🧑‍💻 | Online anche in più di due? | Dopo la 1.0 | — |
 | 🎯 🧑‍💻 | Notifica sul telefono quando arriva una sfida? | Dopo la 1.0 | — |
+| 🎯 🧑‍💻 | Autoscore con la fotocamera: telefono, tre fotocamere o niente? [Studio](AUTOSCORE.md) | Dopo la 1.0, prima una prova con il telefono | — |
 
 ## Come non pestarsi i piedi
 

@@ -25,6 +25,7 @@ Ogni cartella è una parte separata con un responsabile e un file `STATO.md` che
 
 Prima di lavorare leggi [`docs/COLLABORARE.md`](docs/COLLABORARE.md).
 Chi fa cosa e in che ordine: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).
+Idea in studio, punti segnati da una fotocamera: [`docs/AUTOSCORE.md`](docs/AUTOSCORE.md).
 
 ## Stato generale
 
