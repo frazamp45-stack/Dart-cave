@@ -2,7 +2,7 @@
 
 _Ultimo aggiornamento: 26 dicembre 2026_
 
-**Stato: studio di fattibilità.** Nell'app non c'è ancora niente e nessuno ha provato nulla sul nostro bersaglio.
+**Stato: in valutazione, niente di deciso.** Fra sta capendo se ha senso investirci tempo. Nell'app non c'è ancora niente, non si è comprato niente e nessuno ha provato nulla sul nostro bersaglio.
 
 ## In breve
 
@@ -75,6 +75,36 @@ Con un anello già pronto come il Winmau Plasma (75 €) al posto della striscia
 - Le [condizioni di Autodarts](https://autodarts.com/terms) (punti 3.2 e 6.1) ammettono solo l'uso privato e non commerciale e vietano l'uso automatico o indiretto tramite programmi di terzi **non autorizzato per iscritto**. Non parlano in modo esplicito dell'accesso sulla rete di casa.
 - **Quindi:** prima di collegare Dart Cave va chiesto il permesso scritto ad Autodarts. Senza, resta il riconoscimento scritto da noi, che è molto più lavoro. Le fotocamere e il computer andrebbero bene in entrambi i casi.
 
+Per ora **non si scrive ad Autodarts** (scelta di Fra, 26 dicembre): prima si decide se il progetto vale il tempo.
+
+### Quanto è grande il lavoro, se lo scriviamo noi
+
+È probabilmente **il pezzo più difficile di tutta l'app**. È una stima nostra, non ancora provata.
+
+Con tre fotocamere fisse è più semplice che col telefono: si confronta l'immagine prima e dopo ogni tiro, e quello che è cambiato è la freccetta nuova.
+
+| Parte | Cosa comprende | Dimensione |
+|---|---|---|
+| 1. Punti all'app | Invio delle freccette e correzione a mano | Piccola |
+| 2. Allineamento | Griglia dei settori per ogni fotocamera | Media |
+| 3. Punta | Trovarla e incrociare le tre immagini | Grande |
+| 4. Affidabilità | Freccette coperte o cadute, tiri vicino al filo, mani che le tolgono | La più lunga |
+
+- **Il codice** lo scrive Claude.
+- **Il tempo del gruppo** va nel montaggio e nelle prove: centinaia di freccette con il punteggio vero segnato, da rifare a ogni correzione.
+- **Durata:** non stimabile adesso, dipende da quante prove servono. All'inizio sbaglierà spesso.
+- **Per rischiare poco** si può partire da una sola fotocamera USB, circa 11 €, collegata a un PC già in casa. Se la punta si trova bene, si compra il resto.
+
+### Accensione senza PC
+
+Accendere un PC a ogni partita è scomodo (osservazione di Fra). Se si va avanti, la versione adatta è quella con il **Raspberry**, circa 215 €.
+
+- **Sempre acceso:** un Raspberry Pi 5 a riposo consuma [circa 3 W](https://raspberry.tips/en/faq/raspberry-pi-power-consumption-update-2026-all-models-compared), cioè circa 26 kWh all'anno (calcolo nostro). Si accende solo la luce. Durante il gioco consuma di più.
+- **Con una ciabatta:** Raspberry e luce sullo stesso interruttore, con il programma impostato per partire da solo. Da provare.
+- **Spegnimento:** meglio dal [pulsante del Raspberry](https://community.element14.com/products/raspberry-pi/f/raspberry-pi-5-faq/53770/does-the-raspberry-pi-5-have-a-power-button-and-how-does-it-function) o dall'app, poi dalla ciabatta. Togliere corrente di colpo può rovinare i dati sulla scheda.
+
+Il telefono sul treppiede va invece piazzato e allineato ogni volta: serve soprattutto a capire se l'autoscore piace.
+
 ## Luce
 
 - Serve luce **uniforme da tutti i lati**. Una ring light vicino al telefono illumina da un punto solo e può lasciare le ombre delle freccette.
@@ -89,13 +119,17 @@ Con un anello già pronto come il Winmau Plasma (75 €) al posto della striscia
 
 ## Prossimi passi
 
-1. Provare Autodarts Lens sul nostro bersaglio, con la luce che c'è già.
-2. Scattare circa 50 foto dal punto in cui starebbe il telefono, segnando il punteggio vero. Includere freccette vicine e sui bordi.
-3. Misurare su quelle foto quante volte il totale è giusto, fuori dall'app.
-4. Decidere: telefono, tre fotocamere o niente.
+Nessuno è in programma finché Fra non decide se andare avanti. L'ordine proposto, dal meno costoso:
+
+1. Provare Autodarts Lens con un telefono sul nostro bersaglio, con la luce che c'è già. Non costa niente e dice se l'autoscore piace.
+2. Se piace, scegliere la strada: telefono, tre fotocamere con Autodarts (serve il permesso scritto) o tre fotocamere con riconoscimento nostro.
+3. Prima di comprare tutto, fare una prova piccola fuori dall'app:
+   - **telefono:** circa 50 foto con il punteggio vero, comprese freccette vicine e sui bordi;
+   - **riconoscimento nostro:** una sola fotocamera USB collegata a un PC.
+4. Misurare quante volte il totale è giusto e decidere se continuare.
 
 ## Da verificare
 
-- Se Autodarts ci dà il permesso scritto di leggere le freccette dalla nostra app.
+- Se Autodarts ci dà il permesso scritto di leggere le freccette dalla nostra app. In sospeso, vedi sopra.
 - La licenza delle foto e del codice di DeepDarts, prima di usarli.
-- Prezzi e disponibilità in Italia: quelli qui sopra sono di negozi britannici.
+- Prezzi e disponibilità in Italia: quelli qui sopra vengono da negozi britannici e da una guida tedesca.
