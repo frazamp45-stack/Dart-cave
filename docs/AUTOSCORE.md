@@ -27,7 +27,8 @@ Gli errori vengono soprattutto da freccette che si coprono, poi da quelle sul bo
 | Precisione | Buona, con correzioni | Da misurare; stesso problema delle freccette coperte | La migliore |
 | Cosa serve | Telefono e treppiede | Fotocamera, supporto, qualcosa che elabori | Tre fotocamere USB, supporti, mini computer |
 | Cavi | Nessuno | Dipende dalla fotocamera | Sì |
-| Lavoro per noi | Medio | Alto | Alto, oppure si usa un sistema già fatto |
+| Costo minimo | Treppiede | Non stimato | Circa 80 € con un PC già in casa, 215 € con Raspberry |
+| Lavoro per noi | Medio | Alto | Alto; minore con Autodarts, se dà il permesso |
 
 ### Telefono
 
@@ -48,6 +49,31 @@ Gli errori vengono soprattutto da freccette che si coprono, poi da quelle sul bo
 **Un riferimento già pronto.** [Autodarts](https://autodarts.diy/) usa tre fotocamere USB senza distorsione, un anello LED a 360° e un computer come Raspberry Pi 5 o Intel NUC. Una [guida della comunità](https://github.com/axel-h/autodarts-docs/blob/main/README.md) monta le fotocamere sull'anello, a circa 30 cm dal muro, con un angolo di 35-55° rispetto al bersaglio e immagini a 1280x720. Il kit [Autodarts Vantage](https://www.reddragondarts.com/products/autodarts-vantage), tre fotocamere senza luce né computer, è a listino a £249,99 (visto il 26 dicembre, esaurito). I sistemi in commercio [dichiarano circa il 99%](https://www.dartshopper.com/blog/how-does-an-auto-scoring-system-work/): sono numeri dei produttori.
 
 **Chi elabora le immagini.** Fotocamere semplici mandano solo immagini. Serve un computer vicino al bersaglio che calcoli i punti e li passi all'app.
+
+### Quanto costano le tre fotocamere
+
+Spesa minima, senza il bersaglio. Prezzi indicativi di novembre 2026 da [questa guida tedesca](https://3d-druck-archiv.de/blog/autodarts-mit-3d-gedruckten-teilen-diy/); non sono stati controllati in Italia.
+
+| Pezzo | Costo |
+|---|---|
+| Tre fotocamere USB (per esempio OV9732) | 33 € |
+| Hub USB e prolunghe | 20 € |
+| Supporti stampati in 3D e viti (stampante già disponibile) | 13 € |
+| Striscia LED fai da te (**stima nostra, senza fonte**) | 15 € |
+| **Totale con un PC già in casa** | **circa 80 €** |
+| Raspberry Pi 5 da 4 GB, alimentatore e scheda | 135 € |
+| **Totale con il Raspberry** | **circa 215 €** |
+
+Con un anello già pronto come il Winmau Plasma (75 €) al posto della striscia, i totali salgono a circa 140 € e 275 €.
+
+### Autodarts può passare i punti alla nostra app?
+
+**Tecnicamente sì, ma non in modo ufficiale, e le condizioni d'uso sono un ostacolo.**
+
+- Il programma di Autodarts che gestisce le fotocamere (Board Manager) risponde sulla rete di casa. Progetti amatoriali come [open-darts](https://github.com/Muskoxen-Studios/opendarts) e [HomeDarts](https://dennis-otto.github.io/homedarts-for-autodarts/) ne leggono le freccette e calcolano i punti da soli.
+- HomeDarts avverte che quell'accesso non è più supportato dalla versione 2: funziona ancora su diverse versioni, ma un aggiornamento può romperlo.
+- Le [condizioni di Autodarts](https://autodarts.com/terms) (punti 3.2 e 6.1) ammettono solo l'uso privato e non commerciale e vietano l'uso automatico o indiretto tramite programmi di terzi **non autorizzato per iscritto**. Non parlano in modo esplicito dell'accesso sulla rete di casa.
+- **Quindi:** prima di collegare Dart Cave va chiesto il permesso scritto ad Autodarts. Senza, resta il riconoscimento scritto da noi, che è molto più lavoro. Le fotocamere e il computer andrebbero bene in entrambi i casi.
 
 ## Luce
 
@@ -70,6 +96,6 @@ Gli errori vengono soprattutto da freccette che si coprono, poi da quelle sul bo
 
 ## Da verificare
 
-- Se Autodarts permette a un'app esterna come la nostra di ricevere i punti.
+- Se Autodarts ci dà il permesso scritto di leggere le freccette dalla nostra app.
 - La licenza delle foto e del codice di DeepDarts, prima di usarli.
 - Prezzi e disponibilità in Italia: quelli qui sopra sono di negozi britannici.
