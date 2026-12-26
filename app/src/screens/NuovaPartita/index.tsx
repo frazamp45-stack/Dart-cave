@@ -53,7 +53,7 @@ export default function NuovaPartitaSchermata() {
             );
           })}
           {scelti.length < 2 && <Testo variante="nota" colore="testoTenue">
-            {dati.length ? 'Tocca i giocatori nell’ordine in cui tirano.' : 'Crea almeno un profilo per giocare.'}
+            {dati.length ? 'Tocca i giocatori nell’ordine in cui tirano. Chi comincia si decide dopo.' : 'Crea almeno un profilo per giocare.'}
           </Testo>}
         </Gruppo>
         <SceltaFormato {...formato} />

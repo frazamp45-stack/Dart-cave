@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { creaPartita, finitaPerResa, nuovoId, type Partita } from '@dartcave/core';
+import { creaPartita, finitaPerResa, nuovoId, sorteggiaChiInizia, type Partita } from '@dartcave/core';
 import { annullaTiro } from '@/bot/partita';
 import { caricaPartita, salvaPartita } from '@/storage';
 import { salvaVisita } from '@/storage/ripresa';
@@ -31,12 +31,12 @@ export default function FinePartitaSchermata() {
   }
 
   async function rivincita() {
-    const nuova = creaPartita({
+    // Chi inizia si sorteggia da capo, come in una partita nuova.
+    const nuova = sorteggiaChiInizia(creaPartita({
       id: nuovoId(),
       impostazioni: partita!.impostazioni,
-      // Nella rivincita inizia chi ha cominciato secondo.
-      giocatori: [...partita!.giocatori.slice(1), partita!.giocatori[0]],
-    });
+      giocatori: partita!.giocatori,
+    }));
     await salvaPartita(nuova);
     router.replace({ pathname: '/gioco', params: { id: nuova.id } });
   }

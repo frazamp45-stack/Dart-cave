@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { annullaUltimaFreccetta, annullaUltimoTurno, creaPartita, daAlMeglioDi, finitaPerResa, freccetteAlDoppioPossibili, registraTurno, scegliChiInizia, statoPartita, terminaPerResa, type InputTurno } from './motore';
+import { annullaUltimaFreccetta, annullaUltimoTurno, creaPartita, daAlMeglioDi, finitaPerResa, freccetteAlDoppioPossibili, registraTurno, scegliChiInizia, sorteggiaChiInizia, statoPartita, terminaPerResa, type InputTurno } from './motore';
 import type { Freccetta, ImpostazioniPartita, Partita } from './types';
 
 const T = (n: number): Freccetta => ({ settore: n as Freccetta['settore'], moltiplicatore: 3 });
@@ -137,6 +137,13 @@ describe('motore X01', () => {
     expect(p.set[0].legs[1].iniziaGiocatoreId).toBe('carla');
     p = gioca(p, tot(170, { freccetteLanciate: 3 }));
     expect(p.set[0].legs[2].iniziaGiocatoreId).toBe('anna');
+  });
+
+  it('sorteggia chi inizia dando a tutti la stessa parte del caso', () => {
+    const p = partita({}, ['anna', 'bruno', 'carla']);
+    const esce = (n: number) => statoPartita(sorteggiaChiInizia(p, () => n)).giocatoreDiTurnoId;
+    expect([0, 0.33, 0.34, 0.66, 0.67, 0.999].map(esce)).toEqual(['anna', 'anna', 'bruno', 'bruno', 'carla', 'carla']);
+    expect(sorteggiaChiInizia(p, () => 0.9).giocatori).toEqual(p.giocatori);
   });
 
   it('chi tira per primo: non si cambia a partita iniziata', () => {
