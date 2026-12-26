@@ -1,5 +1,6 @@
 import { Link, router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
+import { sorteggiaChiInizia } from '@dartcave/core';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { creaGemello, type Gemello } from '@/bot/gemello';
 import { LIVELLI, NOME_GEMELLO, PERSONAGGI, inFrase, nomeBreve, type LivelloBot, type Personaggio } from '@/bot/livelli';
@@ -46,7 +47,7 @@ export default function SfidaBotSchermata() {
     attendi(true);
     segnala(false);
     try {
-      const p = preparaControBot(giocatore, bot, formato.impostazioni);
+      const p = sorteggiaChiInizia(preparaControBot(giocatore, bot, formato.impostazioni));
       await salvaPartita(p);
       router.replace({ pathname: '/gioco', params: { id: p.id } });
     } catch {

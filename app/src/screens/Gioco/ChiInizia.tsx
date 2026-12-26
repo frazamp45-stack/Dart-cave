@@ -18,7 +18,7 @@ export interface GiocatoreChiInizia {
 
 interface Props {
   giocatori: GiocatoreChiInizia[];
-  /** Chi inizierebbe senza scegliere (l'ordine della partita). */
+  /** Chi inizia se si salta: già sorteggiato quando la partita è stata creata. */
   iniziaId: string;
   /** Contro un bot il tiro al bull non c'è: non ha una freccetta vera. */
   conBull?: boolean;
@@ -38,7 +38,7 @@ const SPIEGAZIONE: Record<Modo, string> = {
 /**
  * "Chi tira per primo?": prima del prematch si decide chi inizia il primo
  * leg, con il tiro al bull, la moneta (o il sorteggio con 3+ giocatori) o a
- * scelta. SALTA lascia l'ordine della partita.
+ * scelta. SALTA tiene chi è uscito a sorte alla creazione.
  */
 export function ChiInizia({ giocatori, iniziaId, conBull = true, onScelta, onEsci }: Props) {
   const [fase, setFase] = useState<Fase>({ tipo: 'menu' });

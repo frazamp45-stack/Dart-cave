@@ -1,4 +1,4 @@
-import { creaPartita, daAlMeglioDi, nuovoId, type Giocatore, type ImpostazioniPartita } from '@dartcave/core';
+import { creaPartita, daAlMeglioDi, nuovoId, sorteggiaChiInizia, type Giocatore, type ImpostazioniPartita } from '@dartcave/core';
 
 export function prepara(profili: Giocatore[], ordine: string[], impostazioni: ImpostazioniPartita) {
   if (new Set(ordine).size !== ordine.length) throw new Error('Giocatore ripetuto');
@@ -7,7 +7,8 @@ export function prepara(profili: Giocatore[], ordine: string[], impostazioni: Im
     if (!g) throw new Error('Profilo assente');
     return { id, nome: g.nome };
   });
-  return creaPartita({ id: nuovoId(), giocatori, impostazioni });
+  // Chi inizia è già a sorte: vale se poi si salta «Chi tira per primo?».
+  return sorteggiaChiInizia(creaPartita({ id: nuovoId(), giocatori, impostazioni }));
 }
 
 // Internamente i valori indicano sempre quante vittorie servono.

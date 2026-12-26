@@ -290,6 +290,11 @@ export function scegliChiInizia(p: Partita, giocatoreId: string): Partita {
   return { ...p, set: [{ legs: [nuovoLeg(giocatoreId)] }] };
 }
 
+/** Sorteggia chi inizia, tutti con la stessa probabilità. `caso` dà numeri tra 0 e 1 come Math.random. */
+export function sorteggiaChiInizia(p: Partita, caso: () => number = Math.random): Partita {
+  return scegliChiInizia(p, p.giocatori[Math.floor(caso() * p.giocatori.length)].id);
+}
+
 function nuovoLeg(iniziaGiocatoreId: string): Leg {
   return { iniziaGiocatoreId, turni: [] };
 }
