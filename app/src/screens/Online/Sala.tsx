@@ -22,13 +22,13 @@ import { colori, coloriGiocatori, spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
 import { statoVersione, VERSIONE } from '@/versione';
 import { Archivio } from './Archivio';
-import { SezioneStatistiche } from '../Statistiche/Sezione';
+import { ClassificaGruppo } from '../Statistiche/ClassificaGruppo';
 import { AzioneRivincita, SchedaStanza } from './SchedaStanza';
 
-const schede = ['Gioca', 'Statistiche', 'Amici'] as const;
+const schede = ['Gioca', 'Classifica', 'Amici'] as const;
 type Scheda = typeof schede[number];
 
-/** Tre schede: gli amici con cui giocare, i numeri di tutto il gruppo, e gli amici con inviti e account. Nome e colore stanno in Profilo. */
+/** Tre schede: gli amici con cui giocare, la classifica del gruppo, e gli amici con inviti e account. Nome e colore stanno in Profilo. */
 export function Sala({ utente }: { utente: string }) {
   const { dati, live, errore, aggiorna } = useSincronizzazione('');
   const { attesa, avviso, segnala, esegui } = useAzioni(aggiorna);
@@ -83,7 +83,7 @@ export function Sala({ utente }: { utente: string }) {
       {profilo && (storico ? (
         <Archivio utente={utente} chiudi={() => mostraStorico(false)}
           azioneRivincita={(fine) => <AzioneRivincita {...comune} fine={fine} attive={attive} />} />
-      ) : scheda === 'Statistiche' ? <SezioneStatistiche origine="online" utente={utente} /> : scheda === 'Gioca' ? <>
+      ) : scheda === 'Classifica' ? <ClassificaGruppo utente={utente} /> : scheda === 'Gioca' ? <>
         {attive.length > 0 && <Gruppo titolo="Sfide aperte">
           {attive.map((s) => <SchedaStanza key={s.id} {...comune} stanza={s} />)}
         </Gruppo>}

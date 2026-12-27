@@ -17,6 +17,7 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 | Fine partita | `/fine-partita` | `src/screens/FinePartita` | C4 | Claude |
 | Storico | `/storico` | `src/screens/Storico` | M6 | Amico |
 | Statistiche | `/statistiche` | `src/screens/Statistiche` | M7 | Amico |
+| Classifica | `/classifica` | `src/screens/Statistiche/ClassificaGruppo.tsx` | 4.6 | Claude |
 | Numeri di un giocatore | `/statistiche-giocatore` | `src/screens/Statistiche/Giocatore.tsx` | 4.5 | Claude |
 | Sfida online | `/online` | `src/screens/Online` | Fase 2 | Amico |
 | Partita online | `/online-partita` | `src/screens/OnlinePartita` | 3.5–3.8 | Claude |
@@ -38,16 +39,16 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **M4** Creazione, modifica e cancellazione con conferma, colore e soprannome. Le modifiche conservano ID e audio. Lo storico mantiene i nomi originali.
 - **M5** Selezione dei profili in ordine, 501/301/170, leg e set nei due formati. La scelta iniziale avviene in Gioco dopo il salvataggio.
 - **M6** Storico ordinato per data di creazione, ricerca per nome storico, filtro per stato, ripresa locale e accesso ai riepiloghi.
-- **M7, 4.5, 4.6, 4.7** Statistiche uguali per il telefono e per l'online (`SezioneStatistiche`): si aprono sulla classifica del mese, per sette voci, con le settimane in testa. Si entra con 5 partite nel periodo (`MINIMO_PARTITE`). Toccando un nome si aprono i suoi numeri in cinque schede: Riepilogo, Punti, Doppi, Sfide, Extra (le statistiche simpatiche). Bot a parte, con il loro filtro.
+- **M7, 4.5, 4.6, 4.7** Statistiche si apre sui numeri di chi usa l'app, con le schede Online, Locale e Bot (`Numeri`): cinque schede di dati, Riepilogo, Punti, Doppi, Sfide, Extra. Si può scegliere un altro giocatore. La Classifica è a parte e solo online: sette voci, settimane in testa, si entra con 5 partite nel periodo (`MINIMO_PARTITE`); toccando un nome si aprono i suoi numeri. Il periodo scelto resta memorizzato (`usePeriodo`).
 
 - **Fase 2** Sala privata, duello, riepiloghi e statistiche online. [Configurazione e collaudo](../online/STATO.md).
-- **Statistiche online** Le sfide di tutto il gruppo, lette da `online/gruppo.ts`. Si aprono dalla Home (Statistiche → Online) e dalla scheda Statistiche di Online: è la stessa schermata.
+- **Statistiche online** Le sfide di tutto il gruppo, lette da `online/gruppo.ts`. I numeri si aprono da Home → Statistiche → Online; la classifica da Home → Classifica e dalla scheda Classifica di Online.
 - **Storico online** Dalla sala si possono consultare le sfide in pagine da dieci. Il ritorno dal riepilogo conserva pagina e filtro.
 - **Rivincita online** Dopo una vittoria o una sconfitta si può invitare lo stesso amico, gestire un invito già presente o entrare nella sfida attiva.
 
 - **Correzioni dopo la prova del 25 dicembre**: si parte da Singolo/Doppio/Triplo/Bull/25; ANNULLA toglie una freccetta alla volta, anche dal turno appena finito e dalla chiusura finale (tasto in Fine partita); tasto ESCI in partita; cancellazione delle partite in corso da partita, Home e Storico (`eliminaPartita`); niente zeri all'avversario col doppio tocco; freccette al doppio chieste solo quando servono e con le sole risposte possibili; avviso per bust e leg vinto
 - **Resa**: dal menu ESCI la partita finisce subito con il vincitore scelto e solo i tiri veri (`terminaPerResa` in core); da Fine partita si può riaprire
-- **Azzera statistiche**: in fondo a Statistiche, cancella tutte le partite del telefono scrivendo AZZERA (`eliminaTutteLePartite`). Giocatori e audio restano. Le sfide online stanno su Supabase e non vengono toccate
+- **Azzera statistiche**: in fondo a Statistiche → Locale, cancella tutte le partite del telefono scrivendo AZZERA (`eliminaTutteLePartite`). Giocatori e audio restano. Le sfide online stanno su Supabase e non vengono toccate
 - `src/storage/ripresa.ts`: ultima partita aperta e freccette del turno a metà, fuori dal formato dati (`expo-sqlite/kv-store`)
 
 - **1.1.0** Sfida online con il tavolo della partita locale (`Gioco/Tavolo.tsx`, condiviso), prematch e fine partita uguali; Online in due schede; numero di versione in Home, Aggiornamenti e accanto a ogni amico (`src/versione.ts`); avviso in Home quando l'aggiornamento è pronto
@@ -63,6 +64,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.3** I disegni delle maglie riempiono le schede anche sui telefoni (`FondoMaglia`) e il filo di luce dei tasti segue gli angoli. Sui telefoni la larghezza al 100% di un elemento assoluto non conta i margini interni del riquadro, nel browser sì: lì il difetto non si vede.
 - **1.6.5** Diciotto figure nuove per le maglie (`ui/disegni.ts`), sempre intere nelle schede.
 - **1.6.6** Le maglie in tutto il prepartita, in locale e online: moneta con una faccia per giocatore (disegno e colori veri), righe di chi inizia, schermata «Inizia» e presentazione, con soprannome e sponsor. Se gli sponsor non ci stanno sotto le statistiche passano su una riga (`Cartellone basso`).
+- **1.6.7** Statistiche e Classifica separate; schede Online, Locale e Bot; il periodo scelto resta memorizzato.
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.

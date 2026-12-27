@@ -14,6 +14,7 @@ export function Azzera({ partite, onAzzerate }: { partite: Partita[]; onAzzerate
   const [testo, scrivi] = useState('');
   const [occupato, attendi] = useState(false);
   const [errore, segnala] = useState(false);
+  const conBot = partite.some((p) => p.giocatori.some((g) => g.bot));
   const inCorso = partite.filter((p) => p.stato === 'in_corso').length;
 
   function chiudi() {
@@ -43,6 +44,7 @@ export function Azzera({ partite, onAzzerate }: { partite: Partita[]; onAzzerate
         {partite.length === 1 ? 'La partita salvata' : `Le ${partite.length} partite salvate`} su questo telefono
         {partite.length === 1 ? ' sparisce' : ' spariscono'} per sempre da statistiche, storico e Wrapped
         {inCorso > 0 ? `, ${partite.length === inCorso ? 'anche se in corso' : 'comprese quelle in corso'}` : ''}.
+        {conBot ? ' Anche quelle contro i bot.' : ''}
       </Testo>
       <Testo colore="testoTenue">Giocatori e audio restano. Le sfide online non cambiano.</Testo>
       <Campo titolo={`Per confermare scrivi ${PAROLA}`} accessibilityLabel={`Scrivi ${PAROLA}`} placeholder={PAROLA}

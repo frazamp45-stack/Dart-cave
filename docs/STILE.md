@@ -69,7 +69,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 - In alto il marchio e il bersaglio con i colori veri, poi l'eventuale partita in corso.
 - Due riquadri grandi affiancati: **Sfida locale** in arancio e **Sfida online** in petrolio.
-- Sotto, le altre voci su righe tutte uguali, con l'icona su fondo arancio. Statistiche è la prima, Copia di sicurezza l'ultima.
+- Sotto, le altre voci su righe tutte uguali, con l'icona su fondo arancio. Statistiche e Classifica sono le prime, Copia di sicurezza l'ultima.
 - La richiesta della cartella per le copie sta in alto solo la prima volta.
 
 ## Partita
@@ -92,8 +92,9 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 ## Statistiche
 
-- La stessa schermata per telefono e online. In alto le schede (`Linguette`), sotto i filtri su una riga (`Tendina`), poi i dati.
-- **Classifica**: chi è in testa nel riquadro petrolio, gli altri in una card sola, una riga ciascuno. Il pallino è il colore del giocatore. La riga di chi usa il telefono ha lo sfondo più chiaro, una barra del suo colore e «Tu».
+- Statistiche e Classifica sono due schermate diverse (scelta di Fra). **Statistiche** si apre sui propri numeri, con le schede Online, Locale e Bot tutte uguali: sotto il giocatore, poi periodo e punteggio (`Tendina`), poi i dati.
+- Il periodo scelto resta per le volte dopo (`usePeriodo`): all'inizio è «Sempre» in Statistiche e il mese in corso in Classifica.
+- **Classifica** (solo online): chi è in testa nel riquadro petrolio, gli altri in una card sola, una riga ciascuno. Il pallino è il colore del giocatore. La riga di chi usa il telefono ha lo sfondo più chiaro, una barra del suo colore e «Tu».
 - **Un giocatore**: il dato che conta di più è grande e petrolio chiaro, gli altri in `Riquadri` o in un `Elenco`. Niente griglie di card tutte uguali.
 - **Confronto**: chi usa l'app sta a sinistra. Il valore più alto è in bianco e la barra si divide con i colori dei due.
 

@@ -101,7 +101,8 @@ export default function HomeSchermata() {
 }
 
 const altre = [
-  { href: '/statistiche', titolo: 'Statistiche', descrizione: 'Medie, vittorie e classifica', icona: 'bar-chart-2' },
+  { href: '/statistiche', titolo: 'Statistiche', descrizione: 'Online, locale e contro i bot', icona: 'bar-chart-2' },
+  { href: '/classifica', titolo: 'Classifica', descrizione: 'Chi è in testa tra gli amici online', icona: 'award' },
   { href: '/wrapped', titolo: 'Wrapped', descrizione: 'Il tuo anno nella Dart Cave', icona: 'gift' },
   { href: '/anteprima-feste', titolo: 'Animazioni', descrizione: 'Prova le feste', icona: 'star' },
   { href: '/aggiornamenti', titolo: 'Aggiornamenti', descrizione: `Hai la versione ${VERSIONE}`, icona: 'download' },
