@@ -7,14 +7,15 @@ import { turniPartita } from '@dartcave/stats';
 import type { PartitaOnline, Stanza } from '../../../../online/gioco';
 import { client, correggi, invia } from '@/online/client';
 import { sfideFinite } from '@/online/finite';
-import { seguiPresenze } from '@/online/presenza';
+import { seguiPresenze, usePresenze } from '@/online/presenza';
+import { profiloOnline } from '@/online/profili';
 import { useAzioni } from '@/online/useAzioni';
 import { useSessione } from '@/online/useSessione';
 import { useSincronizzazione } from '@/online/useSincronizzazione';
 import { useTiriInDiretta } from '@/online/useTiriInDiretta';
+import { soprannomeAccanto } from '@/profilo';
 import { elencoGiocatori } from '@/storage';
 import { caricaImpostazioniSuoni, voceDi, type ImpostazioniSuoni } from '@/suoni';
-import { cercaPerNome } from '@/suoni/abbina';
 import { Bottone, Fila } from '@/ui/Bottone';
 import { Schermata } from '@/ui/Schermata';
 import { Intestazione } from '@/ui/Testata';
@@ -88,7 +89,9 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
   const [suoni, impostaSuoni] = useState<ImpostazioniSuoni | null>(null);
   const [storico, mostraStorico] = useState<Partita[]>();
 
-  // Colori, soprannomi e audio sono quelli dei giocatori di questo telefono con lo stesso nome.
+  const visti = usePresenze();
+
+  // Il mio Profilo, e gli audio dei giocatori di questo telefono con lo stesso nome degli amici.
   useEffect(() => {
     elencoGiocatori().then(mostraGiocatori).catch(() => {})
       .finally(() => caricaImpostazioniSuoni().then(impostaSuoni));
@@ -116,8 +119,8 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sue.length]);
 
-  const profilo = (nome: string) => cercaPerNome(nome, giocatori, (g) => [g.nome, g.soprannome]);
-  const tavolozza = assegnaColori(partita.giocatori.map((g) => profilo(g.nome)?.colore), coloriGiocatori);
+  const profili = partita.giocatori.map((g) => profiloOnline(g, giocatori, visti));
+  const tavolozza = assegnaColori(profili.map((p) => p.colore), coloriGiocatori, profili.findIndex((p) => p.io));
   const coloreDi = (gid: string) => tavolozza[Math.max(0, partita.giocatori.findIndex((g) => g.id === gid))];
 
   async function gioca(input: InputTurno, nuova: Partita) {
@@ -200,10 +203,10 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
       )}
       {mostraPrematch && (
         <Prematch
-          giocatori={partita.giocatori.map((g) => {
-            const p = profilo(g.nome);
-            const voce = voceDi(suoni, g.nome, p?.voce);
-            return { id: g.id, nome: g.nome, soprannome: p?.soprannome, colore: coloreDi(g.id), canzone: p?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
+          giocatori={partita.giocatori.map((g, i) => {
+            const { locale, soprannome } = profili[i];
+            const voce = voceDi(suoni, locale?.nome ?? g.nome, locale?.voce);
+            return { id: g.id, nome: g.nome, soprannome: soprannomeAccanto(g.nome, soprannome), colore: coloreDi(g.id), canzone: locale?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
           })}
           iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
           storico={storico.filter((p) => [a, b].every((g) => p.giocatori.some((x) => x.id === g.id)))}

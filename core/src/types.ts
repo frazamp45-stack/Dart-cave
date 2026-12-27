@@ -36,6 +36,16 @@ export interface Giocatore {
     /** «Inizia Francesco!». */
     inizia?: AudioLocale;
   };
+  /** C'è solo nel giocatore di chi usa questo telefono: uno al massimo. */
+  mio?: ProfiloPersonale;
+}
+
+/** Le scelte di chi usa il telefono, in più rispetto agli altri giocatori. */
+export interface ProfiloPersonale {
+  /** In partita e online compare il soprannome al posto del nome. */
+  colSoprannome?: boolean;
+  /** L'account online collegato e l'ultimo nome mandato al server. */
+  online?: { utente: string; nome: string };
 }
 
 /** Un file audio scelto dall'utente e copiato nella memoria dell'app. */

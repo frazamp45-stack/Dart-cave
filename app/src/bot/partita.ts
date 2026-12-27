@@ -2,6 +2,7 @@ import {
   annullaUltimaFreccetta, annullaUltimoTurno, creaPartita, finitaPerResa, nuovoId, statoPartita, valoreFreccetta,
   type Freccetta, type Giocatore, type GiocatorePartita, type ImpostazioniPartita, type Partita,
 } from '@dartcave/core';
+import { nomeInPartita } from '../profilo';
 import { nomeBreve, type Bot } from './livelli';
 import { dadoDa, tira, type Tiro } from './motore';
 
@@ -14,7 +15,7 @@ const turni = (p: Partita) => p.set.flatMap((s) => s.legs.flatMap((l) => l.turni
 export function preparaControBot(g: Giocatore, { id, nome, dati }: Bot, impostazioni: ImpostazioniPartita): Partita {
   return creaPartita({
     id: nuovoId(),
-    giocatori: [{ id: g.id, nome: g.nome }, { id, nome, bot: dati }],
+    giocatori: [{ id: g.id, nome: nomeInPartita(g) }, { id, nome, bot: dati }],
     impostazioni,
   });
 }

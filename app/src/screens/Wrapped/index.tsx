@@ -4,6 +4,7 @@ import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Giocatore, Partita } from '@dartcave/core';
 import { anniGiocati, wrapped, type Wrapped } from '@dartcave/stats';
+import { nomeInPartita } from '@/profilo';
 import { elencoGiocatori, elencoPartite } from '@/storage';
 import { partiteEsempio } from './esempio';
 import { Bottone } from '@/ui/Bottone';
@@ -28,6 +29,7 @@ function giorno(data: string) {
 }
 
 interface Scelta {
+  mio: boolean;
   id: string;
   nome: string;
   colore: string;
@@ -60,11 +62,11 @@ export default function WrappedSchermata() {
       for (const g of p.giocatori) visti.set(g.id, g.nome);
     }
     const scelte = [...visti.entries()]
-      .map(([id, nome]) => ({ id, nome: profili[id]?.nome ?? nome, colore: profili[id]?.colore, anni: anniGiocati(partite, id) }))
+      .map(([id, nome]) => ({ id, nome: profili[id] ? nomeInPartita(profili[id]) : nome, mio: !!profili[id]?.mio, colore: profili[id]?.colore, anni: anniGiocati(partite, id) }))
       .filter((g) => g.anni.length > 0)
-      .sort((a, b) => a.nome.localeCompare(b.nome));
+      .sort((a, b) => Number(b.mio) - Number(a.mio) || a.nome.localeCompare(b.nome));
     // Chi non ha un profilo con il colore ne prende uno libero, lo stesso nell'elenco e nel suo Wrapped.
-    const tinte = assegnaColori(scelte.map((g) => g.colore), coloriGiocatori);
+    const tinte = assegnaColori(scelte.map((g) => g.colore), coloriGiocatori, scelte.findIndex((g) => g.mio));
     return scelte.map((g, i) => ({ ...g, colore: tinte[i] }));
   }, [partite, profili]);
 

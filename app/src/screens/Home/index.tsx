@@ -1,9 +1,9 @@
 import Feather from '@expo/vector-icons/Feather';
-import { Link, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { Link, router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { elencoPartite } from '@/storage';
+import { elencoGiocatori, elencoPartite } from '@/storage';
 import { ultimaPartitaAperta } from '@/storage/ripresa';
 import { VERSIONE } from '@/versione';
 import { AggiornamentoPronto } from '@/ui/AggiornamentoPronto';
@@ -14,6 +14,7 @@ import { Pallino } from '@/ui/SceltaGiocatore';
 import { Gruppo, Schermata } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
 import { colori, misure, spazi } from '@/ui/tema';
+import { useArchivio } from '@/ui/useArchivio';
 import { useColoriPartita } from '../Gioco/useColoriPartita';
 import { Bersaglio } from './Bersaglio';
 import { riepilogo } from './riepilogo';
@@ -26,6 +27,7 @@ export default function HomeSchermata() {
   const { fontScale } = useWindowDimensions();
   const [dati, setDati] = useState<Dati | 'errore'>();
   const copie = useCopie(dati && dati !== 'errore' ? dati.quante : undefined);
+  const { dati: profili } = useArchivio(elencoGiocatori);
   const richiesta = useRef(0);
   const carica = useCallback(async () => {
     const id = ++richiesta.current;
@@ -43,6 +45,13 @@ export default function HomeSchermata() {
     // Ignora le letture terminate dopo il cambio di schermata.
     return () => { richiesta.current++; };
   }, [carica]));
+
+  // La prima volta si passa da «Chi sei?», che sta in Profilo. Tornando indietro senza scegliere ci si ripassa.
+  const ignoto = profili && !profili.some((g) => g.mio);
+  useEffect(() => {
+    if (ignoto) router.push('/profilo');
+  }, [ignoto, profili]);
+  if (ignoto) return <View style={stili.pagina} />;
 
   return (
     <SafeAreaView style={stili.pagina} edges={['top']}>
@@ -92,7 +101,6 @@ export default function HomeSchermata() {
 const altre = [
   { href: '/statistiche', titolo: 'Statistiche', descrizione: 'Medie, vittorie e classifica', icona: 'bar-chart-2' },
   { href: '/wrapped', titolo: 'Wrapped', descrizione: 'Il tuo anno nella Dart Cave', icona: 'gift' },
-  { href: '/suoni', titolo: 'Suoni', descrizione: 'Ingressi e prematch', icona: 'music' },
   { href: '/anteprima-feste', titolo: 'Animazioni', descrizione: 'Prova le feste', icona: 'star' },
   { href: '/aggiornamenti', titolo: 'Aggiornamenti', descrizione: `Hai la versione ${VERSIONE}`, icona: 'download' },
 ] as const;
@@ -141,8 +149,8 @@ function Aperta({ p, onCancellata }: { p: Dati['aperte'][number]; onCancellata: 
 function UltimaPartita({ partita }: { partita: Dati['ultima'] }) {
   if (!partita) {
     return (
-      <Link href="/giocatori" asChild>
-        <CardAzione titolo="Giocatori" descrizione="Crea e gestisci i profili locali" icona="users" />
+      <Link href="/profilo" asChild>
+        <CardAzione titolo="Giocatori" descrizione="Aggiungi chi gioca con te" icona="users" />
       </Link>
     );
   }
@@ -159,9 +167,9 @@ function UltimaPartita({ partita }: { partita: Dati['ultima'] }) {
 
 const voci = [
   { href: '/', icona: 'home', testo: 'Home' },
-  { href: '/giocatori', icona: 'users', testo: 'Giocatori' },
   { href: '/storico', icona: 'clock', testo: 'Storico' },
   { href: '/statistiche', icona: 'bar-chart-2', testo: 'Statistiche' },
+  { href: '/profilo', icona: 'user', testo: 'Profilo' },
 ] as const;
 
 function Navigazione() {

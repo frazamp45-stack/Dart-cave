@@ -13,6 +13,8 @@ interface Props {
   sotto?: string;
   onIndietro?: () => void;
   etichettaIndietro?: string;
+  /** Dove non c'è niente a cui tornare. */
+  senzaIndietro?: boolean;
   /** Tasto a destra del titolo, con la sola icona. */
   azione?: { icona: Icona; etichetta: string; onPress: () => void };
 }
@@ -20,15 +22,17 @@ interface Props {
 const indietro = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** La testata di tutte le schermate: freccia a sinistra, titolo al centro. */
-export function Testata({ titolo, sotto, onIndietro = indietro, etichettaIndietro = 'Indietro', azione }: Props) {
+export function Testata({ titolo, sotto, onIndietro = indietro, etichettaIndietro = 'Indietro', senzaIndietro, azione }: Props) {
   const margini = useSafeAreaInsets();
   return (
     <View style={{ backgroundColor: colori.sfondo, paddingTop: margini.top, paddingLeft: margini.left, paddingRight: margini.right }}>
       <View style={stili.riga}>
-        <Pressable accessibilityRole="button" accessibilityLabel={etichettaIndietro} onPress={onIndietro}
-          style={({ pressed }) => [stili.lato, pressed && { opacity: 0.5 }]}>
-          <Feather accessible={false} name="chevron-left" size={28} color={colori.testo} />
-        </Pressable>
+        {senzaIndietro ? <View style={stili.lato} /> : (
+          <Pressable accessibilityRole="button" accessibilityLabel={etichettaIndietro} onPress={onIndietro}
+            style={({ pressed }) => [stili.lato, pressed && { opacity: 0.5 }]}>
+            <Feather accessible={false} name="chevron-left" size={28} color={colori.testo} />
+          </Pressable>
+        )}
         <View style={stili.centro}>
           <Testo variante="titolo" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>{titolo}</Testo>
           {!!sotto && <Testo variante="nota" colore="testoTenue" numberOfLines={1} maxFontSizeMultiplier={1.2} style={stili.sotto}>{sotto}</Testo>}

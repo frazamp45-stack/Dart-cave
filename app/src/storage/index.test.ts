@@ -127,6 +127,29 @@ it('recupera da una copia senza toccare quello che c\'è già', async () => {
   expect(await s.elencoPartite()).toHaveLength(2);
 });
 
+it('chi usa il telefono è uno solo, sta in cima e si porta dietro l’account', async () => {
+  const s = await import('./index');
+  const anna: Giocatore = { ...fra, id: randomUUID(), nome: 'Anna' };
+  await s.salvaGiocatore(fra);
+  await s.salvaGiocatore(anna);
+  expect(await s.mioGiocatore()).toBeUndefined();
+  const online = { utente: 'u', nome: fra.nome };
+  await s.scegliMio({ ...fra, mio: { online } });
+  expect((await s.elencoGiocatori()).map((g) => g.id)).toEqual([fra.id, anna.id]);
+  await s.scegliMio(anna);
+  expect(await s.elencoGiocatori()).toEqual([{ ...anna, mio: { online } }, fra]);
+});
+
+it('una copia riporta chi sono solo se qui non l’ho ancora detto', async () => {
+  const s = await import('./index');
+  const mia: Giocatore = { ...fra, mio: {} };
+  const altra: Giocatore = { ...fra, id: randomUUID(), nome: 'Zeno', mio: {} };
+  await s.recupera([mia], []);
+  expect((await s.mioGiocatore())?.id).toBe(fra.id);
+  await s.recupera([altra], []);
+  expect((await s.elencoGiocatori()).filter((g) => g.mio).map((g) => g.id)).toEqual([fra.id]);
+});
+
 it('propaga gli errori senza bloccare la coda o perdere dati', async () => {
   const s = await import('./index');
   await s.salvaPartita(partita);

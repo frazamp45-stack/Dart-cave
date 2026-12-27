@@ -11,6 +11,11 @@ it('salva solo ID e nomi dei profili in ordine di selezione', () => {
   expect(p.impostazioni).toEqual(regole);
 });
 
+it('col soprannome scelto nel Profilo, in partita c’è quello', () => {
+  const io = { ...profili[0], mio: { colSoprannome: true } };
+  expect(prepara([io, profili[1]], ['Fra', 'Alex'], regole).giocatori.map((g) => g.nome)).toEqual(['Nick', 'Alex']);
+});
+
 it('blocca profili mancanti e ripetuti', () => {
   for (const ids of [[], ['A'], ['Fra', 'Fra']]) expect(() => prepara(profili, ids, regole)).toThrow();
 });

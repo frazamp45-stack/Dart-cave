@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { creaPartita, nuovoId, scegliChiInizia, terminaPerResa, type Freccetta, type Giocatore, type InputTurno, type Partita } from '@dartcave/core';
 import { annullaTiro } from '@/bot/partita';
+import { soprannomeAccanto } from '@/profilo';
 import { caricaPartita, elencoGiocatori, elencoPartite, eliminaPartita, salvaPartita } from '@/storage';
 import { caricaVisita, salvaVisita, segnaPartitaAperta } from '@/storage/ripresa';
 import { caricaImpostazioniSuoni, voceDi, type ImpostazioniSuoni } from '@/suoni';
@@ -78,7 +79,8 @@ export default function GiocoSchermata() {
     );
   }
 
-  const coloriPartita = assegnaColori(partita.giocatori.map((g) => g.bot ? colori.bot : profili[g.id]?.colore), coloriGiocatori);
+  const coloriPartita = assegnaColori(partita.giocatori.map((g) => g.bot ? colori.bot : profili[g.id]?.colore), coloriGiocatori,
+    partita.giocatori.findIndex((g) => profili[g.id]?.mio));
   const coloreDi = (gid: string) => coloriPartita[Math.max(0, partita.giocatori.findIndex((g) => g.id === gid))];
 
   async function aggiorna(nuova: Partita, rimaste: Freccetta[] = []) {
@@ -144,15 +146,11 @@ export default function GiocoSchermata() {
       )}
       {mostraPrematch && (
         <Prematch
-          giocatori={partita.giocatori.map((g) => ({
-            id: g.id,
-            nome: g.nome,
-            soprannome: profili[g.id]?.soprannome,
-            colore: coloreDi(g.id),
-            canzone: profili[g.id]?.canzoneIngresso,
-            voceNome: voceDi(suoni, g.nome, profili[g.id]?.voce).nome,
-            voceInizia: voceDi(suoni, g.nome, profili[g.id]?.voce).inizia,
-          }))}
+          giocatori={partita.giocatori.map((g) => {
+            const p = profili[g.id];
+            const voce = voceDi(suoni, p?.nome ?? g.nome, p?.voce);
+            return { id: g.id, nome: g.nome, soprannome: soprannomeAccanto(g.nome, p?.soprannome), colore: coloreDi(g.id), canzone: p?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
+          })}
           iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
           storico={storico}
           suoni={suoni ?? {}}

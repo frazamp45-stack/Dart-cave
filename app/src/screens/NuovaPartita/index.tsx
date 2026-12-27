@@ -13,12 +13,13 @@ import { prepara } from './prepara';
 
 export default function NuovaPartitaSchermata() {
   const { dati, stato } = useArchivio(elencoGiocatori);
-  const [ordine, ordina] = useState<string[]>([]);
+  const [ordine, ordina] = useState<string[]>();
   const formato = useFormato();
   const [errore, segnala] = useState(false);
   const [attesa, attendi] = useState(false);
   const avvio = useRef(false);
-  const scelti = ordine.filter((id) => dati?.some((g) => g.id === id));
+  // Chi usa il telefono è già dentro, per primo: se giocano altri due si toglie con un tocco.
+  const scelti = (ordine ?? dati?.filter((g) => g.mio).map((g) => g.id) ?? []).filter((id) => dati?.some((g) => g.id === id));
 
   async function inizia() {
     if (!dati || !scelti.length || avvio.current) return;
@@ -39,21 +40,21 @@ export default function NuovaPartitaSchermata() {
   return (
     <Schermata azioni={dati && <>
       {errore && <Testo accessibilityRole="alert" colore="pericolo">Avvio non riuscito. Riprova.</Testo>}
-      <Bottone testo={attesa ? 'Salvataggio…' : 'Inizia partita'} icona="play" disabled={!scelti.length || attesa} onPress={inizia} />
+      <Bottone testo={attesa ? 'Salvataggio…' : scelti.length === 1 ? 'Gioca da solo' : 'Inizia partita'} icona="play" disabled={!scelti.length || attesa} onPress={inizia} />
     </>}>
       {stato}
       {dati && <View style={s.sezioni}>
-        <Gruppo titolo="Ordine di lancio" azione={<Link href="/giocatori" asChild><Collegamento testo="Gestisci giocatori" disabled={attesa} /></Link>}>
+        <Gruppo titolo="Ordine di lancio" azione={<Link href="/profilo" asChild><Collegamento testo="Gestisci giocatori" disabled={attesa} /></Link>}>
           {dati.map((g) => {
             const indice = scelti.indexOf(g.id);
             return (
-              <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} posto={indice + 1}
+              <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} posto={indice + 1} tu={!!g.mio}
                 accessibilityRole="checkbox" accessibilityLabel={g.nome} accessibilityState={{ checked: indice >= 0 }} disabled={attesa}
                 onPress={() => ordina(indice < 0 ? [...scelti, g.id] : scelti.filter((id) => id !== g.id))} />
             );
           })}
           {scelti.length < 2 && <Testo variante="nota" colore="testoTenue">
-            {dati.length ? 'Tocca i giocatori nell’ordine in cui tirano. Chi comincia si decide dopo.' : 'Crea almeno un profilo per giocare.'}
+            {dati.length ? 'Tocca gli altri giocatori nell’ordine in cui tirano. Chi comincia si decide dopo.' : 'Crea almeno un profilo per giocare.'}
           </Testo>}
         </Gruppo>
         <SceltaFormato {...formato} />
