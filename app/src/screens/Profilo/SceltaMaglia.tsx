@@ -2,9 +2,10 @@ import type { Giocatore } from '@dartcave/core';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { FondoMaglia, Maglia } from '@/ui/Maglia';
 import { disegni, elencoDisegni } from '@/ui/disegni';
-import { magliaInScheda, magliaValida } from '@/ui/maglie';
+import { magliaInScheda, magliaValida, secondoPer } from '@/ui/maglie';
 import { Gruppo } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
+import { TestoBordato } from '@/ui/TestoBordato';
 import { colori, coloriGiocatori, nomiSecondi, raggio, spazi, testoSu } from '@/ui/tema';
 import { SceltaColore } from './SceltaColore';
 
@@ -13,17 +14,17 @@ export function SceltaMaglia({ g, cambia, disabled }: { g: Giocatore; cambia: (g
   const colore = g.colore ?? coloriGiocatori[0];
   const maglia = magliaValida(g.maglia);
   // Il secondo colore si ricorda anche con la tinta unita.
-  const secondo = g.maglia?.secondo ?? (testoSu(colore) === '#FFFFFF' ? '#F7F3EC' : '#17171A');
-  const scheda = maglia && magliaInScheda(colore, maglia, true);
-  const testo = { color: scheda?.testo ?? testoSu(colore) };
+  const secondo = g.maglia?.secondo ?? secondoPer(colore);
+  const scheda = maglia && magliaInScheda(colore, maglia);
+  const testo = { color: scheda ? '#FFFFFF' : testoSu(colore) };
   return (
     <>
       <View style={s.prova}>
         <Maglia colore={colore} disegno={maglia?.disegno} secondo={secondo} lato={132} />
         <View accessibilityLabel="Come si vede in partita" style={[s.scheda, { backgroundColor: colore }]}>
-          {scheda && <FondoMaglia colore={scheda.colore} secondo={scheda.secondo} disegno={maglia!.disegno} />}
-          <Testo variante="sottotitolo" numberOfLines={1} style={testo}>{g.nome.trim() || 'In partita'}</Testo>
-          <Testo variante="enorme" style={testo}>501</Testo>
+          {scheda && <FondoMaglia {...scheda} />}
+          <TestoBordato bordo={scheda ? 1.5 : 0} variante="sottotitolo" numberOfLines={1} style={testo}>{g.nome.trim() || 'In partita'}</TestoBordato>
+          <TestoBordato bordo={scheda ? 2.5 : 0} variante="enorme" style={testo}>501</TestoBordato>
         </View>
       </View>
       <Gruppo titolo="Primo colore">

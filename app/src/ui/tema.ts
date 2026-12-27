@@ -61,14 +61,6 @@ export function testoSu(colore: string): string {
   return luce(canali(colore)) > 150 ? '#17171A' : '#FFFFFF';
 }
 
-const lineare = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
-const luminanza = (colore: string) => canali(colore).map(lineare).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-/** Contrasto tra due colori, da 1 a 21: da 4,5 in su si legge anche il testo piccolo. */
-export function contrasto(a: string, b: string): number {
-  const [x, y] = [luminanza(a), luminanza(b)].sort((p, q) => q - p);
-  return (x + 0.05) / (y + 0.05);
-}
-
 /** `quanto` va da 0 (tutto `a`) a 1 (tutto `b`). */
 export function mescola(a: string, b: string, quanto: number): string {
   const [x, y] = [canali(a), canali(b)];

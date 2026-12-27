@@ -4,7 +4,7 @@ import type { PunteggioGiocatore } from '@dartcave/core';
 import { decimali } from '@/ui/numeri';
 import { FondoMaglia } from '@/ui/Maglia';
 import { magliaInScheda, type DatiMaglia } from '@/ui/maglie';
-import { Testo } from '@/ui/Testo';
+import { TestoBordato } from '@/ui/TestoBordato';
 import { colori, raggio, spazi, suScuro, testoSu, tipografia } from '@/ui/tema';
 
 export interface DatiScheda {
@@ -68,10 +68,12 @@ export function SchedeGiocatori({ schede, attivoId, mostraSet, impulso, densita,
 function Scheda({ s, corpo, attiva, compatta, stretta, minima, mostraSet, impulso, onDettaglio }: { s: DatiScheda; corpo: number; attiva: boolean; compatta: boolean; stretta: boolean; minima: boolean; mostraSet: boolean; impulso: number; onDettaglio: () => void }) {
   // Chi tira ha la scheda piena di colore, gli altri una scheda scura con il proprio colore.
   const maglia = s.maglia && magliaInScheda(s.colore, s.maglia, attiva);
-  const colore = maglia?.testo ?? (attiva ? testoSu(s.colore) : suScuro(s.colore));
-  const testo = maglia?.testo ?? (attiva ? colore : colori.testo);
+  const colore = maglia ? '#FFFFFF' : attiva ? testoSu(s.colore) : suScuro(s.colore);
+  const testo = maglia || attiva ? colore : colori.testo;
   const sfondo = { backgroundColor: maglia?.colore ?? (attiva ? s.colore : colori.superficie) };
-  const disegno = maglia && <FondoMaglia colore={maglia.colore} secondo={maglia.secondo} disegno={s.maglia!.disegno} />;
+  const disegno = maglia && <FondoMaglia {...maglia} />;
+  // Sopra un disegno le scritte hanno il bordo, come i numeri sulle maglie.
+  const bordo = maglia ? 1.5 : 0;
   const scala = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (!impulso) return;
@@ -90,8 +92,10 @@ function Scheda({ s, corpo, attiva, compatta, stretta, minima, mostraSet, impuls
   if (minima) return (
     <Pressable {...tocco} style={[stili.scheda, stili.schedaMinima, sfondo]}>
       {disegno}
-      <Testo variante="sottotitolo" style={{ color: colore, flexShrink: 1 }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{s.nome}</Testo>
-      <Animated.Text maxFontSizeMultiplier={MASSIMO} style={[tipografia.titolo, { color: colore, transform: [{ scale: scala }] }]}>{s.rimanente}</Animated.Text>
+      <TestoBordato bordo={bordo} variante="sottotitolo" style={{ color: colore, flexShrink: 1 }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{s.nome}</TestoBordato>
+      <Animated.View style={{ transform: [{ scale: scala }] }}>
+        <TestoBordato bordo={bordo} variante="titolo" accessibilityRole="none" maxFontSizeMultiplier={MASSIMO} style={{ color: colore }}>{s.rimanente}</TestoBordato>
+      </Animated.View>
     </Pressable>
   );
 
@@ -107,27 +111,30 @@ function Scheda({ s, corpo, attiva, compatta, stretta, minima, mostraSet, impuls
     >
       {disegno}
       <View style={stili.riga}>
-        <Testo variante="sottotitolo" style={{ color: colore, flexShrink: 1 }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{s.nome}</Testo>
-        <Testo variante="sottotitolo" style={{ color: testo }} maxFontSizeMultiplier={MASSIMO}>
+        <TestoBordato bordo={bordo} variante="sottotitolo" style={{ color: colore, flexShrink: 1 }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{s.nome}</TestoBordato>
+        <TestoBordato bordo={bordo} variante="sottotitolo" style={{ color: testo }} maxFontSizeMultiplier={MASSIMO}>
           {mostraSet ? `${s.punteggio.setVinti}·${s.punteggio.legVintiNelSet}` : s.punteggio.legVintiNelSet}
-        </Testo>
+        </TestoBordato>
       </View>
       <View style={stili.riga}>
-        <Animated.Text maxFontSizeMultiplier={MASSIMO} style={[stretta || compatta ? stili.rimanentePiccolo : [tipografia.punteggio, { fontSize: corpo, lineHeight: corpo * RIGA }], { color: colore, transform: [{ scale: scala }] }]}>
-          {s.rimanente}
-        </Animated.Text>
+        <Animated.View style={{ transform: [{ scale: scala }] }}>
+          <TestoBordato bordo={bordo * 1.7} variante="punteggio" maxFontSizeMultiplier={MASSIMO}
+            style={[stretta || compatta ? stili.rimanentePiccolo : { fontSize: corpo, lineHeight: corpo * RIGA }, { color: colore }]}>
+            {s.rimanente}
+          </TestoBordato>
+        </Animated.View>
         {(stretta || compatta) && (
           <View style={[stili.dati, { gap: spazi.s }]}>
-            <Dato sigla="Med" valore={decimali(s.media)} colore={testo} piccolo />
-            <Dato sigla="Ult" valore={s.ultimo ?? '–'} colore={testo} piccolo />
+            <Dato sigla="Med" valore={decimali(s.media)} colore={testo} bordo={bordo} piccolo />
+            <Dato sigla="Ult" valore={s.ultimo ?? '–'} colore={testo} bordo={bordo} piccolo />
           </View>
         )}
       </View>
       {!compatta && !stretta && (
         <View style={stili.dati}>
-          <Dato sigla="Med" valore={decimali(s.media)} colore={testo} />
-          <Dato sigla="Ult" valore={s.ultimo ?? '–'} colore={testo} />
-          <Dato sigla="Chk%" valore={s.chiusure === undefined ? '–' : decimali(s.chiusure * 100, 0)} colore={testo} />
+          <Dato sigla="Med" valore={decimali(s.media)} colore={testo} bordo={bordo} />
+          <Dato sigla="Ult" valore={s.ultimo ?? '–'} colore={testo} bordo={bordo} />
+          <Dato sigla="Chk%" valore={s.chiusure === undefined ? '–' : decimali(s.chiusure * 100, 0)} colore={testo} bordo={bordo} />
         </View>
       )}
     </Pressable>
@@ -142,11 +149,11 @@ const ALTEZZA_NATURALE = 204;
 const RIGA = tipografia.punteggio.lineHeight / tipografia.punteggio.fontSize;
 
 /** Una sigla e il suo numero, grande: si legge anche da lontano. Il nome per esteso è nel dettaglio. */
-function Dato({ sigla, valore, colore, piccolo }: { sigla: string; valore: string; colore: string; piccolo?: boolean }) {
+function Dato({ sigla, valore, colore, bordo, piccolo }: { sigla: string; valore: string; colore: string; bordo: number; piccolo?: boolean }) {
   return (
     <View style={stili.dato}>
-      <Testo variante="etichetta" style={{ color: colore }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{sigla}</Testo>
-      <Testo variante={piccolo ? 'sottotitolo' : 'titolo'} accessibilityRole="none" style={{ color: colore }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{valore}</Testo>
+      <TestoBordato bordo={bordo} variante="etichetta" style={{ color: colore }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{sigla}</TestoBordato>
+      <TestoBordato bordo={bordo} variante={piccolo ? 'sottotitolo' : 'titolo'} accessibilityRole="none" style={{ color: colore }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{valore}</TestoBordato>
     </View>
   );
 }

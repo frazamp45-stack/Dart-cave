@@ -1,20 +1,18 @@
 import { expect, it } from 'vitest';
 import { disegni } from './disegni';
-import { CONTRASTO_MINIMO, magliaInScheda, magliaValida } from './maglie';
-import { coloriGiocatori, coloriSecondi, contrasto } from './tema';
+import { magliaInScheda, magliaValida } from './maglie';
+import { coloriGiocatori, coloriSecondi } from './tema';
 
-it('i punti si leggono su ogni coppia di colori, anche a luci spente', () => {
-  for (const colore of coloriGiocatori) for (const secondo of coloriSecondi) for (const attiva of [true, false]) {
-    const m = magliaInScheda(colore, { disegno: 'strisce', secondo }, attiva);
-    const peggiore = Math.min(contrasto(m.testo, m.colore), contrasto(m.testo, m.secondo));
-    expect(peggiore, `${colore} ${secondo} ${attiva}`).toBeGreaterThanOrEqual(CONTRASTO_MINIMO);
-  }
+it('usa i colori scelti, e li spegne per chi non tira', () => {
+  const m = { disegno: 'strisce', secondo: '#17171A' };
+  expect(magliaInScheda('#F2B705', m)).toEqual({ ...m, colore: '#F2B705' });
+  expect(magliaInScheda('#F2B705', m, false).colore).not.toBe('#F2B705');
 });
 
-it('il disegno si vede sempre: i due colori non diventano uguali', () => {
-  for (const colore of coloriGiocatori) for (const secondo of coloriSecondi) {
-    const m = magliaInScheda(colore, { disegno: 'strisce', secondo }, true);
-    expect(m.secondo.toUpperCase(), `${colore} ${secondo}`).not.toBe(m.colore.toUpperCase());
+it('il disegno si vede sempre: i due colori non sono mai uguali', () => {
+  for (const colore of coloriGiocatori) for (const secondo of coloriSecondi) for (const attiva of [true, false]) {
+    const m = magliaInScheda(colore, { disegno: 'strisce', secondo }, attiva);
+    expect(m.secondo, `${colore} ${secondo}`).not.toBe(m.colore);
   }
 });
 
