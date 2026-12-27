@@ -104,10 +104,12 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 - In partita la scheda è color acciaio per tutti i bot. Il bersaglio con le sue freccette prende il posto dei tasti, alto uguale.
 - Dove c'è poco spazio si scrive solo il personaggio («Il Turista»), altrove anche l'aggettivo («Il Turista Smarrito»).
 
+## Icona dell'app
+
+- «La caverna» (scelta di Fra): roccia `primario`, interno `sfondo`, dentro il bersaglio con i colori veri e una freccetta arancio. All'avvio si vede solo il bersaglio con la freccetta.
+- Su Android la parte importante sta nei due terzi centrali di `android-icon-foreground.png`, perché ogni telefono ritaglia l'icona a modo suo. `android-icon-monochrome.png` serve per le icone a tinta unica.
+- Come cambiarla: [`app/impronta/LEGGIMI.md`](../app/impronta/LEGGIMI.md).
+
 ## Pezzi pronti in `app/src/ui/`
 
 `Schermata` e `Gruppo`, `Testata` e `Intestazione`, `Testo`, `Bottone`, `BottoneIcona`, `Collegamento`, `Fila`, `Card`, `CardAzione`, `Scelta`, `Tendina`, `Linguette`, `Campo`, `SceltaGiocatore`, `Pallino`, `Tu`, `Maglia` e `FondoMaglia`, `Dialogo`, `TastoRilievo`, `FacciaBot`.
-
-## Da decidere con Fra
-
-- Icona dell'app (6.4).
