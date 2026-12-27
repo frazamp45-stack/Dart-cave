@@ -19,6 +19,7 @@ import {
 import { mediaTreFreccette, riepilogoPartita, turniPartita } from '@dartcave/stats';
 import { inFrase } from '@/bot/livelli';
 import { nomeAlTavolo } from '@/bot/partita';
+import { Bottone } from '@/ui/Bottone';
 import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
 import { colori, raggio, spazi, suScuro, tipografia } from '@/ui/tema';
@@ -31,6 +32,7 @@ import { SchedeGiocatori, type DatiScheda, type Densita } from './SchedeGiocator
 import { StoricoTurni } from './StoricoTurni';
 import { Tastiera, type Modo } from './Tastiera';
 import { turnoCompleto } from './turnoCompleto';
+import { Vittoria, type DatiVittoria } from './Vittoria';
 
 /** Dopo un turno i tocchi si ignorano per un attimo: un doppio tocco non deve segnare all'avversario. */
 const PAUSA_DOPO_TURNO_MS = 400;
@@ -53,7 +55,7 @@ interface Props {
   mioId?: string;
   /** Il bersaglio al posto della tastiera mentre tira il bot, o l'avversario online che segna le freccette. Alto al massimo così. */
   attesa?: (massima: number) => ReactNode;
-  /** Online: l'ultima freccetta si conferma con Invia, perché dopo non si torna indietro. */
+  /** Online: l'ultima freccetta si conferma con Invia. Dopo si può correggere solo finché l'altro non ha inviato. */
   conferma?: boolean;
   /** Online: perché ora non si può inviare (es. senza rete). */
   bloccato?: string;
@@ -75,6 +77,7 @@ export function Tavolo(props: Props) {
   const [festa, setFesta] = useState<{ livello: LivelloFesta; punteggio: number; colore: string; freccette?: Freccetta[]; numeroFreccette: 1 | 2 | 3; n: number } | null>(null);
   const [impulso, setImpulso] = useState<{ id: string; n: number } | null>(null);
   const [avviso, setAvviso] = useState<DatiAvviso | null>(null);
+  const [vittoria, setVittoria] = useState<DatiVittoria | null>(null);
   const [aperte, apriStatistiche] = useState(false);
   const ultimoInvio = useRef(0);
   const { width } = useWindowDimensions();
@@ -143,7 +146,12 @@ export function Tavolo(props: Props) {
     const nuovoSet = partita.set.length > legVisti.current;
     visti.current = turni.length;
     legVisti.current = partita.set.length;
-    if (nuovo) {
+    setVittoria(null);
+    if (!nuovo) {
+      // Turno tolto: la sua festa non vale più.
+      setFesta(null);
+      setAvviso(null);
+    } else {
       setValore('');
       setDomanda(null);
       setErrore(undefined);
@@ -166,7 +174,18 @@ export function Tavolo(props: Props) {
       );
     }
     if (partita.stato === 'in_corso') return;
-    const t = setTimeout(() => allaFine.current(), livello ? DURATE[livello] + 300 : 0);
+    const vince = nuovo?.chiusura ? partita.giocatori.find((g) => g.id === partita.vincitoreId) : undefined;
+    // Con una resa, o riaprendo una partita già finita, si va dritti al riepilogo.
+    const t = setTimeout(() => {
+      if (!nuovo || !vince) return allaFine.current();
+      effetti('vittoria');
+      setVittoria({
+        nome: nomeAlTavolo(vince),
+        colore: coloreDi(vince.id),
+        dettaglio: `${risultatoFinale(partita, vince.id)} · Chiusura ${nuovo.punteggio}`,
+        chiusura: livello ? undefined : { punteggio: nuovo.punteggio, freccette: nuovo.freccette, numeroFreccette: nuovo.freccetteLanciate },
+      });
+    }, livello ? DURATE[livello] - 300 : 0);
     return () => clearTimeout(t);
     // Solo i cambi di turno o di stato: lo stesso turno riletto dal server non si festeggia due volte.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -272,8 +291,11 @@ export function Tavolo(props: Props) {
           {!!(bloccato ?? nota) && <Testo variante="etichetta" accessibilityRole="alert" colore="pericolo" style={stili.centro}>{bloccato ?? nota}</Testo>}
         </View>
 
-        {inAttesa && attesa ? attesa(altezzaTasti) : inAttesa ? (
-          <StoricoTurni massima={altezzaTasti} leg={leg} attivoId={attivoId} chiusura={suaChiusura?.map(etichettaFreccetta).join(' ')} giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.id === mioId ? 'Tu' : g.nome, colore: suScuro(coloreDi(g.id)) }))} />
+        {inAttesa ? (
+          <View style={[stili.attesa, { maxHeight: altezzaTasti }]}>
+            {attesa ? attesa(altezzaTasti) : <StoricoTurni massima={altezzaTasti} leg={leg} attivoId={attivoId} chiusura={suaChiusura?.map(etichettaFreccetta).join(' ')} giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.id === mioId ? 'Tu' : g.nome, colore: suScuro(coloreDi(g.id)) }))} />}
+            {conferma && onAnnullaTurno && <Bottone testo="Correggi il mio tiro" icona="corner-up-left" variante="neutro" disabled={!!bloccato} onPress={() => onAnnullaTurno(modo)} />}
+          </View>
         ) : (
           <Tastiera
             modo={modo}
@@ -313,6 +335,7 @@ export function Tavolo(props: Props) {
       </View>
       {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={suScuro(festa.colore)} freccette={festa.freccette} numeroFreccette={festa.numeroFreccette} onFine={() => setFesta(null)} />}
       {avviso && <Avviso key={avviso.n} {...avviso} onFine={() => setAvviso(null)} />}
+      {vittoria && <Vittoria {...vittoria} onFine={() => allaFine.current()} />}
       {aperte && !finita && <DettaglioPartita partita={partita} coloreDi={coloreDi} onChiudi={() => apriStatistiche(false)} />}
       {domanda && !inAttesa && <DomandaChiusura prima={domanda.prima} punteggio={domanda.punteggio} minimo={domanda.minimo} onRisposta={rispondi} onChiudi={() => setDomanda(null)} />}
     </SafeAreaView>
@@ -321,11 +344,20 @@ export function Tavolo(props: Props) {
 
 const ALTEZZA_TURNO = 40;
 
+/** Set o leg dei due giocatori, prima quelli di chi ha vinto. Con un leg solo, o in più di due, basta dire che ha vinto. */
+function risultatoFinale(p: Partita, vincitoreId: string): string {
+  const { setPerPartita, legPerSet } = p.impostazioni;
+  if (p.giocatori.length !== 2 || (setPerPartita === 1 && legPerSet === 1)) return 'Vince la partita';
+  const punti = statoPartita(p).punteggi.map((x) => ({ id: x.giocatoreId, n: setPerPartita > 1 ? x.setVinti : x.legVintiNelSet }));
+  return `Vince ${punti.find((x) => x.id === vincitoreId)!.n} - ${punti.find((x) => x.id !== vincitoreId)!.n}`;
+}
+
 const stili = StyleSheet.create({
   schermo: { flex: 1, backgroundColor: colori.sfondo },
   colonna: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: spazi.m, paddingBottom: spazi.s, gap: spazi.s, justifyContent: 'space-between' },
   turno: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, minHeight: ALTEZZA_TURNO },
   tocca: { flexShrink: 1 },
   chiusura: { borderWidth: 2, borderRadius: raggio.bottone, paddingHorizontal: spazi.sm, paddingVertical: 2 },
+  attesa: { flex: 1, gap: spazi.s },
   centro: { textAlign: 'center' },
 });

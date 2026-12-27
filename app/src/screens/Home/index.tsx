@@ -17,6 +17,7 @@ import { colori, misure, spazi } from '@/ui/tema';
 import { useColoriPartita } from '../Gioco/useColoriPartita';
 import { Bersaglio } from './Bersaglio';
 import { riepilogo } from './riepilogo';
+import { SfideOnline } from './SfideOnline';
 
 type Dati = ReturnType<typeof riepilogo>;
 
@@ -54,6 +55,7 @@ export default function HomeSchermata() {
         </View>
 
         <AggiornamentoPronto />
+        <SfideOnline />
 
         {dati === undefined ? (
           <ActivityIndicator accessibilityLabel="Caricamento partite" color={colori.primarioVivo} />

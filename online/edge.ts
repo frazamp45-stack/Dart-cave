@@ -40,6 +40,8 @@ Deno.serve(async (req) => {
     // Confronto atomico sulla revisione anche se due dispositivi inviano in parallelo.
     const { data, error: scrittura } = await db.from('dc_stanze').update(modifica)
       .eq('id', stanza.id).eq('revisione', stanza.revisione).or(partecipante).select('id').maybeSingle();
+    // Riaprire una sfida finita non si può se la coppia ne ha già un'altra aperta.
+    if (scrittura?.code === '23505') return risposta(409, 'Avete già un’altra sfida aperta.');
     if (scrittura) throw scrittura;
     return data ? risposta(200, 'OK') : risposta(409, 'Lo stato è cambiato. Controlla la partita.');
   } catch {

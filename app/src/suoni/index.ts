@@ -4,7 +4,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import { nuovoId, type AudioLocale } from '@dartcave/core';
 import { precaricaWeb, suonaWeb } from './audioWeb';
-import { abbinaFile, chiaveNome, type EventoAbbinato } from './abbina';
+import { abbinaFile, cercaPerNome, type EventoAbbinato } from './abbina';
 
 /**
  * Suoni personali: file audio scelti dal telefono (Android e iPhone).
@@ -31,7 +31,8 @@ export type ImpostazioniSuoni = Partial<Record<EventoSuono, AudioLocale>> & {
 
 /** La voce di un giocatore: quella scelta nel profilo, altrimenti quella col suo nome. */
 export function voceDi(suoni: ImpostazioniSuoni | null, nome: string, profilo?: Voce): Voce {
-  const comune = suoni?.voci?.[chiaveNome(nome)];
+  const voci = suoni?.voci ?? {};
+  const comune = voci[cercaPerNome(nome, Object.keys(voci), (k) => [k]) ?? ''];
   return { nome: profilo?.nome ?? comune?.nome, inizia: profilo?.inizia ?? comune?.inizia };
 }
 

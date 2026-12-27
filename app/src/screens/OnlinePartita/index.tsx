@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { statoPartita, type Freccetta, type Giocatore, type InputTurno, type Partita } from '@dartcave/core';
 import { turniPartita } from '@dartcave/stats';
-import type { Stanza } from '../../../../online/gioco';
-import { client, invia } from '@/online/client';
+import type { PartitaOnline, Stanza } from '../../../../online/gioco';
+import { client, correggi, invia } from '@/online/client';
 import { sfideFinite } from '@/online/finite';
 import { seguiPresenze } from '@/online/presenza';
 import { useAzioni } from '@/online/useAzioni';
@@ -14,15 +14,14 @@ import { useSincronizzazione } from '@/online/useSincronizzazione';
 import { useTiriInDiretta } from '@/online/useTiriInDiretta';
 import { elencoGiocatori } from '@/storage';
 import { caricaImpostazioniSuoni, voceDi, type ImpostazioniSuoni } from '@/suoni';
-import { chiaveNome } from '@/suoni/abbina';
-import { Bottone } from '@/ui/Bottone';
+import { cercaPerNome } from '@/suoni/abbina';
+import { Bottone, Fila } from '@/ui/Bottone';
 import { Schermata } from '@/ui/Schermata';
 import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
 import { colori, coloriGiocatori, suScuro } from '@/ui/tema';
 import { Riepilogo } from '../FinePartita/Riepilogo';
 import { assegnaColori } from '../Gioco/colori';
-import { haAudioPrematch } from '../Gioco/haAudioPrematch';
 import { MenuUscita } from '../Gioco/MenuUscita';
 import { Prematch } from '../Gioco/Prematch';
 import { Tavolo } from '../Gioco/Tavolo';
@@ -30,6 +29,7 @@ import { TiriBot } from '../Gioco/TiriBot';
 import { useSuonoTasto } from '../Gioco/effetti';
 import { comandoTurno } from '../Online/comando';
 import { AzioneRivincita } from '../Online/SchedaStanza';
+import { ChiIniziaOnline } from './ChiIniziaOnline';
 
 const tornaAOnline = () => router.dismissTo('/online');
 
@@ -53,7 +53,7 @@ function Sfida({ id, utente }: { id: string; utente: string }) {
   const stanza = dati?.stanze.find((s) => s.id === id);
   if (!stanza?.partita) return dati ? <NonDisponibile /> : <Caricamento errore={errore} />;
   return (
-    <Gioco stanza={stanza as Stanza & { partita: Partita }} utente={utente} errore={errore} avviso={avviso} esegui={esegui}
+    <Gioco stanza={stanza as Stanza & { partita: PartitaOnline }} utente={utente} errore={errore} avviso={avviso} esegui={esegui}
       rivincita={
         <AzioneRivincita fine={stanza} utente={utente} amici={dati!.amici} occupato={attesa || errore} esegui={esegui}
           attive={dati!.stanze.filter((s) => s.fase === 'invito' || s.fase === 'in_corso')}
@@ -63,7 +63,7 @@ function Sfida({ id, utente }: { id: string; utente: string }) {
 }
 
 type Props = {
-  stanza: Stanza & { partita: Partita };
+  stanza: Stanza & { partita: PartitaOnline };
   utente: string;
   errore: boolean;
   avviso: string;
@@ -80,6 +80,9 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
   const [segnate, segna] = useState<{ revisione: number; freccette: Freccetta[] }>({ revisione: -1, freccette: [] });
   const [finita, concludi] = useState(false);
   const [uscita, chiediUscita] = useState(false);
+  // Chi entra quando è già deciso non rivede il sorteggio.
+  const [assistito, assisti] = useState(false);
+  const [avvioFatto, chiudiAvvio] = useState(false);
   const [prematchFatto, saltaPrematch] = useState(false);
   const [giocatori, mostraGiocatori] = useState<Giocatore[]>([]);
   const [suoni, impostaSuoni] = useState<ImpostazioniSuoni | null>(null);
@@ -113,7 +116,7 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sue.length]);
 
-  const profilo = (nome: string) => giocatori.find((g) => chiaveNome(g.nome) === chiaveNome(nome));
+  const profilo = (nome: string) => cercaPerNome(nome, giocatori, (g) => [g.nome, g.soprannome]);
   const tavolozza = assegnaColori(partita.giocatori.map((g) => profilo(g.nome)?.colore), coloriGiocatori);
   const coloreDi = (gid: string) => tavolozza[Math.max(0, partita.giocatori.findIndex((g) => g.id === gid))];
 
@@ -126,13 +129,33 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
     segna({ revisione, freccette: input.tipo === 'freccette' ? input.freccette : [] });
   }
 
+  // Il mio ultimo tiro si riprende finché l'altro non ha inviato il suo. Si guarda quello confermato dal server.
+  const ultimo = turniPartita(server).at(-1);
+  const correggibile = ultimo?.giocatoreId === utente && stanza.fase !== 'abbandonata' && !(valida && mia.revisione === stanza.revisione);
+
+  // L'altro ha ripreso la sua chiusura: si torna a giocare, e la prossima volta si festeggia di nuovo.
+  if (finita && partita.stato === 'in_corso') concludi(false);
+  if (server.avvio && !server.avvio.inizia && !assistito) assisti(true);
+
+  async function riprendiTiro() {
+    const { revisione } = stanza;
+    const tirate = (valida ? turniPartita(mia.partita).at(-1) : ultimo)?.freccette ?? [];
+    if (!(await esegui(() => correggi(stanza.id, revisione)))) return;
+    anticipa(null);
+    // Le freccette tornano sul tavolo: si toglie quella sbagliata e si reinvia.
+    segna({ revisione: revisione + 1, freccette: tirate });
+  }
+
   async function abbandona() {
     if (!(await esegui(() => invia({ id: stanza.id, revisione: stanza.revisione, azione: 'lascia' })))) throw new Error('Abbandono non riuscito');
     chiediUscita(false);
   }
 
   if (finita && partita.stato !== 'in_corso') return (
-    <Schermata azioni={<Bottone testo="Torna agli amici" icona="users" variante="neutro" onPress={tornaAOnline} />}>
+    <Schermata azioni={<Fila>
+      {correggibile && <Bottone testo="Correggi tiro" icona="corner-up-left" variante="neutro" affiancato disabled={errore} onPress={() => void riprendiTiro()} />}
+      <Bottone testo="Torna agli amici" icona="users" variante="neutro" affiancato onPress={tornaAOnline} />
+    </Fila>}>
       <Intestazione titolo="Fine partita" onIndietro={tornaAOnline} />
       <Riepilogo partita={partita} />
       {!!avviso && <Testo accessibilityRole="alert" colore="pericolo">{avviso}</Testo>}
@@ -141,8 +164,10 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
   );
 
   const nuova = partita.stato === 'in_corso' && turniPartita(partita).length === 0;
-  const haAudio = haAudioPrematch(suoni, partita.giocatori.map((g) => ({ nome: g.nome, profilo: profilo(g.nome) })));
-  const mostraPrematch = nuova && !prematchFatto && haAudio && storico !== undefined;
+  const { avvio } = server;
+  const mostraAvvio = nuova && !!avvio && (!avvio.inizia || (assistito && !avvioFatto));
+  // Online la presentazione c'è sempre: le voci si sentono se sono caricate su questo telefono.
+  const mostraPrematch = nuova && !mostraAvvio && !prematchFatto && suoni !== null && storico !== undefined;
   const [a, b] = partita.giocatori;
 
   return (
@@ -153,15 +178,26 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
         freccette={freccette}
         onFreccette={(f) => segna({ revisione: stanza.revisione, freccette: f })}
         onTurno={(input, dopo) => void gioca(input, dopo)}
+        onAnnullaTurno={correggibile ? () => void riprendiTiro() : undefined}
         onFinita={() => concludi(true)}
         onEsci={() => chiediUscita(true)}
-        mostraIntestazione={!mostraPrematch}
+        mostraIntestazione={!mostraPrematch && !mostraAvvio}
         mioId={utente}
-        attesa={altro && sue.length > 0 ? (massima) => <TiriBot chi={altro} colore={suScuro(coloreDi(altro.id))} freccette={sue} massima={massima} /> : undefined}
+        attesa={altro && sue.length > 0 ? (massima) => <TiriBot chi={altro} colore={suScuro(coloreDi(altro.id))} freccette={sue} rimanente={statoPartita(partita).punteggi.find((p) => p.giocatoreId === altro.id)!.rimanente} massima={massima} /> : undefined}
         conferma
         bloccato={errore ? 'Connessione persa. Potrai inviare appena torna la rete' : undefined}
         nota={avviso || undefined}
       />
+      {mostraAvvio && (
+        <ChiIniziaOnline
+          avvio={avvio}
+          utente={utente}
+          giocatori={[a, b].map((g) => ({ id: g.id, nome: g.nome, colore: coloreDi(g.id) })) as ComponentProps<typeof ChiIniziaOnline>['giocatori']}
+          manda={(dati) => esegui(() => invia({ id: stanza.id, revisione: stanza.revisione, azione: 'avvio', ...dati }))}
+          onFine={() => chiudiAvvio(true)}
+          onEsci={() => chiediUscita(true)}
+        />
+      )}
       {mostraPrematch && (
         <Prematch
           giocatori={partita.giocatori.map((g) => {

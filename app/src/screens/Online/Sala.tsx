@@ -165,7 +165,7 @@ function ListaAmici({ utente, amici, occupato, esegui, vaiAlProfilo }: Comune & 
             {sfidato !== id && <Bottone testo="Sfida" accessibilityLabel={`Sfida ${a.nome}`} icona="target" disabled={occupato} onPress={() => scegli(id)} />}
           </View>
           {sfidato === id && <>
-            <Scelta<number> titolo="Double out · inizi tu" opzioni={[501, 301, 170]} valore={punti} scegli={imposta} />
+            <Scelta<number> titolo="Double out" opzioni={[501, 301, 170]} valore={punti} scegli={imposta} />
             <Scelta<number> titolo="Leg da vincere" opzioni={[1, 2, 3, 4, 5]} valore={leg} scegli={cambiaLeg} />
             <Scelta<number> titolo="Set da vincere" opzioni={[1, 2, 3]} valore={set} scegli={cambiaSet} />
             <Bottone testo="Invia la sfida" disabled={occupato} onPress={async () => {

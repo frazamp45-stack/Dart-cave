@@ -107,7 +107,7 @@ export function ChiInizia({ giocatori, iniziaId, conBull = true, onScelta, onEsc
   );
 }
 
-function Bull({ dimensione }: { dimensione: number }) {
+export function Bull({ dimensione }: { dimensione: number }) {
   const r = dimensione / 2;
   return (
     <Svg width={dimensione} height={dimensione}>
@@ -120,7 +120,7 @@ function Bull({ dimensione }: { dimensione: number }) {
   );
 }
 
-function MonetaIcona({ colori: c }: { colori: string[] }) {
+export function MonetaIcona({ colori: c }: { colori: string[] }) {
   return (
     <View style={[stili.monetaIcona, { backgroundColor: c[0] ?? colori.primario, borderColor: c[1] ?? colori.secondario }]}>
       <Testo variante="titolo" accessibilityRole="none" style={{ color: testoSu(c[0] ?? colori.primario) }}>?</Testo>
@@ -130,10 +130,10 @@ function MonetaIcona({ colori: c }: { colori: string[] }) {
 
 const MEZZI_GIRI = 11;
 
-/** Moneta con le due facce dei colori dei giocatori: gira, sale, ricade. */
-function Moneta({ giocatori, onFine }: { giocatori: [GiocatoreChiInizia, GiocatoreChiInizia]; onFine: (id: string) => void }) {
+/** Moneta con le due facce dei colori dei giocatori: gira, sale, ricade. `deciso`: online il sorteggio lo ha già fatto il server. */
+export function Moneta({ giocatori, deciso, onFine }: { giocatori: [GiocatoreChiInizia, GiocatoreChiInizia]; deciso?: string; onFine: (id: string) => void }) {
   // Pari = faccia del primo giocatore, dispari = del secondo.
-  const [vincitore] = useState(() => (Math.random() < 0.5 ? 0 : 1));
+  const [vincitore] = useState(() => (deciso ? Number(giocatori[1].id === deciso) : Math.random() < 0.5 ? 0 : 1));
   // Numero di mezzi giri con la parità giusta per finire sulla faccia del vincitore.
   const totale = MEZZI_GIRI + ((MEZZI_GIRI + vincitore) % 2);
   const v = useRef(new Animated.Value(0)).current;
@@ -225,7 +225,7 @@ function Sorteggio({ giocatori, onFine }: { giocatori: GiocatoreChiInizia[]; onF
   );
 }
 
-function Risultato({ giocatore, spiegazione, onAvanti, onRifai }: { giocatore: GiocatoreChiInizia; spiegazione: string; onAvanti: () => void; onRifai: () => void }) {
+export function Risultato({ giocatore, spiegazione, onAvanti, onRifai }: { giocatore: GiocatoreChiInizia; spiegazione: string; onAvanti: () => void; onRifai?: () => void }) {
   const entra = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(entra, { toValue: 1, duration: 450, easing: Easing.back(1.6), useNativeDriver: true }).start();
@@ -242,7 +242,7 @@ function Risultato({ giocatore, spiegazione, onAvanti, onRifai }: { giocatore: G
         </Animated.View>
         <View style={{ gap: spazi.s }}>
           <Bottone testo="Avanti" variante="pieno" onPress={onAvanti} accessibilityLabel="AVANTI" />
-          <Bottone testo="Rifai" variante="velato" onPress={onRifai} accessibilityLabel="RIFAI" />
+          {onRifai && <Bottone testo="Rifai" variante="velato" onPress={onRifai} accessibilityLabel="RIFAI" />}
         </View>
       </View>
     </SafeAreaView>
