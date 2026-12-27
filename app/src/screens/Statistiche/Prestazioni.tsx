@@ -1,7 +1,7 @@
 import type { Partita } from '@dartcave/core';
 import {
   andamento, bilancioAvversari, statisticheGiocatore, statisticheSimpatiche, statisticheTorneo,
-  type FiltroStatistiche, type RecordPartita,
+  TIRI_MINIMI_DOPPIO, type FiltroStatistiche, type RecordPartita, type StatisticheSimpatiche,
 } from '@dartcave/stats';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -15,9 +15,9 @@ import { useColoriPartita } from '../Gioco/useColoriPartita';
 import { confronto } from './confronto';
 import type { Origine } from './dati';
 import { meseBreve } from './filtri';
-import { Andamento, Barra, Elenco, Grande, RigaDoppia, Riquadri } from './pezzi';
+import { Andamento, Barra, Elenco, Grande, RigaDoppia, Riquadri, type Voce } from './pezzi';
 
-const schede = ['Riepilogo', 'Punti', 'Doppi', 'Sfide'] as const;
+const schede = ['Riepilogo', 'Punti', 'Doppi', 'Sfide', 'Extra'] as const;
 type Scheda = typeof schede[number];
 
 type Props = {
@@ -35,7 +35,7 @@ const data = (r?: RecordPartita) => r && new Date(r.data).toLocaleDateString('it
 const settore = (doppio?: string) => (doppio === 'BULL' ? 'Bull' : doppio);
 const su = (n: number, totale: number) => (totale ? `${n} su ${totale}` : undefined);
 
-/** I numeri di un giocatore in quattro schede. `partite` sono già quelle scelte dai filtri. */
+/** I numeri di un giocatore in cinque schede. `partite` sono già quelle scelte dai filtri. */
 export function Prestazioni({ partite, id, filtro, unMese, origine, io }: Props) {
   const [scheda, cambia] = useState<Scheda>('Riepilogo');
   const { s, torneo, simpatiche, punti } = useMemo(() => ({
@@ -80,9 +80,6 @@ export function Prestazioni({ partite, id, filtro, unMese, origine, io }: Props)
         <Elenco titolo="I turni" voci={[
           ['Turno migliore', s.turnoMigliore],
           ['Più 180 in una partita', torneo.piu180InPartita?.valore ?? 0, data(torneo.piu180InPartita)],
-          ['Turni da 26', simpatiche.ventisei, 'Il classico 20, 5 e 1'],
-          ['Sballi', simpatiche.sballi],
-          ['Fuori dal bersaglio', simpatiche.fuoriBersaglio],
           ['Freccette tirate', s.freccetteTotali],
         ]} />
       </>}
@@ -93,10 +90,6 @@ export function Prestazioni({ partite, id, filtro, unMese, origine, io }: Props)
         <Elenco titolo="Le chiusure" voci={[
           ['Più alta', s.chiusuraMigliore || undefined],
           ['Da 100 in su', s.chiusureDa100],
-          ['Doppio del cuore', settore(simpatiche.doppioDelCuore)],
-          ['Doppio maledetto', settore(simpatiche.doppioMaledetto)],
-          ['Errori prima di chiudere', simpatiche.piuErroriPrimaDiChiudere?.valore ?? 0, data(simpatiche.piuErroriPrimaDiChiudere)],
-          ['Volte rimasto a 2', simpatiche.volteRimastoA2],
         ]} />
       </>}
 
@@ -107,13 +100,35 @@ export function Prestazioni({ partite, id, filtro, unMese, origine, io }: Props)
           ['Vinti iniziando', su(torneo.legIniziatiVinti, torneo.legIniziati)],
           ['Break', su(torneo.break, torneo.legIniziatiDaAltri), 'Vinti quando iniziava l’altro'],
           ['Differenza', torneo.differenzaLeg > 0 ? `+${torneo.differenzaLeg}` : torneo.differenzaLeg],
-          ['Rimonta più grande', simpatiche.rimontaMigliore && `${simpatiche.rimontaMigliore.valore} punti`, data(simpatiche.rimontaMigliore)],
-          ['Buttati', simpatiche.legButtati, 'Persi dopo aver tirato per chiudere'],
           ['Cappotti', torneo.cappotti, 'Partite vinte senza perdere un leg'],
         ]} />
       </>}
+
+      {scheda === 'Extra' && <Extra s={simpatiche} />}
     </>
   );
+}
+
+/** Le statistiche simpatiche, tutte insieme. */
+function Extra({ s }: { s: StatisticheSimpatiche }) {
+  const doppio = (nome: string, d?: string): Voce => {
+    const tiri = d ? s.perDoppio[d] : undefined;
+    return [nome, settore(d), tiri ? `${percentuale(tiri.centri / tiri.tiri)} · ${su(tiri.centri, tiri.tiri)}` : `Servono ${TIRI_MINIMI_DOPPIO} tiri su almeno due doppi`];
+  };
+  return <>
+    <Riquadri voci={[doppio('Doppio del cuore', s.doppioDelCuore), doppio('Doppio maledetto', s.doppioMaledetto)]} />
+    <Elenco titolo="Nel bene" voci={[
+      ['Rimonta più grande', s.rimontaMigliore && `${s.rimontaMigliore.valore} punti`, data(s.rimontaMigliore) ?? 'Lo svantaggio recuperato in un leg vinto'],
+    ]} />
+    <Elenco titolo="Nel male" voci={[
+      ['Errori al doppio prima di chiudere', s.piuErroriPrimaDiChiudere?.valore ?? 0, data(s.piuErroriPrimaDiChiudere) ?? 'Il record in un leg solo'],
+      ['Leg buttati', s.legButtati, 'Persi dopo aver tirato per chiudere'],
+      ['Volte rimasto a 2', s.volteRimastoA2, 'Resta solo il doppio 1'],
+      ['Turni da 26', s.ventisei, 'Il classico 20, 5 e 1'],
+      ['Sballi', s.sballi, 'Turni buttati via'],
+      ['Fuori dal bersaglio', s.fuoriBersaglio, 'Freccette nel muro, o quasi'],
+    ]} />
+  </>;
 }
 
 function Doppi({ perDoppio }: { perDoppio: Record<string, { tiri: number; centri: number }> }) {

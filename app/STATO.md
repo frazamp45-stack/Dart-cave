@@ -37,7 +37,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **M4** Creazione, modifica e cancellazione con conferma, colore e soprannome. Le modifiche conservano ID e audio. Lo storico mantiene i nomi originali.
 - **M5** Selezione dei profili in ordine, 501/301/170, leg e set nei due formati. La scelta iniziale avviene in Gioco dopo il salvataggio.
 - **M6** Storico ordinato per data di creazione, ricerca per nome storico, filtro per stato, ripresa locale e accesso ai riepiloghi.
-- **M7, 4.5, 4.6, 4.7** Statistiche uguali per il telefono e per l'online (`SezioneStatistiche`): si aprono sulla classifica del mese, per sette voci, con le settimane in testa. Si entra con 5 partite nel periodo (`MINIMO_PARTITE`). Toccando un nome si aprono i suoi numeri in quattro schede: Riepilogo, Punti, Doppi, Sfide. Bot a parte, con il loro filtro.
+- **M7, 4.5, 4.6, 4.7** Statistiche uguali per il telefono e per l'online (`SezioneStatistiche`): si aprono sulla classifica del mese, per sette voci, con le settimane in testa. Si entra con 5 partite nel periodo (`MINIMO_PARTITE`). Toccando un nome si aprono i suoi numeri in cinque schede: Riepilogo, Punti, Doppi, Sfide, Extra (le statistiche simpatiche). Bot a parte, con il loro filtro.
 
 - **Fase 2** Sala privata, duello, riepiloghi e statistiche online. [Configurazione e collaudo](../online/STATO.md).
 - **Statistiche online** Le sfide di tutto il gruppo, lette da `online/gruppo.ts`. Si aprono dalla Home (Statistiche → Online) e dalla scheda Statistiche di Online: è la stessa schermata.
