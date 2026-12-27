@@ -4,3 +4,4 @@ export * from './giocatore';
 export * from './periodi';
 export * from './wrapped';
 export * from './torneo';
+export * from './curiosita';

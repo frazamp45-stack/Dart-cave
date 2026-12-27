@@ -106,6 +106,8 @@ Punto di partenza scelto da Fra: quelle dei tornei ufficiali, come Mondiale e Pr
 | Doppio del cuore e doppio maledetto (almeno 10 tiri) | `doppioDelCuore`, `doppioMaledetto`, `perDoppio` | sì |
 | Freccette fuori dal bersaglio | `fuoriBersaglio` | sì |
 
+Approvate da Fra il 27 dicembre, in `curiosita`: fantasma del 180, vicino di casa, ascensore, turno della vergogna, bestia nera, ladro di leg, sangue freddo, cecchino, diesel o centometrista, strada fatta. Sono tutte nella scheda Extra. Fantasma del 180 e vicino di casa contano solo i turni segnati freccetta per freccetta.
+
 Con i totali, errori al doppio e leg buttati dipendono dalla risposta a «Quante freccette al doppio?».
 
 ## Tappa 5: Wrapped completo
@@ -140,7 +142,6 @@ L'icona richiede una build nuova: conviene farla insieme alla 1.3 se il disegno 
 |---|---|---|---|
 | 🎯 🧑‍💻 | In classifica contano anche le partite sullo stesso telefono? | Prima le online, poi le locali confermate dall'avversario | 4.6 |
 | 🎯 🧑‍💻 | Quante partite servono per entrare in classifica? | 5 nel periodo | 4.6 |
-| 🎯 | Quali statistiche simpatiche dell'elenco tenere? Fra ha chiesto il record di errori al doppio | Tutte, poi si toglie | 4.5 |
 | 🎯 | Colori e stile di adesso vanno bene come base (F2)? | Sì, si rifinisce da qui | 6.1 |
 | 🎯 🧑‍💻 | Online anche in più di due? | Dopo la 1.0 | — |
 | 🎯 🧑‍💻 | Notifica sul telefono quando arriva una sfida? | Dopo la 1.0 | — |

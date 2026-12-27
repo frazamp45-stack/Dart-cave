@@ -151,7 +151,7 @@ function pagine(w: Wrapped, colore: string): Pagina[] {
     sopra: 'Hai lanciato',
     grande: '',
     conta: { valore: s.freccetteTotali, dopo: ' freccette' },
-    sotto: [`Messe in fila farebbero ${numero(w.metriInFila)} metri`, `In volo hanno percorso ${numero(w.metriInVolo / 1000, 1)} km`],
+    sotto: [`Messe in fila farebbero ${numero(w.metriInFila)} metri`, `In volo hanno percorso ${numero(w.metriInVolo / 1000, 1)} km`, `E tu ne hai camminati ${numero(w.metriAPiedi / 1000, 1)} per riprenderle`],
   });
 
   const diff = w.annoPrima ? s.media - w.annoPrima.media : undefined;

@@ -1,3 +1,4 @@
+import { curiosita } from './curiosita';
 import type { Partita, Turno } from '@dartcave/core';
 import { bilancioAvversari, partiteFiltrate, statisticheGiocatore, type Avversario, type StatisticheGiocatore } from './giocatore';
 import { andamento } from './periodi';
@@ -19,6 +20,8 @@ export interface Wrapped {
   metriInFila: number;
   /** Metri percorsi in volo dalle freccette dell'anno. */
   metriInVolo: number;
+  /** Metri camminati nell'anno per riprendere le freccette. */
+  metriAPiedi: number;
   /** Il mese con la media più alta (0 = gennaio), con almeno una partita. */
   meseMigliore?: { mese: number; media: number; partite: number };
   /** Il mese con più partite. */
@@ -90,6 +93,7 @@ export function wrapped(partite: Partita[], giocatoreId: string, anno: number): 
     annoPrima: prima.partiteGiocate > 0 ? prima : undefined,
     metriInFila: statistiche.freccetteTotali * LUNGHEZZA_FRECCETTA_M,
     metriInVolo: statistiche.freccetteTotali * DISTANZA_OCHE_M,
+    metriAPiedi: curiosita(partite, giocatoreId, { anno }).metri,
     meseMigliore: migliore && { mese: migliore.inizio.getMonth(), media: migliore.statistiche.media, partite: migliore.statistiche.partiteGiocate },
     meseConPiuPartite: piuGiocato && { mese: piuGiocato.inizio.getMonth(), partite: piuGiocato.statistiche.partiteGiocate },
     giornoPiuLungo: { data: giorno, partite: quante },

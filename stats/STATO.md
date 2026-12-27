@@ -26,6 +26,7 @@ Calcola le statistiche a partire dalle freccette salvate, **totali** e **per ann
 
 - **Torneo** (`statisticheTorneo`): leg vinti iniziando e break, differenza leg, cappotti, vittorie di fila, record di media e di 180 in una partita, leg da 9 freccette
 - **Simpatiche** (`statisticheSimpatiche`): record di errori al doppio prima di chiudere, leg buttati, rimonta, volte rimasto a 2, sballi, 26, tiri e centri per ogni doppio, doppio del cuore e maledetto
+- **Altre simpatiche** (`curiosita`): fantasma del 180, vicino di casa, ascensore, turno della vergogna, bestia nera, ladro di leg, sangue freddo, cecchino, diesel o centometrista, strada fatta (anche nel Wrapped)
 
 ## 📋 Da fare
 - Unire partite locali e online (4.2 del piano)

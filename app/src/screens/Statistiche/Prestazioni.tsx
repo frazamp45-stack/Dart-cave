@@ -1,7 +1,7 @@
 import type { Partita } from '@dartcave/core';
 import {
-  andamento, bilancioAvversari, statisticheGiocatore, statisticheSimpatiche, statisticheTorneo,
-  TIRI_MINIMI_DOPPIO, type FiltroStatistiche, type RecordPartita, type StatisticheSimpatiche,
+  andamento, bilancioAvversari, curiosita, statisticheGiocatore, statisticheSimpatiche, statisticheTorneo,
+  TIRI_MINIMI_DOPPIO, type Curiosita, type FiltroStatistiche, type RecordPartita, type StatisticheSimpatiche,
 } from '@dartcave/stats';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -38,10 +38,11 @@ const su = (n: number, totale: number) => (totale ? `${n} su ${totale}` : undefi
 /** I numeri di un giocatore in cinque schede. `partite` sono già quelle scelte dai filtri. */
 export function Prestazioni({ partite, id, filtro, unMese, origine, io }: Props) {
   const [scheda, cambia] = useState<Scheda>('Riepilogo');
-  const { s, torneo, simpatiche, punti } = useMemo(() => ({
+  const { s, torneo, simpatiche, altre, punti } = useMemo(() => ({
     s: statisticheGiocatore(partite, id, filtro),
     torneo: statisticheTorneo(partite, id, filtro),
     simpatiche: statisticheSimpatiche(partite, id, filtro),
+    altre: curiosita(partite, id, filtro),
     punti: andamento(partite, id, unMese ? 'settimana' : 'mese', filtro).slice(-6),
   }), [partite, id, filtro, unMese]);
   const chiusure = Math.round((s.percentualeChiusura ?? 0) * s.freccetteAlDoppio);
@@ -104,29 +105,46 @@ export function Prestazioni({ partite, id, filtro, unMese, origine, io }: Props)
         ]} />
       </>}
 
-      {scheda === 'Extra' && <Extra s={simpatiche} />}
+      {scheda === 'Extra' && <Extra s={simpatiche} c={altre} />}
     </>
   );
 }
 
+/** Chi migliora durante la partita è un diesel. Sotto un punto di media non c'è differenza. */
+function passo(p: Curiosita['partenza']): string {
+  if (!p) return 'Diesel o centometrista';
+  const salto = p.ultimo - p.primo;
+  return Math.abs(salto) < 1 ? 'Passo costante' : salto > 0 ? 'Diesel' : 'Centometrista';
+}
+
 /** Le statistiche simpatiche, tutte insieme. */
-function Extra({ s }: { s: StatisticheSimpatiche }) {
+function Extra({ s, c }: { s: StatisticheSimpatiche; c: Curiosita }) {
   const doppio = (nome: string, d?: string): Voce => {
     const tiri = d ? s.perDoppio[d] : undefined;
     return [nome, settore(d), tiri ? `${percentuale(tiri.centri / tiri.tiri)} · ${su(tiri.centri, tiri.tiri)}` : `Servono ${TIRI_MINIMI_DOPPIO} tiri su almeno due doppi`];
   };
   return <>
     <Riquadri voci={[doppio('Doppio del cuore', s.doppioDelCuore), doppio('Doppio maledetto', s.doppioMaledetto)]} />
-    <Elenco titolo="Nel bene" voci={[
+    <Elenco titolo="Per vantarsi" voci={[
       ['Rimonta più grande', s.rimontaMigliore && `${s.rimontaMigliore.valore} punti`, data(s.rimontaMigliore) ?? 'Lo svantaggio recuperato in un leg vinto'],
+      ['Ladro di leg', c.legRubati, 'Chiusi mentre l’altro era già su un doppio'],
+      ['Sangue freddo', c.sangueFreddo.tiri ? percentuale(c.sangueFreddo.centri / c.sangueFreddo.tiri) : undefined, 'Al doppio nel leg decisivo'],
+      ['Cecchino', c.cecchino, 'Leg di fila chiusi al primo tiro al doppio'],
+      [passo(c.partenza), c.partenza && `${decimali(c.partenza.primo)} → ${decimali(c.partenza.ultimo)}`, 'Media dal primo all’ultimo leg'],
+      ['Strada fatta', c.metri < 1000 ? `${Math.round(c.metri)} m` : `${decimali(c.metri / 1000)} km`, 'Avanti e indietro a riprendere le freccette'],
     ]} />
-    <Elenco titolo="Nel male" voci={[
-      ['Errori al doppio prima di chiudere', s.piuErroriPrimaDiChiudere?.valore ?? 0, data(s.piuErroriPrimaDiChiudere) ?? 'Il record in un leg solo'],
+    <Elenco titolo="Per prendersi in giro" voci={[
+      ['Fantasma del 180', c.fantasmiDel180, 'Due T20, poi la terza sbagliata'],
+      ['Errori al doppio prima di chiudere', s.piuErroriPrimaDiChiudere?.valore ?? 0, 'Il record in un leg solo'],
+      ['Bestia nera', c.bestiaNera?.nome, c.bestiaNera ? `${c.bestiaNera.perse} ${c.bestiaNera.perse === 1 ? 'persa' : 'perse'} su ${c.bestiaNera.partite}` : 'Non ha ancora perso contro nessuno'],
       ['Leg buttati', s.legButtati, 'Persi dopo aver tirato per chiudere'],
-      ['Volte rimasto a 2', s.volteRimastoA2, 'Resta solo il doppio 1'],
+      ['Ascensore', c.ascensore && `${c.ascensore.prima} → ${c.ascensore.dopo}`, 'Il salto più grande tra due turni'],
+      ['Turno della vergogna', c.turnoDellaVergogna?.valore, 'Il punteggio più basso senza sballare'],
+      ['Vicino di casa', c.viciniDiCasa, 'Freccette nell’1 o nel 5 cercando punti'],
       ['Turni da 26', s.ventisei, 'Il classico 20, 5 e 1'],
-      ['Sballi', s.sballi, 'Turni buttati via'],
-      ['Fuori dal bersaglio', s.fuoriBersaglio, 'Freccette nel muro, o quasi'],
+      ['Volte rimasto a 2', s.volteRimastoA2, 'Resta solo il doppio 1'],
+      ['Sballi', s.sballi],
+      ['Fuori dal bersaglio', s.fuoriBersaglio],
     ]} />
   </>;
 }
