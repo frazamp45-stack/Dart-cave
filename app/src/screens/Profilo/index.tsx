@@ -11,14 +11,16 @@ import { nomeInPartita, soprannomeAccanto } from '@/profilo';
 import { elencoGiocatori, eliminaGiocatore, salvaGiocatore } from '@/storage';
 import { Bottone, Collegamento } from '@/ui/Bottone';
 import { Card, CardAzione } from '@/ui/Card';
-import { Maglia } from '@/ui/Maglia';
+import { MagliaSponsor } from '@/ui/Sponsor';
 import { Scelta } from '@/ui/Scelta';
 import { SceltaGiocatore } from '@/ui/SceltaGiocatore';
 import { Gruppo, Schermata } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
 import { colori, coloriGiocatori, spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
+import { sponsorValidi } from '@/sponsor';
 import { ChiSei } from './ChiSei';
+import { Contratto, ElencoSponsor } from './Contratto';
 import { ModuloGiocatore } from './ModuloGiocatore';
 import { giocatoreNuovo } from './profilo';
 
@@ -28,14 +30,16 @@ export default function ProfiloSchermata() {
   const [bozza, modifica] = useState<Giocatore>();
   const [cambia, cambiaGiocatore] = useState(false);
   const [errore, segnala] = useState(false);
+  const [firmato, firma] = useState(false);
   const sessione = useSessione();
   const io = dati?.find((g) => g.mio);
 
   if (!dati) return <Schermata>{stato}</Schermata>;
+  // La prima volta si è arrivati qui dalla Home: ci si torna.
+  if (io && firmato) return <Contratto g={io} avanti={() => router.dismissTo('/')} />;
   if (!io || cambia) return (
     <ChiSei giocatori={dati} annulla={io && (() => cambiaGiocatore(false))} fatto={async () => {
-      // La prima volta si è arrivati qui dalla Home: ci si torna.
-      if (!io) return router.dismissTo('/');
+      firma(!io);
       await aggiorna();
       cambiaGiocatore(false);
     }} />
@@ -71,8 +75,8 @@ export default function ProfiloSchermata() {
     <Schermata>
       <Gruppo titolo="Il tuo profilo" azione={<Collegamento testo="Non sei tu?" onPress={() => cambiaGiocatore(true)} />}>
         <Card style={s.io}>
-          <View style={s.riga}>
-            <Maglia colore={io.colore ?? coloriGiocatori[0]} disegno={io.maglia?.disegno} secondo={io.maglia?.secondo} lato={84} />
+          <View style={s.testa}>
+            <MagliaSponsor colore={io.colore ?? coloriGiocatori[0]} disegno={io.maglia?.disegno} secondo={io.maglia?.secondo} sponsor={sponsorValidi(io.sponsor)} lato={260} />
             <View style={s.nome}>
               <Testo variante="titolo" numberOfLines={1} adjustsFontSizeToFit>{nome}</Testo>
               {!!io.soprannome && <Testo colore="testoTenue" numberOfLines={1}>{soprannomeAccanto(nome, io.soprannome) ?? io.nome}</Testo>}
@@ -84,6 +88,7 @@ export default function ProfiloSchermata() {
           <Bottone testo="Cambia maglia e nome" icona="edit-2" onPress={() => modifica(io)} />
           {errore && <Testo accessibilityRole="alert" colore="pericolo">Non sono riuscito a salvare. Riprova.</Testo>}
         </Card>
+        <ElencoSponsor g={io} />
         <Link href="/suoni" asChild>
           <CardAzione titolo="Suoni" descrizione={io.canzoneIngresso ? `Ingresso · ${io.canzoneIngresso.nome}` : 'Canzone di ingresso, voci e tasti'} icona="music" />
         </Link>
@@ -105,6 +110,6 @@ export default function ProfiloSchermata() {
 
 const s = StyleSheet.create({
   io: { gap: spazi.m },
-  riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.m },
-  nome: { flex: 1 },
+  testa: { alignItems: 'center', gap: spazi.s },
+  nome: { alignItems: 'center', alignSelf: 'stretch' },
 });

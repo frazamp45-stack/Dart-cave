@@ -43,7 +43,8 @@ afterEach(() => {
   unlinkSync(file);
 });
 
-const fra: Giocatore = { id: randomUUID(), nome: "D'Amico", creatoIl: '2026-01-01T10:00:00Z' };
+const sponsor = { marchio: 'fuorimuro', principale: 'leg-perso', altri: ['mollica', 'mezzanotte', 'tre-punte'] };
+const fra: Giocatore = { sponsor, id: randomUUID(), nome: "D'Amico", creatoIl: '2026-01-01T10:00:00Z' };
 const partita: Partita = {
   id: randomUUID(), versioneFormato: 1, creataIl: '2026-01-02T10:00:00Z',
   stato: 'in_corso', origine: 'locale',
@@ -167,4 +168,17 @@ it('rifiuta uno schema futuro senza sovrascriverlo', async () => {
   await expect(s.elencoPartite()).rejects.toThrow('non supportata');
   sqlite = new DatabaseSync(file);
   expect(sqlite.prepare('PRAGMA user_version').get()?.user_version).toBe(99);
+});
+
+it('gli sponsor si sorteggiano una volta sola, anche per chi c’era già', async () => {
+  const s = await import('./index');
+  const { sponsor: _sponsor, ...senza } = fra;
+  await s.salvaGiocatore(senza);
+  await s.salvaGiocatore({ ...senza, id: randomUUID(), nome: 'Anna' });
+  const [prima, insieme] = await Promise.all([s.elencoGiocatori(), s.elencoGiocatori()]);
+  expect(insieme).toEqual(prima);
+  expect(prima[0].sponsor!.principale).not.toBe(prima[1].sponsor!.principale);
+  sqlite.close();
+  vi.resetModules();
+  expect(await (await import('./index')).elencoGiocatori()).toEqual(prima);
 });

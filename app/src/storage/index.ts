@@ -1,4 +1,5 @@
 import type { Giocatore, Partita } from '@dartcave/core';
+import { sorteggiaSponsor, sponsorValidi, type Sponsor } from '../sponsor';
 import { coloreAttuale } from '../ui/tema';
 import { esegui } from './database';
 
@@ -7,12 +8,20 @@ type Riga = { dati: string };
 const SALVA_GIOCATORE = 'INSERT INTO giocatori (id, dati) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET dati = excluded.dati';
 
 export async function elencoGiocatori(): Promise<Giocatore[]> {
-  const righe = await esegui((db) => db.getAllAsync<Riga>('SELECT dati FROM giocatori'));
+  const giocatori = await esegui(async (db) => {
+    const letti = (await db.getAllAsync<Riga>('SELECT dati FROM giocatori')).map((r): Giocatore => JSON.parse(r.dati));
+    // Chi non ha ancora gli sponsor li sorteggia qui, una volta sola: nuovo, di una versione vecchia o preso da una copia.
+    const presi = letti.map((g) => sponsorValidi(g.sponsor)).filter((x): x is Sponsor => !!x);
+    for (const g of letti) {
+      if (g.sponsor) continue;
+      g.sponsor = sorteggiaSponsor(presi);
+      presi.push(g.sponsor);
+      await db.runAsync(SALVA_GIOCATORE, g.id, JSON.stringify(g));
+    }
+    return letti;
+  });
   // Mantiene l'ordinamento locale anche per nomi accentati.
-  return righe.map((r): Giocatore => {
-    const g: Giocatore = JSON.parse(r.dati);
-    return g.colore ? { ...g, colore: coloreAttuale(g.colore) } : g;
-  }).sort((a, b) => Number(!!b.mio) - Number(!!a.mio) || a.nome.localeCompare(b.nome));
+  return giocatori.map((g) => (g.colore ? { ...g, colore: coloreAttuale(g.colore) } : g)).sort((a, b) => Number(!!b.mio) - Number(!!a.mio) || a.nome.localeCompare(b.nome));
 }
 
 /** Il giocatore di chi usa questo telefono. In `elencoGiocatori` è sempre il primo. */

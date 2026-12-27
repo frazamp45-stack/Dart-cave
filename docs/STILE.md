@@ -87,6 +87,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 - Tutto quello che si personalizza sta qui: maglia, nome, soprannome, suoni, account online.
 - La maglia ha primo colore, secondo colore e un disegno (`ui/disegni.ts`), in tre famiglie: Classici, Fantasie, Figure. Un disegno nuovo è un quadrato 100 × 100 con forme nel secondo colore. Niente marchi o stemmi veri.
+- Gli sponsor (`Toppa`, `MagliaSponsor`, `Cartellone` in `ui/Sponsor.tsx`) sono inventati e hanno colori loro. Stanno solo sulla maglia grande e nel prematch: sulle schede della partita coprirebbero i punti.
 - Dove il giocatore del telefono compare con altri è sempre il primo e ha l'etichetta «Tu» (`Tu`).
 
 ## Statistiche

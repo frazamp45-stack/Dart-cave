@@ -1,5 +1,6 @@
 import type { Giocatore } from '@dartcave/core';
 import { cercaPerNome } from '../suoni/abbina';
+import { sponsorValidi, type Sponsor } from '../sponsor';
 import { magliaValida, type DatiMaglia } from '../ui/maglie';
 import { coloriGiocatori } from '../ui/tema';
 
@@ -9,17 +10,19 @@ export interface Visto {
   colore?: string;
   soprannome?: string;
   maglia?: DatiMaglia;
+  sponsor?: Sponsor;
 }
 
 /** Arriva dal telefono di un altro: si tiene solo quello che ha la forma giusta. */
 export function leggiVisto(dati: unknown): Visto {
-  const { versione, colore, soprannome, maglia } = (dati && typeof dati === 'object' ? dati : {}) as Record<string, unknown>;
+  const { versione, colore, soprannome, maglia, sponsor } = (dati && typeof dati === 'object' ? dati : {}) as Record<string, unknown>;
   const pulito = typeof soprannome === 'string' ? soprannome.replace(/\p{Cc}/gu, '').trim().slice(0, 28) : '';
   return {
     ...(typeof versione === 'string' && /^\d+(\.\d+){2}$/.test(versione) && { versione }),
     ...(typeof colore === 'string' && coloriGiocatori.includes(colore) && { colore }),
     ...(pulito && { soprannome: pulito }),
     ...(magliaValida(maglia) && { maglia: magliaValida(maglia) }),
+    ...(sponsorValidi(sponsor) && { sponsor: sponsorValidi(sponsor) }),
   };
 }
 
@@ -35,5 +38,6 @@ export function profiloOnline(g: { id: string; nome: string }, profili: Giocator
   const visto = io ? undefined : visti[g.id];
   return { io: !!io, locale, colore: visto?.colore ?? locale?.colore, soprannome: visto?.soprannome ?? locale?.soprannome,
     // Il colore e il disegno vanno insieme: chi ha scelto la tinta unita non prende la maglia segnata qui.
-    maglia: visto?.colore ? visto.maglia : magliaValida(locale?.maglia) };
+    maglia: visto?.colore ? visto.maglia : magliaValida(locale?.maglia),
+    sponsor: visto?.sponsor ?? sponsorValidi(locale?.sponsor) };
 }

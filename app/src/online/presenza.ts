@@ -19,7 +19,7 @@ const CHIAVE = 'amiciVisti';
 const CHIAVE_VECCHIA = 'versioniAmici';
 let presenze: Presenze = {};
 let caricate = false;
-let mio: Pick<Visto, 'colore' | 'soprannome' | 'maglia'> = {};
+let mio: Pick<Visto, 'colore' | 'soprannome' | 'maglia' | 'sponsor'> = {};
 const canali = new Map<string, RealtimeChannel>();
 const ascoltatori = new Set<() => void>();
 
@@ -50,7 +50,7 @@ const presentati = (canale: RealtimeChannel) => void canale.track({ versione: VE
 
 /** Maglia e soprannome miei, da far vedere agli amici: se cambiano arrivano subito a chi è collegato. */
 export function presentaMio(g?: Giocatore) {
-  const nuovo = { colore: g?.colore, soprannome: g?.soprannome, maglia: g?.maglia };
+  const nuovo = { colore: g?.colore, soprannome: g?.soprannome, maglia: g?.maglia, sponsor: g?.sponsor };
   if (JSON.stringify(nuovo) === JSON.stringify(mio)) return;
   mio = nuovo;
   for (const canale of canali.values()) if (canale.state === 'joined') presentati(canale);

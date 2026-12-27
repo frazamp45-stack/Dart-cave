@@ -21,6 +21,7 @@ import { Card } from '@/ui/Card';
 import { Pallino, SceltaGiocatore } from '@/ui/SceltaGiocatore';
 import { Gruppo, Schermata } from '@/ui/Schermata';
 import { Intestazione } from '@/ui/Testata';
+import { sponsorValidi } from '@/sponsor';
 import { magliaValida } from '@/ui/maglie';
 import { Testo } from '@/ui/Testo';
 import { colori, coloriGiocatori, spazi } from '@/ui/tema';
@@ -157,7 +158,7 @@ export default function SuoniSchermata() {
     const inGara = sfidanti.map((c) => {
       const { nome, profilo } = nomi.find((x) => x.chiave === c)!;
       const voce = voceDi(suoni, nome, profilo?.voce);
-      return { id: profilo?.id ?? c, nome, soprannome: profilo?.soprannome, colore: coloreNome(c), maglia: magliaValida(profilo?.maglia), canzone: profilo?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
+      return { id: profilo?.id ?? c, nome, soprannome: profilo?.soprannome, colore: coloreNome(c), maglia: magliaValida(profilo?.maglia), sponsor: sponsorValidi(profilo?.sponsor), canzone: profilo?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
     });
     return (
       <View style={stili.schermo}>

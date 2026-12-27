@@ -7,6 +7,8 @@ import { Bottone } from '@/ui/Bottone';
 import { decimali, percentuale } from '@/ui/numeri';
 import { FondoMaglia } from '@/ui/Maglia';
 import { magliaInScheda, type DatiMaglia } from '@/ui/maglie';
+import type { Sponsor } from '@/sponsor';
+import { Cartellone } from '@/ui/Sponsor';
 import { Testo } from '@/ui/Testo';
 import { colori, contorno, raggio, spazi, suScuro, testoSu, tipografia } from '@/ui/tema';
 import { ferma, suona, suonaInFila, type ImpostazioniSuoni } from '@/suoni';
@@ -16,6 +18,7 @@ export interface GiocatorePrematch {
   nome: string;
   soprannome?: string;
   maglia?: DatiMaglia;
+  sponsor?: Sponsor;
   colore: string;
   canzone?: AudioLocale;
   voceNome?: AudioLocale;
@@ -302,6 +305,7 @@ function Inizia({ giocatore }: { giocatore: GiocatorePrematch }) {
       </Animated.Text>
       {giocatore.soprannome && <Soprannome testo={giocatore.soprannome} colore={testo} />}
       <Testo variante="enorme" style={{ color: testo, marginTop: spazi.l }}>Game on!</Testo>
+      {giocatore.sponsor && <View style={stili.sponsor}><Cartellone sponsor={giocatore.sponsor} /></View>}
     </View>
   );
 }
@@ -312,6 +316,7 @@ const stili = StyleSheet.create({
   alto: { flexDirection: 'row', justifyContent: 'flex-end' },
   nome: { ...tipografia.punteggio, width: '100%', textAlign: 'center' },
   soprannome: { ...tipografia.titolo, textAlign: 'center' },
+  sponsor: { position: 'absolute', bottom: 100 },
   righe: { alignSelf: 'stretch', marginTop: spazi.l },
   riga: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spazi.s, borderBottomWidth: 1 },
   duello: { alignItems: 'center', gap: spazi.s, marginVertical: spazi.l },

@@ -24,6 +24,8 @@ export interface Giocatore {
   colore?: string;
   /** Il disegno della sua maglia, nel secondo colore sopra il primo. Se manca, tinta unita. */
   maglia?: { disegno: string; secondo: string };
+  /** Gli sponsor inventati, sorteggiati una volta sola. Sono le chiavi di `app/src/sponsor.ts`. */
+  sponsor?: { marchio: string; principale: string; altri: string[] };
   /** Soprannome mostrato nel prematch, es. "The Queen of the Cave". */
   soprannome?: string;
   /**
