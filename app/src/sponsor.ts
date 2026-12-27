@@ -41,6 +41,10 @@ export const principali: Record<string, Logo> = {
   'nove-freccette': { sopra: 'Compro Oro', nome: 'Nove Freccette', fondo: '#FFD93B', inchiostro: '#17171A', segno: { d: 'M6 4H18L23 10L12 22L1 10z' } },
   'bull-e-maiale': { sopra: 'Salumificio', nome: 'Bull & Maiale', fondo: '#F58BB5', inchiostro: '#8A1538', segno: { d: 'M12 6A10 7 0 1 0 12 20A10 7 0 1 0 12 6z M8 10.5V15.5 M16 10.5V15.5', tratto: 3 } },
   'scuse-pronte': { sopra: 'Noleggio', nome: 'Scuse Pronte', fondo: '#E0480B', inchiostro: '#F7F3EC', segno: { d: 'M2 3H22V17H12L6 23V17H2z' } },
+  'triplo-malto': { sopra: 'Birra', nome: 'Triplo Malto', fondo: '#8A1538', inchiostro: '#FFD93B', segno: { d: 'M2 8L7 5V9L12 5L17 9V5L22 8L20 12H4z M5 14H19V17H5z M6 19H18V22H6z' } },
+  'ultimo-doppio': { sopra: 'Calmante', nome: 'Ultimo Doppio', fondo: '#CDEFFF', inchiostro: '#23307A', segno: { d: 'M8 7H11V17H8A5 5 0 0 1 8 7z M13 7H16A5 5 0 0 1 16 17H13z' } },
+  'centottanta-battiti': { sopra: 'Energy Drink', nome: 'Centottanta Battiti', fondo: '#17171A', inchiostro: '#3DFF3A', segno: { d: 'M1 13H6L9 4L14 21L17 13H23', tratto: 3 } },
+  'quasi-vinte': { sopra: 'Scommesse', nome: 'Quasi Vinte', fondo: '#1F5B3A', inchiostro: '#F7F3EC', segno: { d: 'M2 5H22V9A3 3 0 0 0 22 15V19H2V15A3 3 0 0 0 2 9z' } },
 };
 
 export const generici: Record<string, Logo> = {
