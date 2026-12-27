@@ -61,7 +61,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.1** Turni del leg con correzione di uno vecchio (`Gioco/TurniDelLeg.tsx`, `correggiTurno` in core): quelli dopo tengono i loro punti, cambia solo il rimanente. Copia di sicurezza (vedi sotto). Nel Wrapped chi non ha un colore nel profilo ne ha uno solo suo.
 - **1.6.2** Scheda Profilo e maglie (vedi sotto).
 - **1.6.3** I disegni delle maglie riempiono le schede anche sui telefoni (`FondoMaglia`) e il filo di luce dei tasti segue gli angoli. Sui telefoni la larghezza al 100% di un elemento assoluto non conta i margini interni del riquadro, nel browser sì: lì il difetto non si vede.
-- **1.6.4** Diciotto figure nuove per le maglie (`ui/disegni.ts`), sempre intere nelle schede.
+- **1.6.5** Diciotto figure nuove per le maglie (`ui/disegni.ts`), sempre intere nelle schede.
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
