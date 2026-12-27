@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AudioLocale, Partita } from '@dartcave/core';
 import { statisticheGiocatore, testaATesta, type StatisticheGiocatore } from '@dartcave/stats';
 import { Bottone } from '@/ui/Bottone';
 import { decimali, percentuale } from '@/ui/numeri';
-import { vestito } from '@/ui/Maglia';
+import { Maglia, vestito } from '@/ui/Maglia';
 import type { DatiMaglia } from '@/ui/maglie';
 import type { Sponsor } from '@/sponsor';
 import { Cartellone } from '@/ui/Sponsor';
@@ -145,17 +145,20 @@ function useEntrata(ritardo = 0) {
 
 function Benvenuto({ giocatori }: { giocatori: GiocatorePrematch[] }) {
   const v = useEntrata();
+  const { width } = useWindowDimensions();
+  const lato = giocatori.length < 3 ? Math.min(170, (width - spazi.m * 3) / 2) : 96;
   return (
     <View style={[stili.pieno, { backgroundColor: colori.sfondo }]}>
       <Animated.View style={{ opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }], alignItems: 'center', gap: spazi.m }}>
         <Testo variante="sottotitolo" colore="testoTenue">L'evento principale della</Testo>
         <Testo variante="punteggio" colore="primarioVivo">Dart Cave</Testo>
-        <View style={{ gap: spazi.s, marginTop: spazi.l, alignItems: 'center' }}>
-          {giocatori.map((g, i) => (
-            <Testo key={g.id} variante="titolo" accessibilityRole="none" style={{ color: suScuro(g.colore) }}>
-              {g.nome}
-              {i < giocatori.length - 1 ? <Testo variante="titolo" accessibilityRole="none" colore="testoTenue">{'  vs'}</Testo> : null}
-            </Testo>
+        <View style={stili.squadre}>
+          {giocatori.map((g) => (
+            <View key={g.id} style={[stili.squadra, { width: giocatori.length === 4 ? 150 : Math.max(lato, 104) }]}>
+              <Maglia colore={g.colore} disegno={g.maglia?.disegno} secondo={g.maglia?.secondo} lato={lato} />
+              <Testo variante={giocatori.length < 3 ? 'titolo' : 'sottotitolo'} accessibilityRole="none" style={{ color: suScuro(g.colore) }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>
+              {!!g.soprannome && <Testo variante="nota" colore="testoTenue" numberOfLines={1}>{g.soprannome}</Testo>}
+            </View>
           ))}
         </View>
       </Animated.View>
@@ -180,8 +183,10 @@ function SchedaGiocatore({ giocatore, numero, storico, nota }: { giocatore: Gioc
   const { testo, disegno } = vestito(giocatore);
   const s = statisticheGiocatore(storico, giocatore.id);
   const nome = giocatore.nome;
+  // Quanto resta tra le statistiche e il tasto Avanti: gli sponsor non coprono mai i numeri.
+  const [resto, misura] = useState(0);
   return (
-    <View style={[stili.pieno, { backgroundColor: giocatore.colore, justifyContent: 'flex-start', paddingTop: 110 }]}>
+    <View style={[stili.pieno, { backgroundColor: giocatore.colore, justifyContent: 'flex-start', paddingTop: 110, paddingBottom: 110 }]}>
       {disegno}
       <Testo variante="sottotitolo" style={{ color: testo }}>{numero === 1 ? 'Il primo sfidante' : 'Lo sfidante'}</Testo>
       <Animated.Text
@@ -205,6 +210,9 @@ function SchedaGiocatore({ giocatore, numero, storico, nota }: { giocatore: Gioc
         ) : (
           righeStatistiche(s).map(([etichetta, valore], i) => <RigaStatistica key={etichetta} etichetta={etichetta} valore={valore} colore={testo} ritardo={600 + i * 380} />)
         )}
+      </View>
+      <View style={stili.resto} onLayout={(e) => misura(e.nativeEvent.layout.height)}>
+        {giocatore.sponsor && resto >= 34 && <Cartellone sponsor={giocatore.sponsor} basso={resto < 104} />}
       </View>
     </View>
   );
@@ -242,13 +250,20 @@ function Precedenti({ a, b, storico }: { a: GiocatorePrematch; b: GiocatorePrema
     <View style={[stili.pieno, { backgroundColor: colori.sfondo }]}>
       <Testo variante="sottotitolo" colore="testoTenue">Testa a testa</Testo>
       <Animated.View style={[stili.duello, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }]}>
-        <Testo variante="titolo" accessibilityRole="none" style={{ color: ca }} numberOfLines={1}>{a.nome}</Testo>
+        <View style={stili.squadre}>
+          {[a, b].map((g) => (
+            <View key={g.id} style={[stili.squadra, { width: 156 }]}>
+              <Maglia colore={g.colore} disegno={g.maglia?.disegno} secondo={g.maglia?.secondo} lato={120} />
+              <Testo variante="titolo" accessibilityRole="none" style={{ color: suScuro(g.colore) }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>
+              {!!g.soprannome && <Testo variante="nota" colore="testoTenue" numberOfLines={1}>{g.soprannome}</Testo>}
+            </View>
+          ))}
+        </View>
         <Testo variante="punteggio">
           <Testo variante="punteggio" style={{ color: ca }}>{t.vinteA}</Testo>
           <Testo variante="punteggio" colore="testoTenue"> – </Testo>
           <Testo variante="punteggio" style={{ color: cb }}>{t.vinteB}</Testo>
         </Testo>
-        <Testo variante="titolo" accessibilityRole="none" style={{ color: cb }} numberOfLines={1}>{b.nome}</Testo>
       </Animated.View>
       {t.partite === 0 ? (
         <Testo variante="sottotitolo">Prima sfida tra voi!</Testo>
@@ -286,6 +301,7 @@ function Pallino({ colore, ritardo }: { colore: string; ritardo: number }) {
 }
 
 function Inizia({ giocatore }: { giocatore: GiocatorePrematch }) {
+  const { height } = useWindowDimensions();
   const v = useEntrata();
   const { testo, disegno } = vestito(giocatore);
   const nome = giocatore.nome;
@@ -298,7 +314,7 @@ function Inizia({ giocatore }: { giocatore: GiocatorePrematch }) {
       </Animated.Text>
       {giocatore.soprannome && <Soprannome testo={giocatore.soprannome} colore={testo} />}
       <Testo variante="enorme" style={{ color: testo, marginTop: spazi.l }}>Game on!</Testo>
-      {giocatore.sponsor && <View style={stili.sponsor}><Cartellone sponsor={giocatore.sponsor} /></View>}
+      {giocatore.sponsor && <View style={stili.sponsor}><Cartellone sponsor={giocatore.sponsor} basso={height < 700} /></View>}
     </View>
   );
 }
@@ -307,11 +323,14 @@ const stili = StyleSheet.create({
   pieno: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: spazi.m, gap: spazi.s },
   comandi: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'space-between', padding: spazi.m },
   alto: { flexDirection: 'row', justifyContent: 'flex-end' },
-  nome: { ...tipografia.punteggio, width: '100%', textAlign: 'center' },
-  soprannome: { ...tipografia.titolo, textAlign: 'center' },
+  nome: { ...tipografia.punteggio, width: '100%', textAlign: 'center', flexShrink: 0 },
+  soprannome: { ...tipografia.titolo, flexShrink: 0, textAlign: 'center' },
   sponsor: { position: 'absolute', bottom: 100 },
-  righe: { alignSelf: 'stretch', marginTop: spazi.l },
-  riga: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spazi.s, borderBottomWidth: 1 },
+  squadre: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spazi.m },
+  squadra: { alignItems: 'center' },
+  resto: { flexGrow: 1, flexBasis: 0, justifyContent: 'flex-end' },
+  righe: { alignSelf: 'stretch', marginTop: spazi.s },
+  riga: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 3, borderBottomWidth: 1 },
   duello: { alignItems: 'center', gap: spazi.s, marginVertical: spazi.l },
   righeDuello: { alignSelf: 'stretch', gap: spazi.s },
   confronto: { flexDirection: 'row', alignItems: 'center', backgroundColor: colori.superficie, borderRadius: raggio.card, padding: spazi.m },

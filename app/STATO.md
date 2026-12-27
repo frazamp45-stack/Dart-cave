@@ -62,6 +62,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.2** Scheda Profilo e maglie (vedi sotto).
 - **1.6.3** I disegni delle maglie riempiono le schede anche sui telefoni (`FondoMaglia`) e il filo di luce dei tasti segue gli angoli. Sui telefoni la larghezza al 100% di un elemento assoluto non conta i margini interni del riquadro, nel browser sì: lì il difetto non si vede.
 - **1.6.5** Diciotto figure nuove per le maglie (`ui/disegni.ts`), sempre intere nelle schede.
+- **1.6.6** Le maglie in tutto il prepartita, in locale e online: moneta con una faccia per giocatore (disegno e colori veri), righe di chi inizia, schermata «Inizia» e presentazione, con soprannome e sponsor. Se gli sponsor non ci stanno sotto le statistiche passano su una riga (`Cartellone basso`).
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
