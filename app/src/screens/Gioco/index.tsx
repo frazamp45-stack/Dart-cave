@@ -121,6 +121,7 @@ export default function GiocoSchermata() {
     partita,
     coloreDi,
     magliaDi: (gid: string) => magliaValida(profili[gid]?.maglia),
+    sponsorDi: (gid: string) => sponsorValidi(profili[gid]?.sponsor),
     freccette,
     onFreccette: setFreccette,
     onTurno: (_: InputTurno, nuova: Partita) => void aggiorna(nuova),

@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import type { Freccetta } from '@dartcave/core';
+import type { Freccetta, Giocatore } from '@dartcave/core';
+import { nomeInPartita } from '@/profilo';
+import { sponsorValidi } from '@/sponsor';
+import { mioGiocatore } from '@/storage';
 import { CardAzione } from '@/ui/Card';
 import { Gruppo, Schermata } from '@/ui/Schermata';
+import { magliaValida } from '@/ui/maglie';
 import { Testo } from '@/ui/Testo';
 import { colori, coloriGiocatori } from '@/ui/tema';
 import { Festa, type LivelloFesta } from './Festa';
@@ -33,7 +37,10 @@ export default function AnteprimaFeste() {
   const [festa, setFesta] = useState<{ livello: LivelloFesta; punteggio: number; freccette?: Freccetta[]; n: number } | null>(null);
   const [vince, setVince] = useState(false);
   const effetti = useEffetti();
-  const colore = coloriGiocatori[0];
+  // La prova usa la maglia di chi ha in mano il telefono.
+  const [io, sono] = useState<Giocatore>();
+  useEffect(() => { void mioGiocatore().then(sono, () => {}); }, []);
+  const colore = io?.colore ?? coloriGiocatori[0];
 
   const avvia = (l: LivelloFesta) => {
     const e = ESEMPI.find((x) => x.livello === l);
@@ -62,7 +69,7 @@ export default function AnteprimaFeste() {
             coda={<Testo variante="sottotitolo" colore="testoTenue">40</Testo>} />
         </Gruppo>
       </Schermata>
-      {vince && <Vittoria nome="Francesco" colore={colore} dettaglio="Vince 3 - 1 · Chiusura 40" chiusura={{ punteggio: 40, freccette: [D(20)], numeroFreccette: 1 }} onFine={() => setVince(false)} />}
+      {vince && <Vittoria aSchermoPieno nome={io ? nomeInPartita(io) : 'Francesco'} colore={colore} maglia={magliaValida(io?.maglia)} sponsor={sponsorValidi(io?.sponsor)} dettaglio="Vince 3 - 1 · Chiusura 40" chiusura={{ punteggio: 40, freccette: [D(20)], numeroFreccette: 1 }} onFine={() => setVince(false)} />}
       {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={colore} freccette={festa.freccette} onFine={() => setFesta(null)} />}
     </View>
   );

@@ -79,7 +79,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 - **Maglia**: chi ha scelto un disegno ce l'ha dietro ai punti (`FondoMaglia`), a luci spente quando non tira. Le scritte sono bianche o nere, senza bordo, e il secondo colore si avvicina al primo quanto serve per leggerle (`magliaInScheda`, scelta di Fra). Lo stesso nel prematch.
 - **Tasti dei numeri** (`TastoRilievo`): in rilievo, crema e nero alternati partendo dall'1 crema. Con Doppio o Triplo prendono il colore degli anelli: verde i crema, rosso i neri. Si abbassano quando si premono.
 - **La pagina principale** è l'inserimento freccetta per freccetta; il totale è dietro il tasto 123.
-- **Animazioni** (`Gioco/Festa.tsx`): colore di chi tira e crema, niente oro, stessi caratteri dell'app. Tempi, scala e movimenti sono approvati da Fra: non si cambiano. A partita vinta segue `Gioco/Vittoria.tsx`: complimenti, nome del vincitore nel suo colore, risultato e chiusura.
+- **Animazioni** (`Gioco/Festa.tsx`): colore di chi tira e crema, niente oro, stessi caratteri dell'app. Tempi, scala e movimenti sono approvati da Fra: non si cambiano. A partita vinta segue `Gioco/Vittoria.tsx`: complimenti, nome del vincitore, risultato e chiusura, a tutto schermo sulla sua maglia con gli sponsor in basso, come la schermata finale del prematch. Un bot resta sullo sfondo scuro.
 - **Turni del leg** (`Gioco/TurniDelLeg.tsx`): si aprono dall'icona in alto a destra. I turni che si possono correggere hanno il riquadro, quelli del bot no. In correzione il punteggio nuovo è petrolio chiaro, accanto a quello segnato.
 - **Suono dei tasti**: quello scelto in Suoni. Senza un file non suona niente.
 

@@ -24,3 +24,14 @@ it('un amico ha quello che ha scelto lui, altrimenti quello di questo telefono',
   // Un altro Francesco non sono io.
   expect(profiloOnline({ id: 'u3', nome: 'Francesco' }, [io, alessio], {}).locale).toBeUndefined();
 });
+
+it('maglia e sponsor di un amico arrivano fin qui, e i suoi vincono su quelli segnati su questo telefono', () => {
+  const sponsor = { marchio: 'fuorimuro', principale: 'leg-perso', altri: ['mollica', 'mezzanotte', 'tre-punte'] };
+  const maglia = { disegno: 'fiamme', secondo: '#17171A' };
+  const visto = leggiVisto({ versione: '1.6.2', colore: '#2F6BFF', maglia, sponsor });
+  const suoiQui = { ...sponsor, principale: 'il-triplo-uno' };
+  expect(profiloOnline({ id: 'u2', nome: 'Alessio' }, [io, { ...alessio, sponsor: suoiQui }], { u2: visto })).toMatchObject({ maglia, sponsor });
+  // Finché non si è visto valgono quelli di qui.
+  expect(profiloOnline({ id: 'u2', nome: 'Alessio' }, [io, { ...alessio, sponsor: suoiQui }], {}).sponsor).toEqual(suoiQui);
+  expect(leggiVisto({ sponsor: { ...sponsor, marchio: 'inventato' } })).toEqual({});
+});

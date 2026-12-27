@@ -1,7 +1,8 @@
 import { memo, useId } from 'react';
 import { StyleSheet } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
-import { colori, secondoPer } from './tema';
+import { magliaInScheda, type DatiMaglia } from './maglie';
+import { colori, secondoPer, testoSu } from './tema';
 import { disegni, type Disegno } from './disegni';
 
 export interface AspettoMaglia {
@@ -28,6 +29,13 @@ export const FondoMaglia = memo(function FondoMaglia({ colore, disegno, secondo,
     </Svg>
   );
 });
+
+/** Uno schermo pieno con la maglia di un giocatore: il disegno e il colore delle scritte. */
+export function vestito({ colore, maglia }: { colore: string; maglia?: DatiMaglia }) {
+  if (!maglia) return { testo: testoSu(colore), disegno: null };
+  const m = magliaInScheda(colore, maglia, true);
+  return { testo: m.testo, disegno: <FondoMaglia colore={m.colore} secondo={m.secondo} disegno={maglia.disegno} /> };
+}
 
 const SAGOMA = 'M34 8 L10 18 L-2 42 L16 50 L20 42 V96 H80 V42 L84 50 L102 42 L90 18 L66 8 Q50 22 34 8 Z';
 

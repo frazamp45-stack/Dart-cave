@@ -5,12 +5,12 @@ import type { AudioLocale, Partita } from '@dartcave/core';
 import { statisticheGiocatore, testaATesta, type StatisticheGiocatore } from '@dartcave/stats';
 import { Bottone } from '@/ui/Bottone';
 import { decimali, percentuale } from '@/ui/numeri';
-import { FondoMaglia } from '@/ui/Maglia';
-import { magliaInScheda, type DatiMaglia } from '@/ui/maglie';
+import { vestito } from '@/ui/Maglia';
+import type { DatiMaglia } from '@/ui/maglie';
 import type { Sponsor } from '@/sponsor';
 import { Cartellone } from '@/ui/Sponsor';
 import { Testo } from '@/ui/Testo';
-import { colori, contorno, raggio, spazi, suScuro, testoSu, tipografia } from '@/ui/tema';
+import { colori, contorno, raggio, spazi, suScuro, tipografia } from '@/ui/tema';
 import { ferma, suona, suonaInFila, type ImpostazioniSuoni } from '@/suoni';
 
 export interface GiocatorePrematch {
@@ -141,13 +141,6 @@ function useEntrata(ritardo = 0) {
     Animated.timing(v, { toValue: 1, duration: 450, delay: ritardo, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }).start();
   }, [v, ritardo]);
   return v;
-}
-
-/** Lo schermo pieno con la maglia del giocatore. */
-function vestito({ colore, maglia }: GiocatorePrematch) {
-  if (!maglia) return { testo: testoSu(colore), disegno: null };
-  const m = magliaInScheda(colore, maglia, true);
-  return { testo: m.testo, disegno: <FondoMaglia colore={m.colore} secondo={m.secondo} disegno={maglia.disegno} /> };
 }
 
 function Benvenuto({ giocatori }: { giocatori: GiocatorePrematch[] }) {
