@@ -8,7 +8,7 @@ import { Bottone } from '@/ui/Bottone';
 import { CardAzione } from '@/ui/Card';
 import { Testata } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
-import { bersaglio, colori, raggio, spazi, testoSu } from '@/ui/tema';
+import { bersaglio, colori, contorno, raggio, spazi, testoSu } from '@/ui/tema';
 
 export interface GiocatoreChiInizia {
   id: string;
@@ -84,7 +84,7 @@ export function ChiInizia({ giocatori, iniziaId, conBull = true, onScelta, onEsc
                 accessibilityRole="button"
                 aria-label={`INIZIA-${g.nome}`}
                 onPress={() => risultato(g.id, fase.modo)}
-                style={({ pressed }) => [stili.giocatore, { backgroundColor: g.colore, opacity: pressed ? 0.7 : 1 }]}
+                style={({ pressed }) => [stili.giocatore, { backgroundColor: g.colore, opacity: pressed ? 0.7 : 1 }, contorno(g.colore)]}
               >
                 <Testo variante="titolo" accessibilityRole="none" style={{ color: testoSu(g.colore) }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>
               </Pressable>
@@ -168,7 +168,7 @@ export function Moneta({ giocatori, deciso, onFine }: { giocatori: [GiocatoreChi
   const salto = v.interpolate({ inputRange: [0, totale * 0.45, totale], outputRange: [0, -200, 0], easing: Easing.inOut(Easing.quad) });
 
   const faccia = (g: GiocatoreChiInizia, op: Animated.AnimatedInterpolation<number>) => (
-    <Animated.View style={[stili.faccia, { backgroundColor: g.colore, opacity: op }]}>
+    <Animated.View style={[stili.faccia, { backgroundColor: g.colore, opacity: op }, contorno(g.colore)]}>
       <Testo variante="punteggio" style={{ color: testoSu(g.colore) }}>{g.nome.slice(0, 1).toUpperCase()}</Testo>
       <Testo variante="sottotitolo" style={{ color: testoSu(g.colore) }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>
     </Animated.View>
@@ -215,7 +215,7 @@ function Sorteggio({ giocatori, onFine }: { giocatori: GiocatoreChiInizia[]; onF
           key={g.id}
           style={[
             stili.giocatore,
-            k === attuale ? { backgroundColor: g.colore, transform: [{ scale: 1.03 }] } : { backgroundColor: colori.superficie, opacity: 0.6 },
+            k === attuale ? { backgroundColor: g.colore, transform: [{ scale: 1.03 }], ...contorno(g.colore) } : { backgroundColor: colori.superficie, opacity: 0.6 },
           ]}
         >
           <Testo variante="titolo" accessibilityRole="none" style={{ color: k === attuale ? testoSu(g.colore) : colori.testoTenue }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>

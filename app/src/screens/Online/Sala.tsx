@@ -1,33 +1,51 @@
-import { router } from 'expo-router';
+import type { Giocatore } from '@dartcave/core';
+import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Share, StyleSheet, View } from 'react-native';
 import { client, operazione, type Amico } from '@/online/client';
-import { fermaPresenze, seguiPresenze, usePresenze } from '@/online/presenza';
+import { fermaPresenze, presentaMio, seguiPresenze, usePresenze } from '@/online/presenza';
+import { riprendiProfilo, tieniNomeOnline, usaNomeDelProfilo } from '@/online/nome';
+import { useGruppo } from '@/online/useGruppo';
 import { useAzioni } from '@/online/useAzioni';
 import { useSincronizzazione } from '@/online/useSincronizzazione';
+import { allineamento, nomeOnline, soprannomeAccanto } from '@/profilo';
+import { elencoGiocatori } from '@/storage';
 import { Bottone, BottoneIcona, Collegamento, Fila } from '@/ui/Bottone';
 import { Campo } from '@/ui/Campo';
 import { Card, CardAzione } from '@/ui/Card';
 import { Linguette } from '@/ui/Linguette';
+import { Maglia } from '@/ui/Maglia';
 import { Scelta } from '@/ui/Scelta';
 import { Gruppo } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
-import { colori, spazi } from '@/ui/tema';
+import { colori, coloriGiocatori, spazi } from '@/ui/tema';
+import { useArchivio } from '@/ui/useArchivio';
 import { statoVersione, VERSIONE } from '@/versione';
 import { Archivio } from './Archivio';
 import { SezioneStatistiche } from '../Statistiche/Sezione';
 import { AzioneRivincita, SchedaStanza } from './SchedaStanza';
 
-const schede = ['Gioca', 'Statistiche', 'Profilo'] as const;
+const schede = ['Gioca', 'Statistiche', 'Amici'] as const;
 type Scheda = typeof schede[number];
 
-/** Tre schede: gli amici con cui giocare, i numeri di tutto il gruppo, e il profilo con inviti e account. */
+/** Tre schede: gli amici con cui giocare, i numeri di tutto il gruppo, e gli amici con inviti e account. Nome e colore stanno in Profilo. */
 export function Sala({ utente }: { utente: string }) {
   const { dati, live, errore, aggiorna } = useSincronizzazione('');
   const { attesa, avviso, segnala, esegui } = useAzioni(aggiorna);
   const [scheda, mostraScheda] = useState<Scheda>('Gioca');
   const [storico, mostraStorico] = useState(false);
+  const locale = useArchivio(elencoGiocatori);
+  const { controlla } = useGruppo(locale.aggiorna);
+  const io = locale.dati?.find((g) => g.mio);
   const elenco = dati?.amici;
+  // Un amico nuovo, o tolto, si vede subito tra i giocatori.
+  const gruppo = elenco?.filter((a) => a.accettata).map((a) => a.id).sort().join();
+  useEffect(() => {
+    if (gruppo !== undefined) void controlla(true);
+  }, [gruppo, controlla]);
+  useEffect(() => {
+    if (io) presentaMio(io);
+  }, [io]);
   useEffect(() => {
     if (elenco) seguiPresenze(utente, elenco);
   }, [utente, elenco]);
@@ -57,14 +75,11 @@ export function Sala({ utente }: { utente: string }) {
         </Testo>
         <Collegamento testo="Aggiorna" onPress={aggiorna} />
       </View>
-      {profilo && <Linguette opzioni={schede} valore={scheda} scegli={cambia} numeri={{ Profilo: richieste }} />}
+      {profilo && <Linguette opzioni={schede} valore={scheda} scegli={cambia} numeri={{ Amici: richieste }} />}
       {!!avviso && <Testo accessibilityRole="alert" colore="pericolo">{avviso}</Testo>}
       {errore && <Testo>Connessione interrotta. I dati potrebbero essere incompleti.</Testo>}
       {!dati && !errore && <ActivityIndicator color={colori.primarioVivo} />}
-      {dati && !profilo && <Card>
-        <Testo variante="sottotitolo">Profilo online</Testo>
-        <Nome testo="Crea profilo" occupato={occupato} esegui={esegui} />
-      </Card>}
+      {dati && locale.dati && <Collegamenti io={io} utente={utente} sulServer={profilo?.nome} occupato={occupato} esegui={esegui} fatto={async () => { await locale.aggiorna(); await controlla(true); }} />}
       {profilo && (storico ? (
         <Archivio utente={utente} chiudi={() => mostraStorico(false)}
           azioneRivincita={(fine) => <AzioneRivincita {...comune} fine={fine} attive={attive} />} />
@@ -72,12 +87,9 @@ export function Sala({ utente }: { utente: string }) {
         {attive.length > 0 && <Gruppo titolo="Sfide aperte">
           {attive.map((s) => <SchedaStanza key={s.id} {...comune} stanza={s} />)}
         </Gruppo>}
-        <ListaAmici {...comune} vaiAlProfilo={() => cambia('Profilo')} />
+        <ListaAmici {...comune} vaiAlProfilo={() => cambia('Amici')} />
         <CardAzione titolo="Storico" descrizione="Tutte le sfide giocate" icona="clock" onPress={() => mostraStorico(true)} />
       </> : <>
-        <Card>
-          <MioNome key={profilo.nome} nome={profilo.nome} occupato={occupato} esegui={esegui} />
-        </Card>
         <Card>
           <Testo variante="nota" colore="testoTenue">Il tuo codice amico · tieni premuto per copiarlo</Testo>
           <View style={stili.codice}>
@@ -89,7 +101,7 @@ export function Sala({ utente }: { utente: string }) {
         <Inviti {...comune} />
         {amici.some((a) => a.accettata) && <Gruppo titolo="I tuoi amici"><Rimozioni {...comune} /></Gruppo>}
       </>)}
-      {(!profilo || (scheda === 'Profilo' && !storico)) && (
+      {(!profilo || (scheda === 'Amici' && !storico)) && (
         <Bottone testo="Esci dall’account" variante="neutro" disabled={attesa} onPress={async () => {
           const { error } = await client!.auth.signOut({ scope: 'local' });
           if (error) segnala('Uscita non riuscita.');
@@ -107,29 +119,58 @@ type Comune = {
 
 const altro = (a: Amico, utente: string) => (a.da === utente ? a.a : a.da);
 
-function Nome({ iniziale = '', testo, occupato, esegui }: Pick<Comune, 'occupato' | 'esegui'> & { iniziale?: string; testo: string }) {
-  const [nome, rinomina] = useState(iniziale);
-  return <>
-    <Campo titolo="Nome visibile agli amici" value={nome} maxLength={28} autoCapitalize="words" autoCorrect={false} onChangeText={rinomina} />
-    <Bottone testo={testo} disabled={!nome.trim() || nome.trim() === iniziale || occupato}
-      onPress={() => esegui(() => operazione('dc_profilo', { nickname: nome.trim() }))} />
-  </>;
-}
+/**
+ * Il profilo online è quello del telefono. La prima volta si conferma, o si
+ * sceglie quale dei due nomi tenere; poi un nome cambiato in Profilo parte da solo.
+ */
+function Collegamenti({ io, utente, sulServer, occupato, esegui, fatto }: Pick<Comune, 'utente' | 'occupato' | 'esegui'> & {
+  io?: Giocatore; sulServer?: string; fatto: () => Promise<void>;
+}) {
+  const passo = !io ? undefined : sulServer === undefined ? 'crea' : allineamento(io, utente, sulServer);
+  useEffect(() => {
+    // Un nome cambiato in Profilo lo manda `sincronizza`; qui si collega solo chi ha già lo stesso nome.
+    if (io && passo === 'collega') tieniNomeOnline(io, sulServer!, utente).then(fatto, () => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [passo]);
 
-/** Il nome si legge; per cambiarlo si tocca la matita. */
-function MioNome({ nome, ...comune }: Pick<Comune, 'occupato' | 'esegui'> & { nome: string }) {
-  const [aperto, apri] = useState(false);
-  if (aperto) return <>
-    <Nome iniziale={nome} testo="Salva nome" {...comune} />
-    <Bottone variante="neutro" testo="Annulla" onPress={() => apri(false)} />
-  </>;
-  return <>
-    <Testo variante="nota" colore="testoTenue">Il tuo nome</Testo>
-    <View style={stili.codice}>
-      <Testo variante="titolo" accessibilityRole="none" style={{ flexShrink: 1 }}>{nome}</Testo>
-      <BottoneIcona icona="edit-2" etichetta="Cambia nome" onPress={() => apri(true)} />
+  const scegli = async (azione: () => Promise<void>) => { if (await esegui(azione)) await fatto(); };
+  if (!io && sulServer) return <Card>
+    <Testo variante="sottotitolo">Bentornato, {sulServer}</Testo>
+    <Testo>Il tuo profilo c’è già: lo riprendo qui senza rifarlo.</Testo>
+    <Bottone testo="Usa il mio profilo" icona="check" disabled={occupato} onPress={() => scegli(() => riprendiProfilo(utente))} />
+    <Link href="/profilo" asChild><Bottone testo="Scegli un altro giocatore" variante="neutro" /></Link>
+  </Card>;
+  if (!io) return <Card>
+    <Testo variante="sottotitolo">Prima dimmi chi sei</Testo>
+    <Testo>Il nome online è quello del tuo Profilo.</Testo>
+    <Link href="/profilo" asChild><Bottone testo="Apri Profilo" icona="user" /></Link>
+  </Card>;
+  if (passo !== 'crea' && passo !== 'chiedi') return null;
+
+  const nome = nomeOnline(io);
+  const usa = () => scegli(() => usaNomeDelProfilo(io, utente));
+  if (passo === 'chiedi') return <Card>
+    <Testo variante="sottotitolo">Un nome solo per tutto</Testo>
+    <Testo>In Profilo ti chiami {nome}, gli amici online ti conoscono come {sulServer}. Quale teniamo? Con il nome arrivano anche la maglia e gli sponsor.</Testo>
+    <Fila>
+      <Bottone testo={nome} variante="neutro" affiancato disabled={occupato} onPress={usa} />
+      <Bottone testo={sulServer!} variante="neutro" affiancato disabled={occupato} onPress={() => scegli(() => tieniNomeOnline(io, sulServer!, utente))} />
+    </Fila>
+    <Testo variante="nota" colore="testoTenue">Amici, sfide e statistiche restano. Puoi cambiarlo quando vuoi da Profilo.</Testo>
+  </Card>;
+  return <Card>
+    <Testo variante="sottotitolo">Il tuo profilo online</Testo>
+    <Testo variante="nota" colore="testoTenue">Preso dal tuo Profilo: gli amici ti vedranno così.</Testo>
+    <View style={stili.amico}>
+      <Maglia colore={io.colore ?? coloriGiocatori[0]} disegno={io.maglia?.disegno} secondo={io.maglia?.secondo} lato={72} />
+      <View style={{ flex: 1 }}>
+        <Testo variante="sottotitolo">{nome}</Testo>
+        {!!soprannomeAccanto(nome, io.soprannome) && <Testo variante="nota" colore="testoTenue">{io.soprannome}</Testo>}
+      </View>
     </View>
-  </>;
+    <Bottone testo="Va bene, crea il profilo" icona="check" disabled={occupato} onPress={usa} />
+    <Link href="/profilo" asChild><Bottone testo="Cambia qualcosa" variante="neutro" /></Link>
+  </Card>;
 }
 
 /** Gli amici accettati, prima chi ha l'app aperta, con versione e sfida. */
@@ -151,7 +192,7 @@ function ListaAmici({ utente, amici, occupato, esegui, vaiAlProfilo }: Comune & 
   return <Gruppo titolo="I tuoi amici">
     {accettati.map((a) => {
       const id = altro(a, utente);
-      const { online = false, versione } = presenze[id] ?? {};
+      const { online = false, versione, soprannome } = presenze[id] ?? {};
       const stato = statoVersione(versione);
       return (
         <Card key={a.id}>
@@ -159,6 +200,7 @@ function ListaAmici({ utente, amici, occupato, esegui, vaiAlProfilo }: Comune & 
             <View style={[stili.pallino, { backgroundColor: online ? colori.verde : colori.linea }]} />
             <View style={{ flex: 1 }}>
               <Testo variante="sottotitolo">{a.nome}</Testo>
+              {!!soprannomeAccanto(a.nome, soprannome) && <Testo variante="nota" colore="testoTenue">{soprannome}</Testo>}
               <Testo variante="nota" colore={online ? 'verde' : 'testoTenue'}>{online ? 'Online ora' : 'Non collegato'}</Testo>
               <Testo variante="nota" colore={stato.allarme ? 'pericolo' : 'testoTenue'}>{stato.testo}</Testo>
             </View>

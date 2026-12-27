@@ -13,6 +13,8 @@ interface Props {
   sotto?: string;
   onIndietro?: () => void;
   etichettaIndietro?: string;
+  /** Dove non c'è niente a cui tornare. */
+  senzaIndietro?: boolean;
   /** Tasto a destra del titolo, con la sola icona. */
   azione?: { icona: Icona; etichetta: string; onPress: () => void };
 }
@@ -20,15 +22,17 @@ interface Props {
 const indietro = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** La testata di tutte le schermate: freccia a sinistra, titolo al centro. */
-export function Testata({ titolo, sotto, onIndietro = indietro, etichettaIndietro = 'Indietro', azione }: Props) {
+export function Testata({ titolo, sotto, onIndietro = indietro, etichettaIndietro = 'Indietro', senzaIndietro, azione }: Props) {
   const margini = useSafeAreaInsets();
   return (
     <View style={{ backgroundColor: colori.sfondo, paddingTop: margini.top, paddingLeft: margini.left, paddingRight: margini.right }}>
       <View style={stili.riga}>
-        <Pressable accessibilityRole="button" accessibilityLabel={etichettaIndietro} onPress={onIndietro}
-          style={({ pressed }) => [stili.lato, pressed && { opacity: 0.5 }]}>
-          <Feather accessible={false} name="chevron-left" size={28} color={colori.testo} />
-        </Pressable>
+        {senzaIndietro ? <View style={stili.lato} /> : (
+          <Pressable accessibilityRole="button" accessibilityLabel={etichettaIndietro} onPress={onIndietro}
+            style={({ pressed }) => [stili.lato, pressed && { opacity: 0.5 }]}>
+            <Feather accessible={false} name="chevron-left" size={28} color={colori.testo} />
+          </Pressable>
+        )}
         <View style={stili.centro}>
           <Testo variante="titolo" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>{titolo}</Testo>
           {!!sotto && <Testo variante="nota" colore="testoTenue" numberOfLines={1} maxFontSizeMultiplier={1.2} style={stili.sotto}>{sotto}</Testo>}
@@ -53,17 +57,17 @@ export function Intestazione({ mostra = true, onIndietro, ...props }: Props & { 
   const premi = useRef({ indietro: onIndietro, azione: props.azione?.onPress });
   useLayoutEffect(() => { premi.current = { indietro: onIndietro, azione: props.azione?.onPress }; });
   const suIndietro = !!onIndietro;
-  const { titolo, sotto, etichettaIndietro } = props;
+  const { titolo, sotto, senzaIndietro, etichettaIndietro } = props;
   const { icona, etichetta } = props.azione ?? {};
   useLayoutEffect(() => {
     navigazione.setOptions({
       headerShown: mostra,
       header: () => (
-        <Testata titolo={titolo} sotto={sotto} etichettaIndietro={etichettaIndietro} onIndietro={suIndietro ? () => premi.current.indietro?.() : undefined}
+        <Testata titolo={titolo} sotto={sotto} senzaIndietro={senzaIndietro} etichettaIndietro={etichettaIndietro} onIndietro={suIndietro ? () => premi.current.indietro?.() : undefined}
           azione={icona && etichetta ? { icona, etichetta, onPress: () => premi.current.azione?.() } : undefined} />
       ),
     });
-  }, [navigazione, mostra, titolo, sotto, etichettaIndietro, suIndietro, icona, etichetta]);
+  }, [navigazione, mostra, titolo, sotto, senzaIndietro, etichettaIndietro, suIndietro, icona, etichetta]);
   useLayoutEffect(() => () => navigazione.setOptions({ headerShown: true, header: testataRotta }), [navigazione]);
   return null;
 }

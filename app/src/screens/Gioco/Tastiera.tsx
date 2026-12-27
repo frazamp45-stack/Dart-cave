@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { etichettaFreccetta, valoreFreccetta, type Freccetta, type Moltiplicatore, type Settore } from '@dartcave/core';
 import { TastoRilievo } from '@/ui/TastoRilievo';
 import { Testo } from '@/ui/Testo';
-import { colori, raggio, spazi, testoSu } from '@/ui/tema';
+import { colori, contorno, raggio, spazi, testoSu } from '@/ui/tema';
 
 export type Modo = 'totale' | 'freccette';
 
@@ -142,7 +142,7 @@ const ANELLO = { chiaro: 'verde', scuro: 'rosso' } as const;
 /** Scorciatoia sui doppi, con il colore di chi tira. */
 function MancatoTre({ quante, colore, onPress }: { quante: number; colore: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="MISS3" onPress={onPress} style={({ pressed }) => [stili.mancatoTre, { backgroundColor: colore }, pressed && { opacity: 0.7 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel="MISS3" onPress={onPress} style={({ pressed }) => [stili.mancatoTre, { backgroundColor: colore }, contorno(colore), pressed && { opacity: 0.7 }]}>
       <Testo variante="bottone" style={{ color: testoSu(colore) }} numberOfLines={1} maxFontSizeMultiplier={1.1}>Mancato ×{quante}</Testo>
     </Pressable>
   );

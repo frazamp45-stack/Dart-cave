@@ -20,7 +20,7 @@ export function SezioneStatistiche({ origine, utente }: { origine: Origine; uten
         <Testo variante="sottotitolo">Solo le tue sfide</Testo>
         <Testo colore="testoTenue">Quelle tra i tuoi amici compaiono quando il server viene aggiornato.</Testo>
       </Card>}
-      {dati && (dati.partite.some((p) => p.stato === 'finita') ? <Classifica dati={dati} origine={origine} io={online ? utente : undefined} /> : (
+      {dati && (dati.partite.some((p) => p.stato === 'finita') ? <Classifica dati={dati} origine={origine} /> : (
         <Card>
           <Testo variante="sottotitolo">Nessuna partita conclusa</Testo>
           <Testo colore="testoTenue">{online ? 'Finisci una sfida online per vedere la classifica del gruppo.' : 'Completa la prima partita per vedere le tue statistiche.'}</Testo>

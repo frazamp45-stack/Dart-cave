@@ -58,9 +58,10 @@ _Ultimo aggiornamento: 27 dicembre 2026_
 - **iPhone** [Build IPA/APK e aggiornamenti OTA](docs/BUILD-E-OTA.md).
 
 - **1.6.1** Correzione di un turno vecchio del leg e [copia di sicurezza](app/STATO.md#copia-di-sicurezza-claude) delle partite
+- **1.6.2** [Scheda Profilo](app/STATO.md#profilo-e-maglie-claude): un profilo solo per tutto, con la maglia che si vede in partita
 
 ### 🔨 In corso
-- 🤖 Prova della 1.6.1 sui telefoni
+- 🤖 Prova della 1.6.1 e della 1.6.2 sui telefoni
 
 ### 📋 Da fare
 Scaletta completa, con chi fa cosa: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).

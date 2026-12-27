@@ -8,7 +8,7 @@ export function haAudioPrematch(suoni: ImpostazioniSuoni | null, giocatori: { no
   return (
     DEL_PRESENTATORE.some((e) => !!suoni?.[e]) ||
     giocatori.some(({ nome, profilo }) => {
-      const voce = voceDi(suoni, nome, profilo?.voce);
+      const voce = voceDi(suoni, profilo?.nome ?? nome, profilo?.voce);
       return !!(profilo?.canzoneIngresso || voce.nome || voce.inizia);
     })
   );

@@ -5,11 +5,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { creaGemello, type Gemello } from '@/bot/gemello';
 import { LIVELLI, NOME_GEMELLO, PERSONAGGI, inFrase, nomeBreve, type LivelloBot, type Personaggio } from '@/bot/livelli';
 import { preparaControBot } from '@/bot/partita';
+import { useGruppo } from '@/online/useGruppo';
 import { elencoGiocatori, elencoPartite, salvaPartita } from '@/storage';
 import { Bottone, Collegamento } from '@/ui/Bottone';
 import { Card } from '@/ui/Card';
 import { FacciaBot } from '@/ui/FacciaBot';
 import { Scelta } from '@/ui/Scelta';
+import { SceltaGiocatore } from '@/ui/SceltaGiocatore';
 import { Gruppo, Schermata } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
 import { decimali, percentuale } from '@/ui/numeri';
@@ -26,8 +28,10 @@ async function leggi() {
 
 /** Allenamento: si sceglie chi gioca, il bot e il formato. */
 export default function SfidaBotSchermata() {
-  const { dati, stato } = useArchivio(leggi);
+  const { dati, stato, aggiorna } = useArchivio(leggi);
+  useGruppo(aggiorna);
   const [scelto, scegli] = useState('');
+  const [altri, mostraAltri] = useState(false);
   const [personaggio, cambiaPersonaggio] = useState<Personaggio>('turista');
   const [grado, cambiaGrado] = useState(1);
   const formato = useFormato();
@@ -35,7 +39,8 @@ export default function SfidaBotSchermata() {
   const [attesa, attendi] = useState(false);
   const avvio = useRef(false);
   const giocatori = dati?.giocatori ?? [];
-  const giocatore = giocatori.find((g) => g.id === scelto) ?? (giocatori.length === 1 ? giocatori[0] : undefined);
+  const io = giocatori.find((g) => g.mio);
+  const giocatore = giocatori.find((g) => g.id === scelto) ?? io ?? (giocatori.length === 1 ? giocatori[0] : undefined);
   const suoi = LIVELLI.filter((l) => l.dati.personaggio === personaggio);
   const livello = suoi.find((l) => l.dati.grado === grado);
   const gemello = useMemo(() => (dati && giocatore ? creaGemello(dati.partite, giocatore.id) : undefined), [dati, giocatore]);
@@ -64,11 +69,15 @@ export default function SfidaBotSchermata() {
     </>}>
       {stato}
       {dati && <View style={s.sezioni}>
-        {giocatori.length ? (
+        {io && !altri ? (
+          <Gruppo titolo="Chi gioca" azione={giocatori.length > 1 && <Collegamento testo="Cambia" onPress={() => mostraAltri(true)} />}>
+            <SceltaGiocatore nome={io.nome} soprannome={io.soprannome} colore={io.colore} maglia={io.maglia} posto={1} tu coda={null} disabled />
+          </Gruppo>
+        ) : giocatori.length ? (
           <Scelta titolo="Chi gioca" opzioni={giocatori.map((g) => g.id)} valore={giocatore?.id ?? ''} scegli={scegli}
             etichetta={(id) => giocatori.find((g) => g.id === id)!.nome} />
         ) : (
-          <Gruppo titolo="Chi gioca" azione={<Link href="/giocatori" asChild><Collegamento testo="Crea un giocatore" /></Link>}>
+          <Gruppo titolo="Chi gioca" azione={<Link href="/profilo" asChild><Collegamento testo="Crea un giocatore" /></Link>}>
             <Testo variante="nota" colore="testoTenue">Serve almeno un profilo per giocare.</Testo>
           </Gruppo>
         )}

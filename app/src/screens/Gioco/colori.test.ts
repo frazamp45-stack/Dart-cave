@@ -10,6 +10,10 @@ describe('assegnaColori', () => {
   it('usa il colore del profilo', () => {
     expect(assegnaColori(['#FF0000', undefined], T)).toEqual(['#FF0000', '#A']);
   });
+  it('lo stesso colore resta a chi usa il telefono', () => {
+    expect(assegnaColori(['#B', '#b'], T, 1)).toEqual(['#A', '#b']);
+    expect(assegnaColori(['#B', undefined], T, 1)).toEqual(['#B', '#A']);
+  });
   it('evita i doppioni', () => {
     expect(assegnaColori(['#B', '#b'], T)).toEqual(['#B', '#A']);
     expect(assegnaColori([undefined, '#A'], T)).toEqual(['#B', '#A']);

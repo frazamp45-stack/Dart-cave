@@ -33,7 +33,7 @@ export default function StatisticheGiocatore() {
 
   return (
     <Schermata>
-      <Intestazione titolo={dati?.nomi.get(id) ?? 'Statistiche'} sotto={origine === 'online' ? 'Sfide online' : 'Partite sul telefono'} />
+      <Intestazione titolo={dati && id === dati.io ? 'Le mie statistiche' : dati?.nomi.get(id) ?? 'Statistiche'} sotto={origine === 'online' ? 'Sfide online' : 'Partite sul telefono'} />
       {stato}
       {dati && <>
         <Fila>
@@ -45,7 +45,7 @@ export default function StatisticheGiocatore() {
             etichetta={(v) => (v === 'bot' ? 'Contro i bot' : 'Sfide vere')} />
         </Fila>}
         {partite.length
-          ? <Prestazioni partite={partite} id={id} filtro={filtro} unMese={periodo.includes('-')} origine={origine} io={origine === 'online' ? utente : undefined} />
+          ? <Prestazioni partite={partite} id={id} filtro={filtro} unMese={periodo.includes('-')} origine={origine} io={dati.io} />
           : <Card>
             <Testo variante="sottotitolo">Nessuna partita</Testo>
             <Testo colore="testoTenue">Con questi filtri non c’è niente da contare. Cambia periodo o punteggio.</Testo>

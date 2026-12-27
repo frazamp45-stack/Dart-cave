@@ -21,6 +21,8 @@ import { Card } from '@/ui/Card';
 import { Pallino, SceltaGiocatore } from '@/ui/SceltaGiocatore';
 import { Gruppo, Schermata } from '@/ui/Schermata';
 import { Intestazione } from '@/ui/Testata';
+import { sponsorValidi } from '@/sponsor';
+import { magliaValida } from '@/ui/maglie';
 import { Testo } from '@/ui/Testo';
 import { colori, coloriGiocatori, spazi } from '@/ui/tema';
 import { Prematch } from '../Gioco/Prematch';
@@ -156,7 +158,7 @@ export default function SuoniSchermata() {
     const inGara = sfidanti.map((c) => {
       const { nome, profilo } = nomi.find((x) => x.chiave === c)!;
       const voce = voceDi(suoni, nome, profilo?.voce);
-      return { id: profilo?.id ?? c, nome, soprannome: profilo?.soprannome, colore: coloreNome(c), canzone: profilo?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
+      return { id: profilo?.id ?? c, nome, soprannome: profilo?.soprannome, colore: coloreNome(c), maglia: magliaValida(profilo?.maglia), sponsor: sponsorValidi(profilo?.sponsor), canzone: profilo?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
     });
     return (
       <View style={stili.schermo}>
@@ -180,7 +182,7 @@ export default function SuoniSchermata() {
           {nomi.map(({ chiave, nome, profilo }) => {
             const scelto = sfidanti.includes(chiave);
             return (
-              <SceltaGiocatore key={chiave} nome={nome} soprannome={profilo?.soprannome} colore={coloreNome(chiave)} posto={sfidanti.indexOf(chiave) + 1}
+              <SceltaGiocatore key={chiave} nome={nome} soprannome={profilo?.soprannome} colore={coloreNome(chiave)} maglia={profilo?.maglia} posto={sfidanti.indexOf(chiave) + 1}
                 accessibilityRole="checkbox" accessibilityLabel={`Sfidante ${nome}`} accessibilityState={{ checked: scelto }}
                 onPress={() => setSfidanti((l) => (scelto ? l.filter((x) => x !== chiave) : [...l, chiave]))} />
             );

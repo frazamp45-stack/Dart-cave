@@ -21,6 +21,7 @@ import { inFrase } from '@/bot/livelli';
 import { nomeAlTavolo } from '@/bot/partita';
 import { Bottone } from '@/ui/Bottone';
 import { Intestazione } from '@/ui/Testata';
+import type { DatiMaglia } from '@/ui/maglie';
 import { Testo } from '@/ui/Testo';
 import { colori, misure, raggio, spazi, suScuro, tipografia } from '@/ui/tema';
 import { Avviso, type DatiAvviso } from './Avviso';
@@ -33,6 +34,8 @@ import { StoricoTurni } from './StoricoTurni';
 import { Tastiera, type Modo } from './Tastiera';
 import { TurniDelLeg } from './TurniDelLeg';
 import { turnoCompleto } from './turnoCompleto';
+import type { Sponsor } from '@/sponsor';
+import { soprannomeAccanto } from '@/profilo';
 import { Vittoria, type DatiVittoria } from './Vittoria';
 
 /** Dopo un turno i tocchi si ignorano per un attimo: un doppio tocco non deve segnare all'avversario. */
@@ -41,6 +44,10 @@ const PAUSA_DOPO_TURNO_MS = 400;
 interface Props {
   partita: Partita;
   coloreDi: (giocatoreId: string) => string;
+  magliaDi?: (giocatoreId: string) => DatiMaglia | undefined;
+  /** Soprannome e sponsor, per la festa di chi vince. */
+  soprannomeDi?: (giocatoreId: string) => string | undefined;
+  sponsorDi?: (giocatoreId: string) => Sponsor | undefined;
   /** Le freccette del turno a metà, di chi sta tirando. Le tiene chi usa il tavolo, che può salvarle. */
   freccette: Freccetta[];
   onFreccette: (f: Freccetta[]) => void;
@@ -72,7 +79,7 @@ interface Props {
  * turno nuovo, di chiunque sia: così online si vedono anche i tiri dell'altro.
  */
 export function Tavolo(props: Props) {
-  const { partita, coloreDi, freccette, onFreccette, onTurno, onAnnullaTurno, onCorretta, onFinita, onEsci, mostraIntestazione = true, mioId, attesa, conferma = false, bloccato, nota } = props;
+  const { partita, coloreDi, magliaDi, soprannomeDi, sponsorDi, freccette, onFreccette, onTurno, onAnnullaTurno, onCorretta, onFinita, onEsci, mostraIntestazione = true, mioId, attesa, conferma = false, bloccato, nota } = props;
   const [modo, setModo] = useState<Modo>('freccette');
   const [valore, setValore] = useState('');
   const [domanda, setDomanda] = useState<{ prima: number; punteggio: number; minimo: 1 | 2 | 3 } | null>(null);
@@ -134,6 +141,7 @@ export function Tavolo(props: Props) {
       id: g.id,
       nome: nomeAlTavolo(g),
       colore: coloreDi(g.id),
+      maglia: magliaDi?.(g.id),
       punteggio: p,
       media: mediaTreFreccette(turni.filter((t) => t.giocatoreId === g.id)),
       ultimo: ultimo ? (ultimo.bust ? 'Bust' : String(ultimo.punteggio)) : undefined,
@@ -188,6 +196,10 @@ export function Tavolo(props: Props) {
       setVittoria({
         nome: nomeAlTavolo(vince),
         colore: coloreDi(vince.id),
+        maglia: magliaDi?.(vince.id),
+        soprannome: soprannomeAccanto(vince.nome, soprannomeDi?.(vince.id)),
+        sponsor: sponsorDi?.(vince.id),
+        aSchermoPieno: !vince.bot,
         dettaglio: `${risultatoFinale(partita, vince.id)} · Chiusura ${nuovo.punteggio}`,
         chiusura: livello ? undefined : { punteggio: nuovo.punteggio, freccette: nuovo.freccette, numeroFreccette: nuovo.freccetteLanciate },
       });

@@ -6,12 +6,12 @@ import { Card } from '@/ui/Card';
 import { decimali, percentuale } from '@/ui/numeri';
 import { Testo } from '@/ui/Testo';
 import { colori, spazi, suScuro } from '@/ui/tema';
-import { useColoriPartita } from '../Gioco/useColoriPartita';
+import { useAspettoPartita } from '../Gioco/useColoriPartita';
 
 /** Vincitore e tabella delle statistiche, uguali per le partite locali e online. */
 export function Riepilogo({ partita }: { partita: Partita }) {
   const riepilogo = riepilogoPartita(partita);
-  const coloreDi = useColoriPartita(partita);
+  const { coloreDi, soprannomeDi } = useAspettoPartita(partita);
   const vincitore = partita.giocatori.find((g) => g.id === partita.vincitoreId);
   const conSet = partita.impostazioni.setPerPartita > 1;
   const righe: { nome: string; valore: (r: (typeof riepilogo)[number]) => string }[] = [
@@ -35,16 +35,20 @@ export function Riepilogo({ partita }: { partita: Partita }) {
         <Testo variante="enorme" numberOfLines={1} adjustsFontSizeToFit style={vincitore && { color: suScuro(coloreDi(vincitore.id)) }}>
           {vincitore?.nome ?? 'Abbandonata'}
         </Testo>
+        {vincitore && !!soprannomeDi(vincitore.id) && <Testo variante="sottotitolo" numberOfLines={1}>«{soprannomeDi(vincitore.id)}»</Testo>}
         {finitaPerResa(partita) && <Testo variante="nota" colore="testoTenue">Per resa: contano solo i tiri già fatti</Testo>}
       </View>
 
       <Card style={stili.tabella}>
-        <View style={stili.riga}>
+        <View style={[stili.riga, stili.nomi]}>
           {!tanti && <View style={stili.nomeRiga} />}
           {partita.giocatori.map((g) => (
-            <Testo key={g.id} variante={partita.giocatori.length > 2 ? 'etichetta' : 'sottotitolo'} style={[stili.cella, { color: suScuro(coloreDi(g.id)) }]} numberOfLines={1} adjustsFontSizeToFit>
-              {nomeAlTavolo(g)}
-            </Testo>
+            <View key={g.id} style={stili.colonna}>
+              <Testo variante={partita.giocatori.length > 2 ? 'etichetta' : 'sottotitolo'} style={[stili.aDestra, { color: suScuro(coloreDi(g.id)) }]} numberOfLines={1} adjustsFontSizeToFit>
+                {nomeAlTavolo(g)}
+              </Testo>
+              {!!soprannomeDi(g.id) && <Testo variante="nota" colore="testoTenue" style={stili.aDestra} numberOfLines={1} adjustsFontSizeToFit>{soprannomeDi(g.id)}</Testo>}
+            </View>
           ))}
         </View>
         {righe.map((r) => (
@@ -69,6 +73,9 @@ const stili = StyleSheet.create({
   tabella: { gap: 0, paddingVertical: spazi.s },
   bordo: { borderTopWidth: 1, borderTopColor: colori.linea, paddingVertical: spazi.xs },
   riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.s, minHeight: 32 },
+  nomi: { alignItems: 'flex-start' },
+  colonna: { flex: 1 },
+  aDestra: { textAlign: 'right' },
   cella: { flex: 1, textAlign: 'right' },
   nomeRiga: { flex: 1.7 },
 });

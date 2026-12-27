@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { Testo } from '@/ui/Testo';
-import { raggio, spazi, testoSu } from '@/ui/tema';
+import { contorno, raggio, spazi, testoSu } from '@/ui/tema';
 
 export interface DatiAvviso {
   titolo: string;
@@ -23,7 +23,7 @@ export function Avviso({ titolo, testo, colore, onFine }: DatiAvviso & { onFine:
   const inchiostro = testoSu(colore);
   return (
     <View style={stili.schermo} pointerEvents="none">
-      <Animated.View style={[stili.scheda, { backgroundColor: colore, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }]}>
+      <Animated.View style={[stili.scheda, contorno(colore), { backgroundColor: colore, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }]}>
         <Testo variante="enorme" style={[stili.centro, { color: inchiostro }]} numberOfLines={1} adjustsFontSizeToFit accessibilityRole="alert">
           {titolo}
         </Testo>

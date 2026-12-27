@@ -55,14 +55,14 @@ Oggi il turno online si scrive in un campo di testo, solo come totale, e inizia 
 | 3.1 | 🤖 ✅ codice, 🧑‍💻 ripubblica la funzione | Il server accetta le freccette una per una, oltre al totale. **Prima PR della tappa: fissa il formato** | test su chiusura, sballo e turno non valido |
 | 3.2 | 🤖 ✅ codice, 🧑‍💻 ripubblica la funzione | Il server registra chi inizia (bull, moneta o scelta) | i due telefoni vedono lo stesso risultato |
 | 3.3 | 🤖 ✅ codice, 🧑‍💻 ripubblica la funzione | Correzione dell'ultimo turno online | si annulla il proprio turno finché l'altro non ha tirato |
-| 3.4 | 🧑‍💻 | Colore e soprannome nel profilo online | l'avversario li vede |
+| 3.4 | 🧑‍💻 | Eseguire lo script dei profili condivisi: nome, colore, maglia, sponsor e soprannome sull'account ([guida](../online/STATO.md#da-pubblicare-sul-server-per-la-160-e-la-162)). L'app della 1.6.2 è già pronta | l'avversario li vede, anche su un telefono nuovo |
 | 3.5 | 🤖 ✅ | Schermata di gioco usata anche nelle sfide online: tastiera, colori, chiusure suggerite. Parte dal totale, poi usa la 3.1 | sostituisce il campo di testo |
 | 3.6 | 🤖 ✅ | Animazioni e suoni online, anche per i tiri dell'avversario | un 180 si vede su tutti e due i telefoni |
 | 3.7 | 🤖 ✅ | Chi tira per primo online (il prematch c'è già, ognuno sul suo telefono). Dopo la 3.2 e la 3.4 | parte insieme sui due telefoni e si può saltare |
 | 3.8 | 🤖 ✅ | Fine partita uguale a quella locale, con la rivincita che c'è già | stesse statistiche in locale e online |
 | 3.9 | 🤖 ✅ | Schermata online in due schede: amici online da una parte, profilo e inviti dall'altra | si sfida un amico senza passare dalle impostazioni |
 
-**Alessio:** 3.1, 3.5, 3.6, 3.8 e 3.9 sono nella versione 1.1.0. Sul server resta da ripubblicare la funzione `partita` ([guida](../online/STATO.md)), poi la 3.4. Per la 1.6.0 c'è anche uno script SQL: [cosa fare](../online/STATO.md#da-pubblicare-sul-server-per-la-160).
+**Alessio:** 3.1, 3.5, 3.6, 3.8 e 3.9 sono nella versione 1.1.0. Sul server resta da ripubblicare la funzione `partita` ([guida](../online/STATO.md)), insieme a due script SQL, 1.6.0 e profili (3.4): [cosa fare, in un passaggio solo](../online/STATO.md#da-pubblicare-sul-server-per-la-160-e-la-162).
 
 Queste modifiche escono insieme alle correzioni della PR 30 in un aggiornamento solo. Fino ad allora non si uniscono altre modifiche all'app su `main`, perché ogni unione viene pubblicata da sola quando c'è `EXPO_TOKEN`.
 
@@ -70,7 +70,7 @@ Queste modifiche escono insieme alle correzioni della PR 30 in un aggiornamento 
 
 | # | Chi | Compito | Fatto quando |
 |---|---|---|---|
-| 4.1 | 🧑‍💻 | Collegare il giocatore locale all'account online | un solo profilo per persona |
+| 4.1 | 🤖 ✅ | Collegare il giocatore locale all'account online (1.6.2, scheda Profilo) | un solo profilo per persona |
 | 4.2 | 🤖 | Calcoli che uniscono partite locali e online senza contarle due volte. Dopo la 4.1 | test con partite miste |
 | 4.3 | 🤖 ✅ | Percentuale per ogni doppio, doppio del cuore e doppio maledetto | `statisticheSimpatiche` in `stats/`, con test |
 | 4.4 | 🤖 ✅ | Statistiche dei tornei e statistiche simpatiche (F3): [elenco](#statistiche-da-mostrare) | `statisticheTorneo` e `statisticheSimpatiche` in `stats/`, con test |

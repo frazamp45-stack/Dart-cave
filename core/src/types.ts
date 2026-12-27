@@ -22,6 +22,10 @@ export interface Giocatore {
   creatoIl: DataISO;
   /** Colore per riconoscerlo nelle schermate, es. "#E53935". */
   colore?: string;
+  /** Il disegno della sua maglia, nel secondo colore sopra il primo. Se manca, tinta unita. */
+  maglia?: { disegno: string; secondo: string };
+  /** Gli sponsor inventati, sorteggiati una volta sola. Sono le chiavi di `app/src/sponsor.ts`. */
+  sponsor?: { marchio: string; principale: string; altri: string[] };
   /** Soprannome mostrato nel prematch, es. "The Queen of the Cave". */
   soprannome?: string;
   /**
@@ -35,6 +39,26 @@ export interface Giocatore {
     nome?: AudioLocale;
     /** «Inizia Francesco!». */
     inizia?: AudioLocale;
+  };
+  /**
+   * Un amico con l'account online: nome, colori, maglia e sponsor li decide lui
+   * e arrivano dal server. Chi non ce l'ha si modifica su questo telefono.
+   */
+  amico?: { utente: string; colSoprannome?: boolean };
+  /** C'è solo nel giocatore di chi usa questo telefono: uno al massimo. */
+  mio?: ProfiloPersonale;
+}
+
+/** Le scelte di chi usa il telefono, in più rispetto agli altri giocatori. */
+export interface ProfiloPersonale {
+  /** In partita e online compare il soprannome al posto del nome. */
+  colSoprannome?: boolean;
+  /** L'account online collegato e l'ultimo nome mandato al server. */
+  online?: {
+    utente: string;
+    nome: string;
+    /** Com'era il Profilo l'ultima volta che telefono e server erano uguali. */
+    aspetto?: string;
   };
 }
 

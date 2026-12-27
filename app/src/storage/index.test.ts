@@ -43,7 +43,8 @@ afterEach(() => {
   unlinkSync(file);
 });
 
-const fra: Giocatore = { id: randomUUID(), nome: "D'Amico", creatoIl: '2026-01-01T10:00:00Z' };
+const sponsor = { marchio: 'fuorimuro', principale: 'leg-perso', altri: ['mollica', 'mezzanotte', 'tre-punte'] };
+const fra: Giocatore = { sponsor, id: randomUUID(), nome: "D'Amico", creatoIl: '2026-01-01T10:00:00Z' };
 const partita: Partita = {
   id: randomUUID(), versioneFormato: 1, creataIl: '2026-01-02T10:00:00Z',
   stato: 'in_corso', origine: 'locale',
@@ -127,6 +128,29 @@ it('recupera da una copia senza toccare quello che c\'è già', async () => {
   expect(await s.elencoPartite()).toHaveLength(2);
 });
 
+it('chi usa il telefono è uno solo, sta in cima e si porta dietro l’account', async () => {
+  const s = await import('./index');
+  const anna: Giocatore = { ...fra, id: randomUUID(), nome: 'Anna' };
+  await s.salvaGiocatore(fra);
+  await s.salvaGiocatore(anna);
+  expect(await s.mioGiocatore()).toBeUndefined();
+  const online = { utente: 'u', nome: fra.nome };
+  await s.scegliMio({ ...fra, mio: { online } });
+  expect((await s.elencoGiocatori()).map((g) => g.id)).toEqual([fra.id, anna.id]);
+  await s.scegliMio(anna);
+  expect(await s.elencoGiocatori()).toEqual([{ ...anna, mio: { online } }, fra]);
+});
+
+it('una copia riporta chi sono solo se qui non l’ho ancora detto', async () => {
+  const s = await import('./index');
+  const mia: Giocatore = { ...fra, mio: {} };
+  const altra: Giocatore = { ...fra, id: randomUUID(), nome: 'Zeno', mio: {} };
+  await s.recupera([mia], []);
+  expect((await s.mioGiocatore())?.id).toBe(fra.id);
+  await s.recupera([altra], []);
+  expect((await s.elencoGiocatori()).filter((g) => g.mio).map((g) => g.id)).toEqual([fra.id]);
+});
+
 it('propaga gli errori senza bloccare la coda o perdere dati', async () => {
   const s = await import('./index');
   await s.salvaPartita(partita);
@@ -144,4 +168,43 @@ it('rifiuta uno schema futuro senza sovrascriverlo', async () => {
   await expect(s.elencoPartite()).rejects.toThrow('non supportata');
   sqlite = new DatabaseSync(file);
   expect(sqlite.prepare('PRAGMA user_version').get()?.user_version).toBe(99);
+});
+
+it('gli sponsor si sorteggiano una volta sola, anche per chi c’era già', async () => {
+  const s = await import('./index');
+  const { sponsor: _sponsor, ...senza } = fra;
+  await s.salvaGiocatore(senza);
+  await s.salvaGiocatore({ ...senza, id: randomUUID(), nome: 'Anna' });
+  const [prima, insieme] = await Promise.all([s.elencoGiocatori(), s.elencoGiocatori()]);
+  expect(insieme).toEqual(prima);
+  expect(prima[0].sponsor!.principale).not.toBe(prima[1].sponsor!.principale);
+  sqlite.close();
+  vi.resetModules();
+  expect(await (await import('./index')).elencoGiocatori()).toEqual(prima);
+});
+
+it('unisce due giocatori che sono la stessa persona, senza perdere partite', async () => {
+  const { salvaGiocatore, salvaPartita, unisciGiocatori, elencoGiocatori, elencoPartite } = await import('./index');
+  const amico: Giocatore = { ...fra, id: randomUUID(), nome: 'Fra', amico: { utente: 'u' } };
+  await salvaGiocatore({ ...fra, canzoneIngresso: { nome: 'x', uri: 'y' } });
+  await salvaGiocatore(amico);
+  await salvaPartita(partita);
+  await unisciGiocatori(fra.id, amico.id);
+  expect(await elencoGiocatori()).toEqual([{ ...amico, canzoneIngresso: { nome: 'x', uri: 'y' }, voce: {} }]);
+  const [p] = await elencoPartite();
+  expect(p.giocatori[0].id).toBe(amico.id);
+  expect(p.set[0].legs[0]).toMatchObject({ iniziaGiocatoreId: amico.id, turni: [{ giocatoreId: amico.id }] });
+  expect(JSON.stringify(p)).not.toContain(fra.id);
+});
+
+it('non unisce due che si sono sfidati', async () => {
+  const { salvaGiocatore, salvaPartita, unisciGiocatori, elencoGiocatori, elencoPartite } = await import('./index');
+  const altro: Giocatore = { ...fra, id: randomUUID(), nome: 'Fra' };
+  const sfida = { ...partita, giocatori: [...partita.giocatori, { id: altro.id, nome: altro.nome }] };
+  await salvaGiocatore(fra);
+  await salvaGiocatore(altro);
+  await salvaPartita(sfida);
+  await expect(unisciGiocatori(fra.id, altro.id)).rejects.toThrow('uno contro l’altro');
+  expect(await elencoGiocatori()).toHaveLength(2);
+  expect(await elencoPartite()).toEqual([sfida]);
 });
