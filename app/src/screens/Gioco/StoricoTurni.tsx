@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ComponentRef } from 'react';
-import { Animated, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { Leg, Turno } from '@dartcave/core';
 import { Testo } from '@/ui/Testo';
 import { colori, raggio, spazi } from '@/ui/tema';
@@ -14,19 +14,26 @@ interface Props {
   /** Come può chiudere chi sta tirando, es. «T20 D16». */
   chiusura?: string;
   /** Come i tasti di cui prende il posto, così le schede non cambiano misura a ogni turno. */
-  massima: number;
+  massima?: number;
+  /** Toccando un turno si corregge. Riceve la sua posizione in `leg.turni`. */
+  onTurno?: (indice: number) => void;
+  /** I turni che non si possono toccare, es. quelli di un bot. */
+  fissi?: string[];
 }
 
-/** I turni del leg, mentre tira l'avversario: punti segnati, rimanente e puntini per chi deve ancora tirare. */
-export function StoricoTurni({ leg, giocatori, attivoId, chiusura, massima }: Props) {
+/** I turni del leg, mentre tira l'avversario o per correggerne uno: punti segnati, rimanente e puntini per chi deve ancora tirare. */
+export function StoricoTurni({ leg, giocatori, attivoId, chiusura, massima, onTurno, fissi = [] }: Props) {
   const elenco = useRef<ComponentRef<typeof ScrollView>>(null);
   const attivo = giocatori.find((g) => g.id === attivoId);
   const giri = turniDelLeg(leg, giocatori.map((g) => g.id));
+  // In più di due il numero del turno sta a sinistra una volta sola, e il rimanente sotto i punti.
+  const tanti = giocatori.length > 2;
+  const conNumero = (i: number) => (tanti ? i === 0 : i > 0);
   return (
     <View style={[stili.scheda, { maxHeight: massima }]}>
       <View style={stili.riga}>
         {giocatori.map((g, i) => [
-          i > 0 && <Testo key={'n' + g.id} variante="etichetta" colore="testoTenue" style={stili.numero}>Turno</Testo>,
+          conNumero(i) && <Testo key={'n' + g.id} variante="etichetta" colore="testoTenue" style={stili.numero}>Turno</Testo>,
           <Testo key={g.id} variante="etichetta" numberOfLines={1} style={[stili.colonna, stili.centro, { color: g.colore }]}>{g.nome}</Testo>,
         ])}
       </View>
@@ -36,8 +43,9 @@ export function StoricoTurni({ leg, giocatori, attivoId, chiusura, massima }: Pr
         {giri.map((giro, r) => (
           <View key={giro.numero} style={[stili.riga, stili.giro, r === giri.length - 1 && stili.corrente]}>
             {giocatori.map((g, i) => [
-              i > 0 && <Testo key={'n' + g.id} variante="etichetta" colore="testoTenue" style={stili.numero}>{giro.numero}</Testo>,
-              <Cella key={g.id} nome={g.nome} colore={g.colore} turno={giro.turni[i]} tira={g.id === attivoId} />,
+              conNumero(i) && <Testo key={'n' + g.id} variante="etichetta" colore="testoTenue" style={stili.numero}>{giro.numero}</Testo>,
+              <Cella key={g.id} nome={g.nome} colore={g.colore} turno={giro.turni[i]} tira={g.id === attivoId} inPiedi={tanti}
+                onPress={onTurno && giro.turni[i] !== 'attesa' && !fissi.includes(g.id) ? () => onTurno(leg.turni.indexOf(giro.turni[i] as Turno)) : undefined} />,
             ])}
           </View>
         ))}
@@ -52,18 +60,26 @@ export function StoricoTurni({ leg, giocatori, attivoId, chiusura, massima }: Pr
   );
 }
 
-function Cella({ nome, colore, turno, tira }: { nome: string; colore: string; turno: Turno | 'attesa'; tira: boolean }) {
+function Cella({ nome, colore, turno, tira, inPiedi, onPress }: { nome: string; colore: string; turno: Turno | 'attesa'; tira: boolean; inPiedi: boolean; onPress?: () => void }) {
   if (turno === 'attesa') return (
     <View style={[stili.colonna, stili.cella]} accessible accessibilityLabel={tira ? `${nome} sta tirando` : `${nome} deve ancora tirare`}>
       <Puntini colore={tira ? colore : colori.testoTenue} vivi={tira} />
     </View>
   );
   const resta = turno.bust ? turno.rimanentePrima : turno.rimanentePrima - turno.punteggio;
-  return (
-    <View style={[stili.colonna, stili.cella]} accessible accessibilityLabel={`${nome}: ${turno.bust ? 'bust' : turno.punteggio}, resta ${resta}`}>
+  const etichetta = `${nome}: ${turno.bust ? 'bust' : turno.punteggio}, resta ${resta}`;
+  const dentro = (
+    <View style={[stili.cella, inPiedi && stili.inPiedi]}>
       <Testo variante="titolo" accessibilityRole="none" colore={turno.bust ? 'pericolo' : 'testo'} maxFontSizeMultiplier={1.15}>{turno.bust ? 'Bust' : turno.punteggio}</Testo>
       <Testo variante="nota" colore="testoTenue" maxFontSizeMultiplier={1.15}>{resta}</Testo>
     </View>
+  );
+  if (!onPress) return <View style={stili.colonna} accessible accessibilityLabel={etichetta}>{dentro}</View>;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={etichetta} accessibilityHint="Corregge questo turno" onPress={onPress}
+      style={({ pressed }) => [stili.colonna, stili.toccabile, pressed && { opacity: 0.6 }]}>
+      {dentro}
+    </Pressable>
   );
 }
 
@@ -94,6 +110,8 @@ const stili = StyleSheet.create({
   corrente: { backgroundColor: colori.superficieAlta, borderRadius: raggio.icona },
   colonna: { flex: 1 },
   cella: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: spazi.s },
+  inPiedi: { flexDirection: 'column', alignItems: 'center', gap: 0 },
+  toccabile: { minHeight: 48, justifyContent: 'center', marginHorizontal: 2, paddingVertical: spazi.xs, backgroundColor: colori.superficieAlta, borderRadius: raggio.icona },
   centro: { textAlign: 'center' },
   numero: { width: 48, textAlign: 'center' },
   chiusura: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, borderWidth: 2, borderRadius: raggio.icona, paddingHorizontal: spazi.sm, paddingVertical: spazi.xs },

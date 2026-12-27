@@ -40,6 +40,7 @@ export default function Layout() {
         <Stack.Screen name="storico" options={{ title: 'Storico' }} />
         <Stack.Screen name="statistiche" options={{ title: 'Statistiche' }} />
         <Stack.Screen name="statistiche-giocatore" options={{ title: 'Statistiche' }} />
+        <Stack.Screen name="copie" options={{ title: 'Copia di sicurezza' }} />
         <Stack.Screen name="aggiornamenti" options={{ title: 'Aggiornamenti' }} />
         <Stack.Screen name="online" options={{ title: 'Online' }} />
         <Stack.Screen name="online-partita" options={{ title: 'Partita' }} />

@@ -22,7 +22,7 @@ import { nomeAlTavolo } from '@/bot/partita';
 import { Bottone } from '@/ui/Bottone';
 import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
-import { colori, raggio, spazi, suScuro, tipografia } from '@/ui/tema';
+import { colori, misure, raggio, spazi, suScuro, tipografia } from '@/ui/tema';
 import { Avviso, type DatiAvviso } from './Avviso';
 import { DettaglioPartita } from './DettaglioPartita';
 import { DomandaChiusura, type RispostaChiusura } from './DomandaChiusura';
@@ -31,6 +31,7 @@ import { DURATE, Festa, livelloFesta, type LivelloFesta } from './Festa';
 import { SchedeGiocatori, type DatiScheda, type Densita } from './SchedeGiocatori';
 import { StoricoTurni } from './StoricoTurni';
 import { Tastiera, type Modo } from './Tastiera';
+import { TurniDelLeg } from './TurniDelLeg';
 import { turnoCompleto } from './turnoCompleto';
 import { Vittoria, type DatiVittoria } from './Vittoria';
 
@@ -47,6 +48,8 @@ interface Props {
   onTurno: (input: InputTurno, nuova: Partita) => void;
   /** Toglie l'ultimo turno. Se manca si possono togliere solo le freccette del turno a metà. */
   onAnnullaTurno?: (modo: Modo) => void;
+  /** Un turno vecchio del leg è stato corretto. Se manca, i turni vecchi non si correggono (online li tiene il server). */
+  onCorretta?: (nuova: Partita) => void;
   /** Partita finita, dopo l'eventuale animazione. */
   onFinita: () => void;
   onEsci: () => void;
@@ -69,7 +72,7 @@ interface Props {
  * turno nuovo, di chiunque sia: così online si vedono anche i tiri dell'altro.
  */
 export function Tavolo(props: Props) {
-  const { partita, coloreDi, freccette, onFreccette, onTurno, onAnnullaTurno, onFinita, onEsci, mostraIntestazione = true, mioId, attesa, conferma = false, bloccato, nota } = props;
+  const { partita, coloreDi, freccette, onFreccette, onTurno, onAnnullaTurno, onCorretta, onFinita, onEsci, mostraIntestazione = true, mioId, attesa, conferma = false, bloccato, nota } = props;
   const [modo, setModo] = useState<Modo>('freccette');
   const [valore, setValore] = useState('');
   const [domanda, setDomanda] = useState<{ prima: number; punteggio: number; minimo: 1 | 2 | 3 } | null>(null);
@@ -79,6 +82,7 @@ export function Tavolo(props: Props) {
   const [avviso, setAvviso] = useState<DatiAvviso | null>(null);
   const [vittoria, setVittoria] = useState<DatiVittoria | null>(null);
   const [aperte, apriStatistiche] = useState(false);
+  const [elencoTurni, apriTurni] = useState(false);
   const ultimoInvio = useRef(0);
   const { width } = useWindowDimensions();
   const effetti = useEffetti();
@@ -90,7 +94,7 @@ export function Tavolo(props: Props) {
     : altezza >= 460 + righeSchede * 100 ? 'compatta' : 'minima';
 
   // I tasti si fermano a un'altezza comoda; quella che avanza (tolta la riga del turno) va alle schede.
-  const altezzaTasti = width >= 600 ? 640 : 480;
+  const altezzaTasti = width >= 600 ? 640 : misure.tastiera;
   const altezzaSchede = altezza - altezzaTasti - ALTEZZA_TURNO - spazi.s * 3;
 
   const finita = partita.stato !== 'in_corso';
@@ -119,6 +123,8 @@ export function Tavolo(props: Props) {
   // Mentre tira l'avversario si vede cosa gli serve per chiudere.
   const suaChiusura = inAttesa ? suggerisciChiusura(attivo.rimanente, 3) : null;
   const riepilogo = riepilogoPartita(partita);
+  // Mentre tira il bot l'elenco non si apre: il leg cambierebbe sotto gli occhi.
+  const conTurni = !!onCorretta && !finita && !inAttesa && leg.turni.length > 0;
 
   const schede: DatiScheda[] = partita.giocatori.map((g) => {
     const p = stato.punteggi.find((x) => x.giocatoreId === g.id)!;
@@ -274,7 +280,8 @@ export function Tavolo(props: Props) {
 
   return (
     <SafeAreaView edges={['bottom']} style={stili.schermo}>
-      <Intestazione titolo={formato} sotto={dettaglio} mostra={mostraIntestazione} onIndietro={onEsci} etichettaIndietro="Esci dalla partita" />
+      <Intestazione titolo={formato} sotto={dettaglio} mostra={mostraIntestazione && !elencoTurni} onIndietro={onEsci} etichettaIndietro="Esci dalla partita"
+        azione={conTurni ? { icona: 'list', etichetta: 'Turni del leg', onPress: () => apriTurni(true) } : undefined} />
       <View style={stili.colonna} onLayout={(e) => setAltezza(e.nativeEvent.layout.height)}>
         <View style={{ gap: spazi.s }}>
           <SchedeGiocatori densita={densita} altezza={altezzaSchede} larghezza={Math.min(width, 640) - spazi.m * 2} schede={schede} attivoId={attivoId} mostraSet={imp.setPerPartita > 1} impulso={impulso} onDettaglio={() => apriStatistiche(true)} />
@@ -337,6 +344,16 @@ export function Tavolo(props: Props) {
       {avviso && <Avviso key={avviso.n} {...avviso} onFine={() => setAvviso(null)} />}
       {vittoria && <Vittoria {...vittoria} onFine={() => allaFine.current()} />}
       {aperte && !finita && <DettaglioPartita partita={partita} coloreDi={coloreDi} onChiudi={() => apriStatistiche(false)} />}
+      {elencoTurni && conTurni && (
+        <TurniDelLeg partita={partita} coloreDi={coloreDi} modo={modo} onChiudi={() => apriTurni(false)}
+          onCorretta={(nuova) => {
+            // Se le freccette già segnate non stanno più nei punti rimasti, il turno a metà si rifà.
+            const resta = statoPartita(nuova).punteggi.find((x) => x.giocatoreId === attivoId)!.rimanente;
+            if (turnoCompleto(freccette, resta)) onFreccette([]);
+            setErrore(undefined);
+            onCorretta!(nuova);
+          }} />
+      )}
       {domanda && !inAttesa && <DomandaChiusura prima={domanda.prima} punteggio={domanda.punteggio} minimo={domanda.minimo} onRisposta={rispondi} onChiudi={() => setDomanda(null)} />}
     </SafeAreaView>
   );

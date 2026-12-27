@@ -17,6 +17,7 @@ Usato da `app/`, `stats/` e in futuro `online/`.
 - Funzioni base sulle freccette: valore, doppio, validità, etichetta (`src/freccetta.ts`)
 - **C1** Motore X01 (`src/motore.ts`): `creaPartita`, `registraTurno` (per freccetta o per totale), `statoPartita`, `annullaUltimoTurno`, bust, set e leg, rotazione di chi inizia, % al doppio
 - **C2** Suggerimenti di chiusura (`src/chiusure.ts`): `suggerisciChiusura(rimanente, freccetteRimaste)`
+- `correggiTurno`: riscrive un turno vecchio del leg in corso, quelli dopo tengono i loro punti. Rifiuta una correzione che chiude il leg o che non ci sta con i turni dopo
 - Test automatici per tutto
 
 ## 📋 Da fare

@@ -76,7 +76,9 @@ export const caratteri = {
 /** s dentro un gruppo, m tra le card, l tra le sezioni. */
 export const spazi = { xs: 4, s: 8, sm: 12, m: 16, l: 24, xl: 32, xxl: 48 };
 export const raggio = { card: 20, bottone: 26, tasto: 18, icona: 14 };
-export const misure = { colonna: 640, tocco: 48, bottone: 52, testata: 64, cardMinima: 156 };
+export const misure = { colonna: 640, tocco: 48, bottone: 52, testata: 64, cardMinima: 156,
+  /** I tasti della partita non si allungano oltre. */
+  tastiera: 480 };
 
 /** Le sole grandezze di testo dell'app. */
 export const tipografia = {

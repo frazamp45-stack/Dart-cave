@@ -20,5 +20,5 @@ export function riepilogo(partite: Partita[], ultimaAperta?: string) {
     };
   }).sort((a, b) => Number(b.id === ultimaAperta) - Number(a.id === ultimaAperta));
   const ultima = locali.find((p) => p.stato === 'finita');
-  return { aperte, ultima };
+  return { aperte, ultima, quante: partite.length };
 }

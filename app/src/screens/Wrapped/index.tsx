@@ -12,6 +12,7 @@ import { Pallino } from '@/ui/SceltaGiocatore';
 import { Schermata } from '@/ui/Schermata';
 import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
+import { assegnaColori } from '../Gioco/colori';
 import { colori, coloriGiocatori, raggio, spazi, suScuro, testoSu, tipografia } from '@/ui/tema';
 
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
@@ -29,7 +30,7 @@ function giorno(data: string) {
 interface Scelta {
   id: string;
   nome: string;
-  colore?: string;
+  colore: string;
   anni: number[];
 }
 
@@ -58,10 +59,13 @@ export default function WrappedSchermata() {
       if (p.stato !== 'finita') continue;
       for (const g of p.giocatori) visti.set(g.id, g.nome);
     }
-    return [...visti.entries()]
+    const scelte = [...visti.entries()]
       .map(([id, nome]) => ({ id, nome: profili[id]?.nome ?? nome, colore: profili[id]?.colore, anni: anniGiocati(partite, id) }))
       .filter((g) => g.anni.length > 0)
       .sort((a, b) => a.nome.localeCompare(b.nome));
+    // Chi non ha un profilo con il colore ne prende uno libero, lo stesso nell'elenco e nel suo Wrapped.
+    const tinte = assegnaColori(scelte.map((g) => g.colore), coloriGiocatori);
+    return scelte.map((g, i) => ({ ...g, colore: tinte[i] }));
   }, [partite, profili]);
 
   const dati = useMemo(() => (scelta && partite ? wrapped(partite, scelta.id, scelta.anno) : undefined), [scelta, partite]);
@@ -94,12 +98,11 @@ export default function WrappedSchermata() {
           : giocatori.length ? 'Il tuo anno nella Dart Cave. Scegli l’anno da rivedere.'
             : 'Ancora nessuna partita finita: gioca qualche partita e torna qui.'}
       </Testo>
-      {giocatori.map((g, i) => {
-        const c = g.colore ?? coloriGiocatori[i % coloriGiocatori.length];
+      {giocatori.map((g) => {
         return (
           <Card key={g.id}>
             <View style={stili.riga}>
-              <Pallino colore={c} />
+              <Pallino colore={g.colore} />
               <Testo variante="sottotitolo" numberOfLines={1}>{g.nome}</Testo>
             </View>
             <View style={stili.anni}>
