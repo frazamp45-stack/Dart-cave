@@ -20,6 +20,21 @@ export function periodi(partite: Partita[], oggi = new Date()): Periodo[] {
   return [...mesi, ...anni, 'sempre'];
 }
 
+/**
+ * Come si ricorda un periodo per le volte dopo. Il mese e l'anno in corso
+ * seguono il calendario: chi guarda sempre il mese, a gennaio trova gennaio.
+ */
+export function daRicordare(p: Periodo, oggi = new Date()): string {
+  return p === chiaveMese(oggi) ? 'mese' : p === String(oggi.getFullYear()) ? 'anno' : p;
+}
+
+/** Il periodo ricordato, se si legge ancora. */
+export function ricordato(testo: string | null, oggi = new Date()): Periodo | undefined {
+  if (testo === 'mese') return chiaveMese(oggi);
+  if (testo === 'anno') return String(oggi.getFullYear());
+  return testo && /^(sempre|\d{4}(-(0[1-9]|1[0-2]))?)$/.test(testo) ? testo : undefined;
+}
+
 export function nomePeriodo(p: Periodo): string {
   if (p === 'sempre') return 'Sempre';
   const [anno, mese] = p.split('-');

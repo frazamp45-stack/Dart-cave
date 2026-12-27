@@ -12,8 +12,8 @@ import { Testo } from '@/ui/Testo';
 import { Tu } from '@/ui/Tu';
 import { colori, misure, raggio, spazi } from '@/ui/tema';
 import { useColoriPartita } from '../Gioco/useColoriPartita';
-import type { Dati, Origine } from './dati';
-import { filtroDi, meseCorrente, nomePeriodo, nomePunteggio, periodi, punteggi, type Periodo, type Punteggio } from './filtri';
+import type { Dati } from './dati';
+import { filtroDi, nomePeriodo, nomePunteggio, periodi, punteggi, type Periodo, type Punteggio } from './filtri';
 
 /** Con meno partite nel periodo non si entra in classifica: una sola serata fortunata non basta. */
 export const MINIMO_PARTITE = 5;
@@ -29,14 +29,15 @@ const scrivi = (c: CategoriaClassifica, v: number) =>
 const partiteDi = (n: number) => `${n} ${n === 1 ? 'partita' : 'partite'}`;
 const settimaneDi = (n: number) => `${n} ${n === 1 ? 'settimana' : 'settimane'} in testa`;
 
-/** La classifica di un mese, di un anno o di sempre. Toccando un nome si aprono i suoi numeri. */
-export function Classifica({ dati, origine }: { dati: Dati; origine: Origine }) {
+type Props = { dati: Dati; periodo: Periodo; scegliPeriodo: (p: Periodo) => void };
+
+/** La classifica online di un mese, di un anno o di sempre. Toccando un nome si aprono i suoi numeri. */
+export function Classifica({ dati, periodo, scegliPeriodo }: Props) {
   const { partite, nomi, io } = dati;
-  const [periodo, scegliPeriodo] = useState<Periodo>(meseCorrente);
   const [punteggio, scegliPunteggio] = useState<Punteggio>('tutti');
   const [categoria, scegliCategoria] = useState<CategoriaClassifica>('media');
   const giocatori = useMemo(() => [...nomi].map(([id, nome]) => ({ id, nome })).sort((a, b) => a.id.localeCompare(b.id)), [nomi]);
-  const coloreDi = useColoriPartita({ giocatori, origine: origine === 'online' ? 'online' : 'locale' });
+  const coloreDi = useColoriPartita({ giocatori, origine: 'online' });
 
   const { primi, altri, fuori } = useMemo(() => {
     const ids = giocatori.map((g) => g.id);
@@ -57,10 +58,9 @@ export function Classifica({ dati, origine }: { dati: Dati; origine: Origine }) 
   }, [partite, giocatori, punteggio, categoria]);
 
   const apri = (giocatore: string) => router.push({
-    pathname: '/statistiche-giocatore', params: { giocatore, origine, periodo, punteggio },
+    pathname: '/statistiche-giocatore', params: { giocatore, periodo, punteggio },
   });
   const nome = (id: string) => nomi.get(id)!;
-  const giocato = !!io && partite.some((p) => p.stato === 'finita' && p.giocatori.some((g) => g.id === io));
   const nota = (id: string, n: number) => partiteDi(n) + (settimane[id] ? ` · ${settimane[id]} sett. in testa` : '');
 
   return (
@@ -69,11 +69,6 @@ export function Classifica({ dati, origine }: { dati: Dati; origine: Origine }) 
         <Tendina titolo="Periodo" opzioni={periodi(partite)} valore={periodo} scegli={scegliPeriodo} etichetta={nomePeriodo} />
         <Tendina titolo="Punteggio" opzioni={punteggi} valore={punteggio} scegli={scegliPunteggio} etichetta={nomePunteggio} />
       </Fila>
-      {giocato && <Pressable accessibilityRole="button" onPress={() => apri(io)} style={({ pressed }) => [stili.mie, pressed && stili.premuta]}>
-        <Pallino colore={coloreDi(io)} />
-        <Testo variante="bottone" style={stili.nome}>Le mie statistiche</Testo>
-        <Feather accessible={false} name="chevron-right" size={18} color={colori.testoTenue} />
-      </Pressable>}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={stili.fuori} contentContainerStyle={stili.categorie}>
         {voci.map((c) => (
           <Pressable key={c} accessibilityRole="radio" accessibilityState={{ checked: c === categoria }} onPress={() => scegliCategoria(c)}
@@ -162,7 +157,6 @@ const stili = StyleSheet.create({
   elenco: { gap: 0, padding: 0, overflow: 'hidden' },
   conTu: { flexDirection: 'row', alignItems: 'center', gap: spazi.s },
   stretto: { flexShrink: 1 },
-  mie: { flexDirection: 'row', alignItems: 'center', gap: spazi.sm, minHeight: misure.bottone, paddingHorizontal: spazi.m, borderRadius: raggio.bottone, backgroundColor: colori.superficieAlta },
   riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.sm, minHeight: 64, paddingVertical: spazi.s, paddingHorizontal: spazi.m },
   // Il bordo colorato entra nel margine: i nomi restano in colonna.
   mia: { backgroundColor: colori.superficieAlta, borderLeftWidth: 4, paddingLeft: spazi.m - 4 },

@@ -39,6 +39,7 @@ export default function Layout() {
         <Stack.Screen name="fine-partita" options={{ title: 'Fine partita' }} />
         <Stack.Screen name="storico" options={{ title: 'Storico' }} />
         <Stack.Screen name="statistiche" options={{ title: 'Statistiche' }} />
+        <Stack.Screen name="classifica" options={{ title: 'Classifica' }} />
         <Stack.Screen name="statistiche-giocatore" options={{ title: 'Statistiche' }} />
         <Stack.Screen name="copie" options={{ title: 'Copia di sicurezza' }} />
         <Stack.Screen name="aggiornamenti" options={{ title: 'Aggiornamenti' }} />

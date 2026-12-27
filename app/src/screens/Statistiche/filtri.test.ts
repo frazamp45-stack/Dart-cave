@@ -1,6 +1,6 @@
 import { creaPartita } from '@dartcave/core';
 import { expect, it } from 'vitest';
-import { filtroDi, nomePeriodo, partecipanti, periodi } from './filtri';
+import { daRicordare, filtroDi, nomePeriodo, partecipanti, periodi, ricordato } from './filtri';
 
 const p = creaPartita({ id: 'p', giocatori: [{ id: '1', nome: 'F' }, { id: '2', nome: 'Alex' }],
   impostazioni: { punteggioIniziale: 170, legPerSet: 1, setPerPartita: 1, formatoScelto: 'primoA' } });
@@ -23,4 +23,12 @@ it('mantiene i profili storici per ID e preferisce i nomi aggiornati', () => {
   const nomi = partecipanti([{ id: '1', nome: 'Fra' }], [{ ...p, stato: 'finita' }]);
   expect([...nomi]).toEqual([['1', 'Fra'], ['2', 'Alex']]);
   expect(partecipanti([], [p]).size).toBe(0);
+});
+
+it('ricorda il periodo scelto, e il mese in corso segue il calendario', () => {
+  const dicembre = new Date(2026, 11, 27);
+  const gennaio = new Date(2027, 0, 2);
+  const dopo = (periodo: string) => ricordato(daRicordare(periodo, dicembre), gennaio);
+  expect(['sempre', '2026-10', '2025', '2026-12', '2026'].map(dopo)).toEqual(['sempre', '2026-10', '2025', '2027-01', '2027']);
+  expect([null, '', '2026-13', 'boh'].map((t) => ricordato(t, gennaio))).toEqual([undefined, undefined, undefined, undefined]);
 });
