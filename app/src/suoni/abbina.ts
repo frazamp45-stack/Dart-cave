@@ -27,6 +27,25 @@ export function chiaveNome(nome: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+/**
+ * La stessa persona scritta in un altro modo: online ci si può chiamare «Fra» o
+ * «Bulletpruf» e sul telefono «Francesco». Vale il nome uguale, poi una parola
+ * uguale, poi un'abbreviazione di almeno tre lettere, se indica una persona sola.
+ */
+export function cercaPerNome<T>(nome: string, elenco: T[], nomiDi: (x: T) => (string | undefined)[]): T | undefined {
+  const cercato = chiaveNome(nome);
+  if (!cercato) return undefined;
+  const chiavi = elenco.map((x) => ({ x, chiavi: nomiDi(x).flatMap((n) => (n ? [chiaveNome(n)] : [])) }));
+  const uguale = chiavi.find((e) => e.chiavi.includes(cercato));
+  if (uguale) return uguale.x;
+  const parole = (s: string) => s.split('-').filter((p) => p.length >= 3);
+  const sole = (prova: (a: string, b: string) => boolean) => {
+    const trovati = chiavi.filter((e) => e.chiavi.some((c) => parole(c).some((a) => parole(cercato).some((b) => prova(a, b)))));
+    return trovati.length === 1 ? trovati[0].x : undefined;
+  };
+  return sole((a, b) => a === b) ?? sole((a, b) => a.startsWith(b) || b.startsWith(a));
+}
+
 /** Dove va un file, o null se il nome non è tra quelli previsti. */
 export function abbinaFile(nomeFile: string): Abbinamento | null {
   // Via l'estensione e l'eventuale «(1)» che il telefono aggiunge ai doppioni.

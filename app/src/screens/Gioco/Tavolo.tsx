@@ -182,7 +182,7 @@ export function Tavolo(props: Props) {
       setVittoria({
         nome: nomeAlTavolo(vince),
         colore: coloreDi(vince.id),
-        dettaglio: [risultatoFinale(partita, vince.id), `Chiusura ${nuovo.punteggio}`].filter(Boolean).join(' · '),
+        dettaglio: `${risultatoFinale(partita, vince.id)} · Chiusura ${nuovo.punteggio}`,
         chiusura: livello ? undefined : { punteggio: nuovo.punteggio, freccette: nuovo.freccette, numeroFreccette: nuovo.freccetteLanciate },
       });
     }, livello ? DURATE[livello] - 300 : 0);
@@ -344,12 +344,12 @@ export function Tavolo(props: Props) {
 
 const ALTEZZA_TURNO = 40;
 
-/** Set o leg dei due giocatori, prima quelli di chi ha vinto. Con un leg solo, o in più di due, non dice niente. */
-function risultatoFinale(p: Partita, vincitoreId: string): string | undefined {
+/** Set o leg dei due giocatori, prima quelli di chi ha vinto. Con un leg solo, o in più di due, basta dire che ha vinto. */
+function risultatoFinale(p: Partita, vincitoreId: string): string {
   const { setPerPartita, legPerSet } = p.impostazioni;
-  if (p.giocatori.length !== 2 || (setPerPartita === 1 && legPerSet === 1)) return undefined;
+  if (p.giocatori.length !== 2 || (setPerPartita === 1 && legPerSet === 1)) return 'Vince la partita';
   const punti = statoPartita(p).punteggi.map((x) => ({ id: x.giocatoreId, n: setPerPartita > 1 ? x.setVinti : x.legVintiNelSet }));
-  return `${punti.find((x) => x.id === vincitoreId)!.n} - ${punti.find((x) => x.id !== vincitoreId)!.n}`;
+  return `Vince ${punti.find((x) => x.id === vincitoreId)!.n} - ${punti.find((x) => x.id !== vincitoreId)!.n}`;
 }
 
 const stili = StyleSheet.create({

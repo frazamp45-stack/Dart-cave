@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import type { Freccetta } from '@dartcave/core';
 import { caratteri, colori, spazi, suScuro, tipografia } from '@/ui/tema';
-import { Anello, Coriandoli, Lancio, percorsoDi, Stelle, tempoLancio } from './Festa';
+import { Anello, Coriandoli, CoriandoliRitardati, Lancio, percorsoDi, Stelle, tempoLancio } from './Festa';
 
 export interface DatiVittoria {
   nome: string;
   colore: string;
-  /** Il risultato e la chiusura, es. «3 - 1 · Chiusura 40». */
+  /** Il risultato e la chiusura, es. «Vince 3 - 1 · Chiusura 40». */
   dettaglio: string;
   /** L'ultimo turno. Se la chiusura ha già avuto la sua festa le freccette non si rifanno vedere. */
   chiusura?: { punteggio: number; freccette?: Freccetta[]; numeroFreccette: 1 | 2 | 3 };
@@ -17,7 +17,7 @@ export interface DatiVittoria {
 const DURATA_NOME = 3400;
 
 /**
- * Partita vinta: la freccetta decisiva arriva sul doppio, poi il nome del
+ * Partita vinta: la freccetta decisiva arriva sul doppio, poi i complimenti al
  * vincitore a tutto schermo. Un tocco porta subito al riepilogo.
  */
 export function Vittoria({ nome, colore, dettaglio, chiusura, onFine }: DatiVittoria & { onFine: () => void }) {
@@ -36,7 +36,7 @@ export function Vittoria({ nome, colore, dettaglio, chiusura, onFine }: DatiVitt
   }, [lancio]);
 
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Vince ${nome}. ${dettaglio}`} accessibilityHint="Tocca per il riepilogo" style={StyleSheet.absoluteFill} onPress={() => fine.current()}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Complimenti ${nome}! ${dettaglio}`} accessibilityHint="Tocca per il riepilogo" style={StyleSheet.absoluteFill} onPress={() => fine.current()}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         {percorso.length > 0 && <Lancio colore={colore} freccette={percorso} evidenzia={percorso.slice(-1)} coloreEvidenza={colore} sparisceDopo={lancio + 200} />}
         {nomeVisibile && <Nome nome={nome} colore={colore} dettaglio={dettaglio} />}
@@ -60,8 +60,9 @@ function Nome({ nome, colore, dettaglio }: Pick<DatiVittoria, 'nome' | 'colore' 
       <Anello colore={colore} ritardo={260} />
       <Stelle quante={44} colore={colore} raggio={300} />
       <Coriandoli colore={colore} quanti={60} />
+      <CoriandoliRitardati colore={colore} quanti={60} ritardo={1200} />
       <Animated.View style={[stili.testi, { transform: [{ scale: arrivo.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] }]}>
-        <Text style={stili.vince}>Vince</Text>
+        <Text style={stili.vince}>Complimenti</Text>
         <Text numberOfLines={1} style={[stili.nome, { color: suScuro(colore), fontSize: corpo, lineHeight: Math.round(corpo * 1.35) }]}>{nome}!</Text>
         <Text style={stili.dettaglio}>{dettaglio}</Text>
       </Animated.View>

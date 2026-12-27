@@ -14,8 +14,8 @@ import { Testo } from '@/ui/Testo';
 import { colori, misure, raggio, spazi } from '@/ui/tema';
 import { statoVersione, VERSIONE } from '@/versione';
 import { Archivio } from './Archivio';
+import { Bilancio } from './Bilancio';
 import { AzioneRivincita, SchedaStanza } from './SchedaStanza';
-import { StatisticheOnline } from './Statistiche';
 
 type Scheda = 'amici' | 'profilo';
 
@@ -24,7 +24,7 @@ export function Sala({ utente }: { utente: string }) {
   const { dati, live, errore, aggiorna } = useSincronizzazione('');
   const { attesa, avviso, segnala, esegui } = useAzioni(aggiorna);
   const [scheda, mostraScheda] = useState<Scheda>('amici');
-  const [pagina, apri] = useState<'storico' | 'statistiche' | null>(null);
+  const [storico, mostraStorico] = useState(false);
   const elenco = dati?.amici;
   useEffect(() => {
     if (elenco) seguiPresenze(utente, elenco);
@@ -43,7 +43,7 @@ export function Sala({ utente }: { utente: string }) {
 
   function cambia(nuova: Scheda) {
     segnala('');
-    apri(null);
+    mostraStorico(false);
     mostraScheda(nuova);
   }
 
@@ -68,17 +68,14 @@ export function Sala({ utente }: { utente: string }) {
         <Testo variante="sottotitolo">Profilo online</Testo>
         <Nome testo="Crea profilo" occupato={occupato} esegui={esegui} />
       </Card>}
-      {profilo && (pagina === 'statistiche' ? (
-        <StatisticheOnline utente={utente} nome={profilo.nome} chiudi={() => apri(null)} />
-      ) : pagina === 'storico' ? (
-        <Archivio utente={utente} chiudi={() => apri(null)}
+      {profilo && (storico ? (
+        <Archivio utente={utente} chiudi={() => mostraStorico(false)}
           azioneRivincita={(fine) => <AzioneRivincita {...comune} fine={fine} attive={attive} />} />
       ) : scheda === 'amici' ? <>
         {attive.length > 0 && <Gruppo titolo="Sfide aperte">
           {attive.map((s) => <SchedaStanza key={s.id} {...comune} stanza={s} />)}
         </Gruppo>}
         <ListaAmici {...comune} vaiAlProfilo={() => cambia('profilo')} />
-        <Bottone variante="neutro" icona="award" testo="Statistiche e classifica" onPress={() => apri('statistiche')} />
       </> : <>
         <Card>
           <Testo variante="sottotitolo">{profilo.nome}</Testo>
@@ -87,8 +84,8 @@ export function Sala({ utente }: { utente: string }) {
         </Card>
         <Inviti {...comune} />
         <Gruppo titolo="Le tue sfide">
-          <Bottone variante="neutro" testo="Statistiche e classifica" onPress={() => apri('statistiche')} />
-          <Bottone variante="neutro" testo="Storico online" onPress={() => apri('storico')} />
+          <Bilancio utente={utente} />
+          <Bottone variante="neutro" testo="Storico online" onPress={() => mostraStorico(true)} />
         </Gruppo>
         <Gruppo titolo="Impostazioni">
           <Card>
@@ -97,7 +94,7 @@ export function Sala({ utente }: { utente: string }) {
           <Rimozioni {...comune} />
         </Gruppo>
       </>)}
-      {(!profilo || (scheda === 'profilo' && !pagina)) && (
+      {(!profilo || (scheda === 'profilo' && !storico)) && (
         <Bottone testo="Esci dall’account" variante="neutro" disabled={attesa} onPress={async () => {
           const { error } = await client!.auth.signOut({ scope: 'local' });
           if (error) segnala('Uscita non riuscita.');
@@ -166,7 +163,7 @@ function ListaAmici({ utente, amici, occupato, esegui, vaiAlProfilo }: Comune & 
             </View>
           </View>
           {sfidato !== id ? <Bottone testo="Sfida" icona="target" disabled={occupato} onPress={() => scegli(id)} /> : <>
-            <Scelta<number> titolo="Double out · inizi tu" opzioni={[501, 301, 170]} valore={punti} scegli={imposta} />
+            <Scelta<number> titolo="Double out" opzioni={[501, 301, 170]} valore={punti} scegli={imposta} />
             <Scelta<number> titolo="Leg da vincere" opzioni={[1, 2, 3, 4, 5]} valore={leg} scegli={cambiaLeg} />
             <Scelta<number> titolo="Set da vincere" opzioni={[1, 2, 3]} valore={set} scegli={cambiaSet} />
             <Bottone testo="Invia la sfida" disabled={occupato} onPress={async () => {

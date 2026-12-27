@@ -110,7 +110,7 @@ export function Festa({ livello, punteggio, colore, freccette, numeroFreccette, 
 }
 
 /** I festoni, ma solo dopo `ritardo` ms (quando arriva l'ultima freccetta). */
-function CoriandoliRitardati({ colore, quanti, ritardo }: { colore: string; quanti: number; ritardo: number }) {
+export function CoriandoliRitardati({ colore, quanti, ritardo }: { colore: string; quanti: number; ritardo: number }) {
   const [via, setVia] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setVia(true), ritardo);

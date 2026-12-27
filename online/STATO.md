@@ -5,17 +5,23 @@ Responsabile · Amico di Fra
 ## ✅ Implementato
 
 - Supabase Free a Francoforte. Accesso con e-mail e password, profilo, codice amico, richieste e inviti privati.
-- Due giocatori, 501, 301 o 170 double out. Inizia chi invita. La partita usa lo stesso tavolo di quella locale (`app/src/screens/Gioco/Tavolo.tsx`, aperto da `OnlinePartita`): tastiera per freccetta o a totale, animazioni e suoni anche per i tiri dell'altro. Ogni turno si conferma con INVIA, perché online non c'è ancora l'annulla.
+- Due giocatori, 501, 301 o 170 double out. La partita usa lo stesso tavolo di quella locale (`app/src/screens/Gioco/Tavolo.tsx`, aperto da `OnlinePartita`): tastiera per freccetta o a totale, animazioni e suoni anche per i tiri dell'altro. Ogni turno si conferma con Invia.
 - `comandoTurno` manda il totale equivalente insieme alle singole freccette. Il server pubblicato prima della 1.1.0 ignora le freccette; quello in `online/gioco.ts` le registra. **Va ripubblicata la funzione** per averle nello storico e nelle statistiche per doppio. L'app funziona con entrambi.
 - La funzione `partita` verifica la sessione, la partecipazione, il turno e la revisione. Calcola il risultato usando `core/`. Un secondo invio con la stessa revisione viene respinto.
 - Realtime avvisa i partecipanti. La sala rilegge il database quando torna in primo piano, su richiesta e ogni 10 secondi in caso di errore o canale disconnesso. Se un tiro resta senza conferma, aggiornare prima di reinviarlo.
 - Le sfide online sono salvate nel formato condiviso. La sala carica solo le stanze attive e la sfida aperta. In Storico online le sfide giocate sono ordinate per data di fine e ID, con dieci risultati per pagina e filtri per vittorie, sconfitte e abbandoni. Gli inviti rifiutati sono esclusi. Le statistiche su richiesta includono tutte le sfide finite dell’account. I dati locali di SQLite restano sul telefono.
-- Dal riepilogo di una sfida finita, anche nello storico, scegli Invita alla rivincita. Inizia chi invita. Il punteggio iniziale, i leg e i set restano gli stessi. La sfida precedente rimane nello storico. Se esiste già una stanza per la coppia, ne vengono mostrati formato e comandi. Per un nuovo invito serve ancora essere amici.
+- Dal riepilogo di una sfida finita, anche nello storico, scegli Invita alla rivincita. Il punteggio iniziale, i leg e i set restano gli stessi. La sfida precedente rimane nello storico. Se esiste già una stanza per la coppia, ne vengono mostrati formato e comandi. Per un nuovo invito serve ancora essere amici.
 - In Sfida online → Statistiche online scegli il punteggio e un avversario. Il riepilogo personale include tutti i rivali del formato selezionato. Il confronto usa solo le sfide concluse tra voi. I risultati sono ordinati dal più recente, dal tuo punto di vista. Aggiorna statistiche rilegge lo storico senza perdere la selezione.
 
 - Online ha due schede: **Amici** (sfide aperte, amici, chi è collegato e con quale versione) e **Profilo e inviti** (codice, richieste, statistiche, storico, nome, account).
 - Le versioni degli amici passano da un canale Realtime Presence per ogni amicizia (`app/src/online/presenza.ts`), senza tabelle nuove. Serve che in Realtime sia permesso l'accesso pubblico ai canali, com'è di norma. L'ultima versione vista resta salvata sul telefono.
 - Le freccette dell'altro si vedono mentre le segna, annulla compreso: passano da un canale Realtime Broadcast per ogni sfida (`app/src/online/useTiriInDiretta.ts`), da telefono a telefono. Il server non cambia e non le salva: il turno vale solo con Invia. Finché non segna niente, se inserisce il totale o ha una versione prima della 1.5.0, si vede lo storico dei turni.
+
+- **Chi inizia** (1.6.0): accettata la sfida, il primo dei due che tocca sceglie tiro al bull o sorteggio (`OnlinePartita/ChiIniziaOnline.tsx`). Al bull ognuno segna dove è caduta la sua freccetta e la funzione confronta le distanze; col pari si ritira. La scelta sta in `partita.avvio`, che c'è solo se la sfida è stata accettata dalla funzione nuova: con quella vecchia inizia chi invita, come prima. Chi ha un'app vecchia trova la partita già sorteggiata.
+- **Correzione dell'ultimo tiro** (1.6.0): azione `annulla`. Può farla solo chi ha tirato per ultimo, finché l'altro non invia il suo, anche dopo la chiusura finale. Le freccette tornano sul tavolo.
+- **Intro** (1.6.0): parte sempre, dopo la scelta di chi inizia. Le voci si sentono se sono caricate su quel telefono; il nome online può essere anche un'abbreviazione o il soprannome (`cercaPerNome`).
+- **Home** (1.6.0): inviti ricevuti e sfide aperte compaiono anche lì, finché l'app è aperta. Ad app chiusa non arriva nessuna notifica.
+- **Sfide del gruppo**: `dc_sfide_gruppo(dopo)` restituisce, 50 alla volta, le sfide concluse tra me, i miei amici e gli amici dei miei amici. Serve a statistiche e classifica condivise.
 
 - Nessun conto alla rovescia e nessuna chiusura automatica: una sfida resta aperta finché non si gioca o si abbandona. È una scelta di Fra.
 
@@ -36,8 +42,15 @@ SMTP configurato. In Supabase, Site URL è dartcave://online e il modello Confir
 
 Su due telefoni con account distinti aprire Home → Sfida online. Creare i profili, scambiare un codice, accettare l’amicizia e avviare una 170. Provare 60, 45, 110. Controllare che entrambi vedano il primo giocatore vincere anche dopo il rientro dall’offline. Verificare riepilogo, statistiche e uscita dall’account.
 
+## Da pubblicare sul server per la 1.6.0
+
+L'app funziona anche prima, senza la scelta di chi inizia, la correzione del tiro e le statistiche del gruppo.
+
+1. In Supabase → SQL Editor eseguire tutto `supabase/migrations/20261227140000_dart_cave_statistiche_gruppo.sql`. Si può rieseguire.
+2. Da `main` aggiornato: `npm ci`, `node online/build.mjs`, poi `supabase functions deploy partita --project-ref fbvmtmkxvwccykoyzveu`.
+
 ## Manutenzione
 
-- Migrazione in `supabase/migrations/` già applicata. RLS limita profili, contatti e stanze. Le scritture passano dalle funzioni autorizzate. Non esporre lo schema dc_privato.
+- Prima migrazione in `supabase/migrations/` già applicata. RLS limita profili, contatti e stanze. Le scritture passano dalle funzioni autorizzate. Non esporre lo schema dc_privato.
 - `npm test` comprende i controlli di turno, accesso, chiusura, bust e revisione.
 - Dopo modifiche a `core/`, `online/gioco.ts` o `online/edge.ts`, eseguire `node online/build.mjs` dalla radice. Dopo i test distribuire con `supabase functions deploy partita --project-ref fbvmtmkxvwccykoyzveu`. Mantenere la verifica JWT attiva. Non modificare il file generato.

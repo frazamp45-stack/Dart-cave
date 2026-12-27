@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { abbinaFile, chiaveNome } from './abbina';
+import { abbinaFile, cercaPerNome, chiaveNome } from './abbina';
 
 describe('abbinaFile', () => {
   it('riconosce i pezzi comuni', () => {
@@ -22,5 +22,19 @@ describe('abbinaFile', () => {
 
   it('confronta i nomi senza accenti né maiuscole', () => {
     expect(chiaveNome(' Nicolò B ')).toBe('nicolo-b');
+  });
+});
+
+describe('cercaPerNome', () => {
+  const gruppo = [{ n: 'Francesco', s: 'Bulletpruf' }, { n: 'Alessio', s: 'Barato' }, { n: 'Alice', s: 'Doc' }, { n: 'Giada', s: 'The Queen of the Cave' }];
+  const cerca = (nome: string) => cercaPerNome(nome, gruppo, (g) => [g.n, g.s])?.n;
+
+  it('riconosce nomi, soprannomi e abbreviazioni', () => {
+    expect(['francesco', 'Fra', 'Fra 🎯', 'BARATO', 'Ale', 'Francesco Z'].map(cerca)).toEqual(['Francesco', 'Francesco', 'Francesco', 'Alessio', 'Alessio', 'Francesco']);
+  });
+
+  it('nel dubbio non sceglie nessuno', () => {
+    expect(['Al', 'Marco', '', '🎯'].map(cerca)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(cercaPerNome('Ale', ['Alessio', 'Alessandra'], (n) => [n])).toBeUndefined();
   });
 });

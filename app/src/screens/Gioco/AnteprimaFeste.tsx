@@ -62,7 +62,7 @@ export default function AnteprimaFeste() {
             coda={<Testo variante="sottotitolo" colore="testoTenue">40</Testo>} />
         </Gruppo>
       </Schermata>
-      {vince && <Vittoria nome="Francesco" colore={colore} dettaglio="3 - 1 · Chiusura 40" chiusura={{ punteggio: 40, freccette: [D(20)], numeroFreccette: 1 }} onFine={() => setVince(false)} />}
+      {vince && <Vittoria nome="Francesco" colore={colore} dettaglio="Vince 3 - 1 · Chiusura 40" chiusura={{ punteggio: 40, freccette: [D(20)], numeroFreccette: 1 }} onFine={() => setVince(false)} />}
       {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={colore} freccette={festa.freccette} onFine={() => setFesta(null)} />}
     </View>
   );
