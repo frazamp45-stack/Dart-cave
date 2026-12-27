@@ -17,6 +17,7 @@ import { colori, misure, spazi } from '@/ui/tema';
 import { useColoriPartita } from '../Gioco/useColoriPartita';
 import { Bersaglio } from './Bersaglio';
 import { riepilogo } from './riepilogo';
+import { AvvisoCopie } from './AvvisoCopie';
 import { SfideOnline } from './SfideOnline';
 
 type Dati = ReturnType<typeof riepilogo>;
@@ -56,6 +57,7 @@ export default function HomeSchermata() {
 
         <AggiornamentoPronto />
         <SfideOnline />
+        {dati && dati !== 'errore' && <AvvisoCopie partite={dati.quante} />}
 
         {dati === undefined ? (
           <ActivityIndicator accessibilityLabel="Caricamento partite" color={colori.primarioVivo} />
@@ -90,6 +92,7 @@ const altre = [
   { href: '/wrapped', titolo: 'Wrapped', descrizione: 'Il tuo anno nella Dart Cave', icona: 'gift' },
   { href: '/suoni', titolo: 'Suoni', descrizione: 'Ingressi e prematch', icona: 'music' },
   { href: '/anteprima-feste', titolo: 'Animazioni', descrizione: 'Prova le feste', icona: 'star' },
+  { href: '/copie', titolo: 'Copia di sicurezza', descrizione: 'Salva e recupera le partite', icona: 'shield' },
   { href: '/aggiornamenti', titolo: 'Aggiornamenti', descrizione: `Hai la versione ${VERSIONE}`, icona: 'download' },
 ] as const;
 

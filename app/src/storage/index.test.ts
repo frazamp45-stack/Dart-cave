@@ -112,6 +112,21 @@ it('azzera le partite e conserva i giocatori', async () => {
   expect(await s.elencoGiocatori()).toEqual([fra]);
 });
 
+it('recupera da una copia senza toccare quello che c\'è già', async () => {
+  const s = await import('./index');
+  const adesso = { ...partita, stato: 'abbandonata' } as const;
+  await s.salvaPartita(adesso);
+  await s.salvaGiocatore({ ...fra, nome: 'Fra' });
+  const vecchia = { ...partita, id: randomUUID(), creataIl: '2026-01-01T10:00:00Z' };
+  const anna = { ...fra, id: randomUUID(), nome: 'Anna' };
+  await s.recupera([fra, anna], [partita, vecchia]);
+  expect(await s.elencoPartite()).toEqual([adesso, vecchia]);
+  expect((await s.elencoGiocatori()).map((g) => g.nome)).toEqual(['Anna', 'Fra']);
+  // Una partita senza data non entra, e nemmeno il resto della copia.
+  await expect(s.recupera([], [{ ...partita, id: randomUUID() }, { ...partita, id: randomUUID(), creataIl: null as never }])).rejects.toThrow();
+  expect(await s.elencoPartite()).toHaveLength(2);
+});
+
 it('propaga gli errori senza bloccare la coda o perdere dati', async () => {
   const s = await import('./index');
   await s.salvaPartita(partita);

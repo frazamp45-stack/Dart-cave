@@ -8,6 +8,7 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 | Schermata | Rotta | Cartella | Compito | Chi |
 |---|---|---|---|---|
 | Home | `/` | `src/screens/Home` | M3 | Amico |
+| Copia di sicurezza | `/copie` | `src/screens/Copie` | 4.8 | Claude |
 | Giocatori | `/giocatori` | `src/screens/Giocatori` | M4 | Amico |
 | Sfida locale | `/sfida-locale` | `src/screens/SfidaLocale` | 2.8 | Claude |
 | Contro uno sfidante | `/nuova-partita` | `src/screens/NuovaPartita` | M5 | Amico |
@@ -57,6 +58,8 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.5.0** Online, dalla prima freccetta segnata dall'avversario compare il bersaglio con i suoi tiri in diretta: la stessa schermata del bot (`TiriBot`), con le freccette nella zona colpita (`puntiDi`).
 - **1.6.0** Animazione di fine partita con i complimenti al vincitore (`Gioco/Vittoria.tsx`), in locale e online. Online: scelta di chi inizia, intro sempre, correzione dell'ultimo tiro, tiri fuori disegnati accanto al doppio di chiusura, inviti in Home (`Home/SfideOnline.tsx`).
 
+- **1.6.1** Turni del leg con correzione di uno vecchio (`Gioco/TurniDelLeg.tsx`, `correggiTurno` in core): quelli dopo tengono i loro punti, cambia solo il rimanente. Copia di sicurezza (vedi sotto). Nel Wrapped chi non ha un colore nel profilo ne ha uno solo suo.
+
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
 - Verifiche su iOS e Android della fase locale M1–M7
@@ -90,6 +93,14 @@ Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate 
 - Animazioni (`screens/Gioco/Festa.tsx`): una scala unica (`SCALA`), dalla più piccola: 90+, 120+, chiusura 70+, 140+, chiusura 90+, 160+, chiusura 100+, chiusura 120+, 180, Big Fish. Tutte partono dalle freccette che arrivano sul bersaglio (le vere se inserite una per una, altrimenti `freccettePerTotale` o la chiusura consigliata), poi ogni gradino aggiunge anelli, stelle, festoni e lampo (`GRADINI`) e dura un po' di più (`DURATE`). Solo il Big Fish (canna da pesca) ha la sua scena. Le chiusure mostrano il totale esatto e, se inserite una per una, le freccette tirate con il doppio finale. Prova: schermata `/anteprima-feste`.
 - Chi tira per primo (`screens/Gioco/ChiInizia.tsx`): a partita nuova, prima del prematch. Tiro al bull (si tocca il più vicino), moneta (2 giocatori) o sorteggio (3+), oppure scelta. Usa `scegliChiInizia` del core: chi inizia poi ruota a ogni leg partendo da lui. Partite nuove, rivincite e sfide ai bot nascono già con un giocatore a sorte (`sorteggiaChiInizia`), che inizia se si salta. Online c'è `OnlinePartita/ChiIniziaOnline.tsx`, con il risultato deciso dal server.
 - Per Alessio: nella Home definitiva servono i link a `/suoni` (e `/anteprima-feste` finché serve); nella schermata Giocatori si può mostrare la canzone di ingresso.
+
+## Copia di sicurezza (Claude)
+
+- `src/copie/`: `formato.ts` è il file (JSON con giocatori e partite, senza audio), `index.ts` la cartella e le scritture. Schermata `/copie`, avviso in Home (`Home/AvvisoCopie.tsx`).
+- Android: la cartella si sceglie una volta con il selettore di sistema e resta anche se si toglie l'app. All'apertura, passati sette giorni, si scrive una copia, si rilegge e poi si tolgono quelle oltre le ultime due. Senza partite non si copia. Gli altri file della cartella non si toccano.
+- iPhone: il permesso su una cartella finisce chiudendo l'app, quindi la copia si salva a mano dalla condivisione.
+- Il recupero aggiunge solo quello che manca (`recupera` in `storage`): le partite già sul telefono non cambiano. Se nella cartella scelta c'è già una copia con partite che mancano, viene proposta prima di scriverne una nuova.
+- Usa moduli già presenti nelle build: non serve un APK nuovo. Da provare su un Samsung e un iPhone veri.
 
 ## Partite contro i bot (Claude)
 

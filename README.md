@@ -29,7 +29,7 @@ Idea in studio, punti segnati da una fotocamera: [`docs/AUTOSCORE.md`](docs/AUTO
 
 ## Stato generale
 
-_Ultimo aggiornamento: 25 dicembre 2026_
+_Ultimo aggiornamento: 27 dicembre 2026_
 
 ### ✅ Fatto
 - Repository creato con la struttura delle cartelle
@@ -57,9 +57,10 @@ _Ultimo aggiornamento: 25 dicembre 2026_
 - **Rivincita online** Nuovo invito con lo stesso formato dal riepilogo o dallo storico.
 - **iPhone** [Build IPA/APK e aggiornamenti OTA](docs/BUILD-E-OTA.md).
 
+- **1.6.1** Correzione di un turno vecchio del leg e [copia di sicurezza](app/STATO.md#copia-di-sicurezza-claude) delle partite
+
 ### 🔨 In corso
-- 🤖 Versione 1.1.0: online con il tavolo della partita locale, due schede, numero di versione
-- 🤖 Versione 1.2.0: stesso stile su tutte le schermate, palette Brace, tasti dei numeri in rilievo, suono della freccetta sui tasti
+- 🤖 Prova della 1.6.1 sui telefoni
 
 ### 📋 Da fare
 Scaletta completa, con chi fa cosa: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).

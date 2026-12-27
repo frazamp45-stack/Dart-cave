@@ -52,6 +52,17 @@ export async function caricaPartita(id: string): Promise<Partita | undefined> {
   return riga ? JSON.parse(riga.dati) : undefined;
 }
 
+/**
+ * Aggiunge giocatori e partite di una copia di sicurezza. Quello che c'è già
+ * sul telefono non cambia: la copia può essere più vecchia. O entra tutto o niente.
+ */
+export async function recupera(giocatori: Giocatore[], partite: Partita[]): Promise<void> {
+  await esegui((db) => db.withTransactionAsync(async () => {
+    for (const g of giocatori) await db.runAsync('INSERT INTO giocatori (id, dati) VALUES (?, ?) ON CONFLICT(id) DO NOTHING', g.id, JSON.stringify(g));
+    for (const p of partite) await db.runAsync('INSERT INTO partite (id, creataIl, dati) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING', p.id, p.creataIl, JSON.stringify(p));
+  }));
+}
+
 /** Tutte le partite, dalla più recente. */
 export async function elencoPartite(): Promise<Partita[]> {
   const righe = await esegui((db) => db.getAllAsync<Riga>('SELECT dati FROM partite ORDER BY creataIl DESC'));

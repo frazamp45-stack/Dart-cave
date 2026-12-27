@@ -87,6 +87,12 @@ export default function GiocoSchermata() {
     await salvaPartita(nuova);
   }
 
+  /** Un turno vecchio corretto: i turni sono gli stessi, quindi le freccette del turno a metà restano. */
+  async function correggi(nuova: Partita) {
+    setPartita(nuova);
+    await salvaPartita(nuova);
+  }
+
   function annullaTurno(modo: Modo) {
     const { partita: prima, freccette: rimaste } = annullaTiro(partita!);
     // Freccetta per freccetta si toglie solo l'ultima: le altre del turno restano.
@@ -114,6 +120,7 @@ export default function GiocoSchermata() {
     onFreccette: setFreccette,
     onTurno: (_: InputTurno, nuova: Partita) => void aggiorna(nuova),
     onAnnullaTurno: annullaTurno,
+    onCorretta: (nuova: Partita) => void correggi(nuova),
     onFinita: () => router.replace({ pathname: '/fine-partita', params: { id: partita.id } }),
     onEsci: () => setUscita(true),
     mostraIntestazione: !mostraPrematch && !mostraChiInizia,

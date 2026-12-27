@@ -34,5 +34,5 @@ it('riporta i punti e il turno dal motore dopo un tiro', () => {
 });
 
 it('gestisce il primo avvio senza inventare partite', () => {
-  expect(riepilogo([])).toEqual({ aperte: [], ultima: undefined });
+  expect(riepilogo([])).toEqual({ aperte: [], ultima: undefined, quante: 0 });
 });

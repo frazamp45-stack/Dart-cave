@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { annullaUltimaFreccetta, annullaUltimoTurno, creaPartita, daAlMeglioDi, finitaPerResa, freccetteAlDoppioPossibili, registraTurno, scegliChiInizia, sorteggiaChiInizia, statoPartita, terminaPerResa, type InputTurno } from './motore';
+import { annullaUltimaFreccetta, annullaUltimoTurno, correggiTurno, creaPartita, daAlMeglioDi, finitaPerResa, freccetteAlDoppioPossibili, registraTurno, scegliChiInizia, sorteggiaChiInizia, statoPartita, terminaPerResa, type InputTurno } from './motore';
 import type { Freccetta, ImpostazioniPartita, Partita } from './types';
 
 const T = (n: number): Freccetta => ({ settore: n as Freccetta['settore'], moltiplicatore: 3 });
@@ -218,5 +218,71 @@ describe('resa', () => {
 
   it('una partita chiusa ai doppi non è una resa', () => {
     expect(finitaPerResa(gioca(partita({ punteggioIniziale: 170 }), tot(170)))).toBe(false);
+  });
+});
+
+describe('correzione di un turno vecchio', () => {
+  const turni = (p: Partita) => p.set.at(-1)!.legs.at(-1)!.turni;
+
+  it('cambia i punti rimasti e lascia uguali i turni dopo', () => {
+    const p = gioca(partita(), tot(60), tot(45), tot(100), tot(41), tot(26));
+    const dopo = correggiTurno(p, 0, tot(140));
+    expect(turni(dopo).map((t) => t.punteggio)).toEqual([140, 45, 100, 41, 26]);
+    expect(turni(dopo).filter((t) => t.giocatoreId === 'anna').map((t) => t.rimanentePrima)).toEqual([501, 361, 261]);
+    expect(rim(dopo, 'anna')).toBe(235);
+    expect(rim(dopo, 'bruno')).toBe(rim(p, 'bruno'));
+    expect(statoPartita(dopo).giocatoreDiTurnoId).toBe('bruno');
+    // La partita di partenza non cambia.
+    expect(rim(p, 'anna')).toBe(315);
+  });
+
+  it('corregge solo il leg in corso, anche l\'ultimo turno', () => {
+    let p = gioca(partita({ punteggioIniziale: 170, legPerSet: 2 }), tot(170, { freccetteLanciate: 3 }));
+    p = gioca(p, tot(60), tot(80));
+    const dopo = correggiTurno(p, 1, tot(100));
+    expect(dopo.set[0].legs[0]).toEqual(p.set[0].legs[0]);
+    expect(statoPartita(dopo).punteggi.map((x) => x.rimanente)).toEqual([70, 110]);
+  });
+
+  it('con le freccette, uno sballo e ritorno', () => {
+    let p = gioca(partita({ punteggioIniziale: 170 }), tot(130), tot(0)); // anna a 40
+    p = gioca(p, { tipo: 'freccette', freccette: [S(20), S(10), S(0)] }, tot(0));
+    const sballo = correggiTurno(p, 2, { tipo: 'freccette', freccette: [T(20)] });
+    expect(turni(sballo)[2]).toMatchObject({ bust: true, punteggio: 0, freccetteLanciate: 3 });
+    expect(rim(sballo, 'anna')).toBe(40);
+    expect(rim(correggiTurno(sballo, 2, tot(30, { freccetteAlDoppio: 1 })), 'anna')).toBe(10);
+  });
+
+  it('rifiuta una chiusura o un turno dopo che non ci sta più', () => {
+    const p = gioca(partita({ punteggioIniziale: 170 }), tot(60), tot(0), tot(60), tot(0)); // anna a 50
+    expect(() => correggiTurno(p, 0, tot(170))).toThrow(/finirebbe/);
+    expect(() => correggiTurno(p, 0, tot(110))).toThrow(/60/);
+    expect(() => correggiTurno(p, 0, tot(109))).toThrow(/60/);
+    expect(rim(correggiTurno(p, 0, tot(108)), 'anna')).toBe(2);
+    expect(() => correggiTurno(p, 9, tot(1))).toThrow();
+    expect(() => correggiTurno(terminaPerResa(p, 'anna'), 0, tot(1))).toThrow();
+  });
+
+  it('ricalcola le freccette al doppio dei turni dopo', () => {
+    // anna: 501-441=60 non basta, si parte da 170: 110 → 60, poi S20 S0 S0 con 40 davanti = 2 al doppio.
+    let p = gioca(partita({ punteggioIniziale: 170 }), tot(110), tot(0));
+    p = gioca(p, { tipo: 'freccette', freccette: [S(20), S(0), S(0)] }, tot(0));
+    expect(turni(p)[2].freccetteAlDoppio).toBe(2);
+    const dopo = correggiTurno(p, 0, tot(50));
+    expect(turni(dopo)[2]).toMatchObject({ freccetteAlDoppio: 0, rimanentePrima: 120, punteggio: 20 });
+    expect(turni(dopo)[2].freccette).toHaveLength(3);
+    // Con il totale si resta tra le risposte possibili.
+    let q = gioca(partita({ punteggioIniziale: 170 }), tot(130), tot(0));
+    q = gioca(q, tot(0, { freccetteAlDoppio: 3 }), tot(0));
+    expect(turni(correggiTurno(q, 0, tot(0)))[2].freccetteAlDoppio).toBe(0);
+  });
+
+  it('uno sballo dopo resta tale anche se le freccette non lo spiegano più', () => {
+    let p = gioca(partita({ punteggioIniziale: 170 }), tot(150), tot(0));
+    p = gioca(p, { tipo: 'freccette', freccette: [T(20)] }, tot(0));
+    const dopo = correggiTurno(p, 0, tot(50));
+    expect(turni(dopo)[2]).toMatchObject({ bust: true, punteggio: 0, rimanentePrima: 120 });
+    expect(turni(dopo)[2].freccette).toBeUndefined();
+    expect(rim(dopo, 'anna')).toBe(120);
   });
 });

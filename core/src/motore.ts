@@ -358,3 +358,61 @@ export function annullaUltimaFreccetta(p: Partita): { partita: Partita; freccett
   const ultimo = p.set.flatMap((s) => s.legs.flatMap((l) => l.turni)).at(-1);
   return { partita: annullaUltimoTurno(p), freccette: ultimo?.freccette?.slice(0, -1) ?? [] };
 }
+
+// ---------------------------------------------------------------------------
+// Correzione di un turno vecchio
+// ---------------------------------------------------------------------------
+
+/**
+ * Corregge un turno del leg in corso senza toccare i punti di quelli dopo:
+ * cambiano solo i punti rimasti. `indice` è la posizione in `leg.turni`.
+ *
+ * Lancia un errore, e la partita resta com'è, se la correzione chiuderebbe il
+ * leg o se un turno successivo dello stesso giocatore non ci starebbe più.
+ */
+export function correggiTurno(p: Partita, indice: number, input: InputTurno): Partita {
+  if (p.stato !== 'in_corso') throw new Error('La partita è finita');
+  const set = p.set[p.set.length - 1];
+  const leg = set.legs[set.legs.length - 1];
+  const vecchio = leg.turni[indice];
+  if (!vecchio) throw new Error('Turno non trovato');
+  const { giocatoreId, rimanentePrima } = vecchio;
+  const nuovo = input.tipo === 'freccette' ? turnoDaFreccette(giocatoreId, rimanentePrima, input.freccette) : turnoDaTotale(giocatoreId, rimanentePrima, input);
+  if (nuovo.chiusura) throw new Error('Qui il leg finirebbe: usa Annulla');
+
+  let resta = rimanentePrima - nuovo.punteggio;
+  const turni = leg.turni.map((t, i) => {
+    if (i === indice) return nuovo;
+    if (i < indice || t.giocatoreId !== giocatoreId) return t;
+    const spostato = spostaTurno(t, resta);
+    resta -= spostato.punteggio;
+    return spostato;
+  });
+  const legs = [...set.legs.slice(0, -1), { ...leg, turni }];
+  return { ...p, set: [...p.set.slice(0, -1), { ...set, legs }] };
+}
+
+/** Lo stesso turno, con gli stessi punti, partendo da un altro punteggio. */
+function spostaTurno(t: Turno, prima: number): Turno {
+  if (t.rimanentePrima === prima) return t;
+  const dopo = prima - t.punteggio;
+  if (dopo < 2) throw new Error(`Il ${t.punteggio} segnato dopo non ci sta più`);
+  const { freccette, ...senzaFreccette } = t;
+  if (freccette) {
+    // Uno sballo resta uno sballo, ma se le freccette ora non lo spiegano più si tiene solo il risultato.
+    const rifatto = provaFreccette(t.giocatoreId, prima, freccette);
+    if (rifatto && rifatto.bust === t.bust && !rifatto.chiusura) return rifatto;
+  }
+  if (t.freccetteAlDoppio === undefined) return { ...senzaFreccette, rimanentePrima: prima };
+  // Lo sballo non dice quanti punti erano: al doppio si può essere andati solo se il doppio era raggiungibile.
+  const { min, max } = t.bust ? { min: 0, max: eChiudibile(prima) ? 3 : 0 } : freccetteAlDoppioPossibili(prima, t.punteggio);
+  return { ...senzaFreccette, rimanentePrima: prima, freccetteAlDoppio: Math.min(max, Math.max(min, t.freccetteAlDoppio)) };
+}
+
+function provaFreccette(giocatoreId: string, prima: number, freccette: Freccetta[]): Turno | undefined {
+  try {
+    return turnoDaFreccette(giocatoreId, prima, freccette);
+  } catch {
+    return undefined;
+  }
+}

@@ -47,6 +47,8 @@ Per lo stabile sostituisci `test` con `stable` nella variabile e nel canale, e `
 
 Per tornare a un aggiornamento valido, esegui `npx eas-cli@latest update:rollback` e scegli il canale corretto e una versione compatibile. Puoi scegliere anche il ripristino del bundle incluso. Su ogni telefono il ripristino richiede un controllo online e un nuovo avvio. Evita modifiche distruttive allo schema dei dati anche quando pubblichi via OTA.
 
+**Numero di versione** (`version` in `app/app.json`): il terzo numero sale per correzioni e piccole aggiunte (1.6.1, 1.6.2), il secondo solo per una novità grossa.
+
 ## 3. Nuovo IPA o APK
 
 Dalla radice:

@@ -40,7 +40,7 @@ Le schermate «In costruzione» viste nell'anteprima del 23 dicembre (Nuova part
 | 2.1 | 🤖 ✅ | Errori in partita: doppio tocco su INVIA, 200 letto come 20, freccette al doppio non chieste o impossibili | ogni caso ha un test |
 | 2.2 | 🤖 ✅ | Tastiera singolo / doppio / triplo come pagina principale, correzione di un tiro sbagliato, uscita dalla partita | si fa tutto senza il tasto indietro del telefono |
 | 2.3 | 🤖 ✅ | Cancellare una partita in corso | sparisce da Home e Storico, dopo una conferma |
-| 2.4 | 🤖 | Elenco dei turni del leg con correzione di un turno vecchio. Già fatti: correzione della chiusura finale, avviso di leg vinto e di sballo | si corregge un turno senza annullare quelli dopo |
+| 2.4 | 🤖 ✅ | Elenco dei turni del leg con correzione di un turno vecchio (1.6.1, partite sullo stesso telefono). Online si corregge solo l'ultimo tiro | si corregge un turno senza annullare quelli dopo |
 | 2.5 | 🧑‍💻 | Storico: risultato in leg e set («3-1»), richiesto nella [issue 7](https://github.com/frazamp45-stack/Dart-cave/issues/7), e cancellazione di una partita finita, con `eliminaPartita` già pronta in `storage` | il risultato si legge nella lista |
 | 2.6 | 🤖 ✅ | Home: la partita ripresa è l'ultima giocata, non l'ultima creata | con due partite aperte «Riprendi» apre quella giusta |
 | 2.8 | 🤖 ✅ | Home con «Sfida locale» e «Sfida online», scelta tra sfidante e bot, 20 livelli di bot e il Gemello, statistiche contro i bot a parte. Tocca Home, Nuova partita, Statistiche e Storico: per Alessio niente da fare | ci si allena da soli e le statistiche vere non cambiano |
@@ -77,7 +77,7 @@ Queste modifiche escono insieme alle correzioni della PR 30 in un aggiornamento 
 | 4.5 | 🤖 ✅ | Schermata Statistiche con partite locali, online o tutte, e i dati nuovi dell'[elenco](#statistiche-da-mostrare) | i filtri valgono per tutti i numeri |
 | 4.6 | 🤖 ✅ | Classifica tra amici per categoria: mese, anno, sempre ([issue 6](https://github.com/frazamp45-stack/Dart-cave/issues/6)) | tutti gli amici vedono gli stessi numeri |
 | 4.7 | 🤖 ✅ | Settimane in testa, con il calcolo `settimaneInTesta` già pronto in `stats/` | compare per ogni categoria |
-| 4.8 | 🧑‍💻 | Copia di sicurezza delle partite locali e recupero su un telefono nuovo | si disinstalla, si reinstalla e lo storico torna |
+| 4.8 | 🤖 ✅ | Copia di sicurezza delle partite locali e recupero su un telefono nuovo (1.6.1). Su Android una alla settimana in una cartella, su iPhone a mano. Per Alessio niente da fare | si disinstalla, si reinstalla e lo storico torna |
 
 ### Statistiche da mostrare
 

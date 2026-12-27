@@ -3,6 +3,7 @@ import { router, useNavigation } from 'expo-router';
 import { useLayoutEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Icona } from './Bottone';
 import { colori, misure, spazi } from './tema';
 import { Testo } from './Testo';
 
@@ -12,12 +13,14 @@ interface Props {
   sotto?: string;
   onIndietro?: () => void;
   etichettaIndietro?: string;
+  /** Tasto a destra del titolo, con la sola icona. */
+  azione?: { icona: Icona; etichetta: string; onPress: () => void };
 }
 
 const indietro = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** La testata di tutte le schermate: freccia a sinistra, titolo al centro. */
-export function Testata({ titolo, sotto, onIndietro = indietro, etichettaIndietro = 'Indietro' }: Props) {
+export function Testata({ titolo, sotto, onIndietro = indietro, etichettaIndietro = 'Indietro', azione }: Props) {
   const margini = useSafeAreaInsets();
   return (
     <View style={{ backgroundColor: colori.sfondo, paddingTop: margini.top, paddingLeft: margini.left, paddingRight: margini.right }}>
@@ -30,7 +33,12 @@ export function Testata({ titolo, sotto, onIndietro = indietro, etichettaIndietr
           <Testo variante="titolo" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>{titolo}</Testo>
           {!!sotto && <Testo variante="nota" colore="testoTenue" numberOfLines={1} maxFontSizeMultiplier={1.2} style={stili.sotto}>{sotto}</Testo>}
         </View>
-        <View style={stili.lato} />
+        {azione ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={azione.etichetta} onPress={azione.onPress}
+            style={({ pressed }) => [stili.lato, pressed && { opacity: 0.5 }]}>
+            <Feather accessible={false} name={azione.icona} size={24} color={colori.testo} />
+          </Pressable>
+        ) : <View style={stili.lato} />}
       </View>
     </View>
   );
@@ -42,18 +50,20 @@ export const testataRotta = ({ options }: { options: { title?: string } }) => <T
 /** Cambia la testata finché chi la usa è sullo schermo, poi torna quella della rotta. */
 export function Intestazione({ mostra = true, onIndietro, ...props }: Props & { mostra?: boolean }) {
   const navigazione = useNavigation();
-  const azione = useRef(onIndietro);
-  useLayoutEffect(() => { azione.current = onIndietro; });
+  const premi = useRef({ indietro: onIndietro, azione: props.azione?.onPress });
+  useLayoutEffect(() => { premi.current = { indietro: onIndietro, azione: props.azione?.onPress }; });
   const suIndietro = !!onIndietro;
   const { titolo, sotto, etichettaIndietro } = props;
+  const { icona, etichetta } = props.azione ?? {};
   useLayoutEffect(() => {
     navigazione.setOptions({
       headerShown: mostra,
       header: () => (
-        <Testata titolo={titolo} sotto={sotto} etichettaIndietro={etichettaIndietro} onIndietro={suIndietro ? () => azione.current?.() : undefined} />
+        <Testata titolo={titolo} sotto={sotto} etichettaIndietro={etichettaIndietro} onIndietro={suIndietro ? () => premi.current.indietro?.() : undefined}
+          azione={icona && etichetta ? { icona, etichetta, onPress: () => premi.current.azione?.() } : undefined} />
       ),
     });
-  }, [navigazione, mostra, titolo, sotto, etichettaIndietro, suIndietro]);
+  }, [navigazione, mostra, titolo, sotto, etichettaIndietro, suIndietro, icona, etichetta]);
   useLayoutEffect(() => () => navigazione.setOptions({ headerShown: true, header: testataRotta }), [navigazione]);
   return null;
 }
