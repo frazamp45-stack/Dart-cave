@@ -22,7 +22,7 @@ Calcola le statistiche a partire dalle freccette salvate, **totali** e **per ann
 - Filtro anche per intervallo di date (`da`, `a`)
 - **Andamento** per mese o settimana (`andamento`), per i grafici
 - **Classifica** tra giocatori per categoria (`classifica`): media, prime 9, 180, % chiusura, chiusura migliore, partite vinte, % vittorie; con minimo di partite e parità
-- **Settimane in testa** (`settimaneInTesta`): ogni settimana chi è primo nelle ultime N settimane (default 4)
+- **Settimane in testa** (`settimaneInTesta`): ogni settimana chi è primo nelle ultime N settimane (default 4). Se sono tutti a zero nessuno è in testa
 
 - **Torneo** (`statisticheTorneo`): leg vinti iniziando e break, differenza leg, cappotti, vittorie di fila, record di media e di 180 in una partita, leg da 9 freccette
 - **Simpatiche** (`statisticheSimpatiche`): record di errori al doppio prima di chiudere, leg buttati, rimonta, volte rimasto a 2, sballi, 26, tiri e centri per ogni doppio, doppio del cuore e maledetto

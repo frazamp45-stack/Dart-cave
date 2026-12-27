@@ -16,6 +16,7 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 | Fine partita | `/fine-partita` | `src/screens/FinePartita` | C4 | Claude |
 | Storico | `/storico` | `src/screens/Storico` | M6 | Amico |
 | Statistiche | `/statistiche` | `src/screens/Statistiche` | M7 | Amico |
+| Numeri di un giocatore | `/statistiche-giocatore` | `src/screens/Statistiche/Giocatore.tsx` | 4.5 | Claude |
 | Sfida online | `/online` | `src/screens/Online` | Fase 2 | Amico |
 | Partita online | `/online-partita` | `src/screens/OnlinePartita` | 3.5–3.8 | Claude |
 
@@ -36,10 +37,10 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **M4** Creazione, modifica e cancellazione con conferma, colore e soprannome. Le modifiche conservano ID e audio. Lo storico mantiene i nomi originali.
 - **M5** Selezione dei profili in ordine, 501/301/170, leg e set nei due formati. La scelta iniziale avviene in Gioco dopo il salvataggio.
 - **M6** Storico ordinato per data di creazione, ricerca per nome storico, filtro per stato, ripresa locale e accesso ai riepiloghi.
-- **M7** Statistiche personali per mese, anno e punteggio. Andamento degli ultimi sei periodi giocati, bilancio per avversario, doppi e classifica locale per categoria.
+- **M7, 4.5, 4.6, 4.7** Statistiche uguali per il telefono e per l'online (`SezioneStatistiche`): si aprono sulla classifica del mese, per sette voci, con le settimane in testa. Si entra con 5 partite nel periodo (`MINIMO_PARTITE`). Toccando un nome si aprono i suoi numeri in quattro schede: Riepilogo, Punti, Doppi, Sfide. Bot a parte, con il loro filtro.
 
 - **Fase 2** Sala privata, duello, riepiloghi e statistiche online. [Configurazione e collaudo](../online/STATO.md).
-- **Statistiche online** Confronto con ogni avversario affrontato, selezione del formato e aggiornamento manuale nella sala.
+- **Statistiche online** Le sfide di tutto il gruppo, lette da `online/gruppo.ts`. Si aprono dalla Home (Statistiche → Online) e dalla scheda Statistiche di Online: è la stessa schermata.
 - **Storico online** Dalla sala si possono consultare le sfide in pagine da dieci. Il ritorno dal riepilogo conserva pagina e filtro.
 - **Rivincita online** Dopo una vittoria o una sconfitta si può invitare lo stesso amico, gestire un invito già presente o entrare nella sfida attiva.
 

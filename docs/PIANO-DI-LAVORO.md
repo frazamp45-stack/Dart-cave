@@ -74,9 +74,9 @@ Queste modifiche escono insieme alle correzioni della PR 30 in un aggiornamento 
 | 4.2 | 🤖 | Calcoli che uniscono partite locali e online senza contarle due volte. Dopo la 4.1 | test con partite miste |
 | 4.3 | 🤖 ✅ | Percentuale per ogni doppio, doppio del cuore e doppio maledetto | `statisticheSimpatiche` in `stats/`, con test |
 | 4.4 | 🤖 ✅ | Statistiche dei tornei e statistiche simpatiche (F3): [elenco](#statistiche-da-mostrare) | `statisticheTorneo` e `statisticheSimpatiche` in `stats/`, con test |
-| 4.5 | 🧑‍💻 | Schermata Statistiche con partite locali, online o tutte, e i dati nuovi dell'[elenco](#statistiche-da-mostrare) | i filtri valgono per tutti i numeri |
-| 4.6 | 🧑‍💻 | Classifica tra amici per categoria: mese, anno, sempre ([issue 6](https://github.com/frazamp45-stack/Dart-cave/issues/6)) | tutti gli amici vedono gli stessi numeri |
-| 4.7 | 🧑‍💻 | Settimane in testa, con il calcolo `settimaneInTesta` già pronto in `stats/` | compare per ogni categoria |
+| 4.5 | 🤖 ✅ | Schermata Statistiche con partite locali, online o tutte, e i dati nuovi dell'[elenco](#statistiche-da-mostrare) | i filtri valgono per tutti i numeri |
+| 4.6 | 🤖 ✅ | Classifica tra amici per categoria: mese, anno, sempre ([issue 6](https://github.com/frazamp45-stack/Dart-cave/issues/6)) | tutti gli amici vedono gli stessi numeri |
+| 4.7 | 🤖 ✅ | Settimane in testa, con il calcolo `settimaneInTesta` già pronto in `stats/` | compare per ogni categoria |
 | 4.8 | 🧑‍💻 | Copia di sicurezza delle partite locali e recupero su un telefono nuovo | si disinstalla, si reinstalla e lo storico torna |
 
 ### Statistiche da mostrare

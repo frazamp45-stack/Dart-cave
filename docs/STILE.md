@@ -80,6 +80,13 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 - **Animazioni** (`Gioco/Festa.tsx`): colore di chi tira e crema, niente oro, stessi caratteri dell'app. Tempi, scala e movimenti sono approvati da Fra: non si cambiano.
 - **Suono dei tasti**: quello scelto in Suoni. Senza un file non suona niente.
 
+## Statistiche
+
+- La stessa schermata per telefono e online. In alto le schede (`Linguette`), sotto i filtri su una riga (`Tendina`), poi i dati.
+- **Classifica**: chi è in testa nel riquadro petrolio, gli altri in una card sola, una riga ciascuno. Il pallino è il colore del giocatore.
+- **Un giocatore**: il dato che conta di più è grande e petrolio chiaro, gli altri in `Riquadri` o in un `Elenco`. Niente griglie di card tutte uguali.
+- **Confronto**: chi usa l'app sta a sinistra. Il valore più alto è in bianco e la barra si divide con i colori dei due.
+
 ## Bot
 
 - Volti disegnati in un cerchio (`FacciaBot`), uno per personaggio. L'anello arancio ha quattro archi: se ne accendono quanti il grado, e lo sguardo si fa più cattivo.
@@ -89,7 +96,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 ## Pezzi pronti in `app/src/ui/`
 
-`Schermata` e `Gruppo`, `Testata` e `Intestazione`, `Testo`, `Bottone`, `BottoneIcona`, `Collegamento`, `Fila`, `Card`, `CardAzione`, `Scelta`, `Campo`, `SceltaGiocatore`, `Pallino`, `Dialogo`, `TastoRilievo`, `FacciaBot`.
+`Schermata` e `Gruppo`, `Testata` e `Intestazione`, `Testo`, `Bottone`, `BottoneIcona`, `Collegamento`, `Fila`, `Card`, `CardAzione`, `Scelta`, `Tendina`, `Linguette`, `Campo`, `SceltaGiocatore`, `Pallino`, `Dialogo`, `TastoRilievo`, `FacciaBot`.
 
 ## Da decidere con Fra
 

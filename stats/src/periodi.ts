@@ -123,7 +123,8 @@ export function settimaneInTesta(
     const fine = periodoSuccessivo(s, 'settimana');
     const da = new Date(fine.getFullYear(), fine.getMonth(), fine.getDate() - 7 * finestra);
     const c = classifica(finite, giocatoriIds, categoria, { da, a: fine }, opzioni.minimoPartite ?? 1);
-    for (const r of c) if (r.posizione === 1) risultato[r.giocatoreId]++;
+    // Tutti a zero (per esempio nei 180): nessuno è in testa.
+    for (const r of c) if (r.posizione === 1 && r.valore > 0) risultato[r.giocatoreId]++;
   }
   return risultato;
 }
