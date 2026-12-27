@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { creaPartita, nuovoId, scegliChiInizia, terminaPerResa, type Freccetta, type Giocatore, type InputTurno, type Partita } from '@dartcave/core';
+import { creaPartita, nuovoId, scegliChiInizia, terminaPerResa, type Freccetta, type Giocatore, type GiocatorePartita, type InputTurno, type Partita } from '@dartcave/core';
 import { annullaTiro } from '@/bot/partita';
 import { soprannomeAccanto } from '@/profilo';
 import { caricaPartita, elencoGiocatori, elencoPartite, eliminaPartita, salvaPartita } from '@/storage';
@@ -85,6 +85,12 @@ export default function GiocoSchermata() {
     partita.giocatori.findIndex((g) => profili[g.id]?.mio));
   const coloreDi = (gid: string) => coloriPartita[Math.max(0, partita.giocatori.findIndex((g) => g.id === gid))];
 
+  /** Come si presenta un giocatore prima della partita. */
+  const aspetto = (g: GiocatorePartita) => {
+    const p = profili[g.id];
+    return { id: g.id, nome: g.nome, soprannome: soprannomeAccanto(g.nome, p?.soprannome), colore: coloreDi(g.id), maglia: magliaValida(p?.maglia), sponsor: sponsorValidi(p?.sponsor) };
+  };
+
   async function aggiorna(nuova: Partita, rimaste: Freccetta[] = []) {
     setPartita(nuova);
     setFreccette(rimaste);
@@ -139,7 +145,7 @@ export default function GiocoSchermata() {
 
       {mostraChiInizia && (
         <ChiInizia
-          giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.nome, colore: coloreDi(g.id) }))}
+          giocatori={partita.giocatori.map(aspetto)}
           iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
           conBull={!bot}
           onScelta={(gid) => {
@@ -154,7 +160,7 @@ export default function GiocoSchermata() {
           giocatori={partita.giocatori.map((g) => {
             const p = profili[g.id];
             const voce = voceDi(suoni, p?.nome ?? g.nome, p?.voce);
-            return { id: g.id, nome: g.nome, soprannome: soprannomeAccanto(g.nome, p?.soprannome), colore: coloreDi(g.id), maglia: magliaValida(p?.maglia), sponsor: sponsorValidi(p?.sponsor), canzone: p?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
+            return { ...aspetto(g), canzone: p?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
           })}
           iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
           storico={storico}

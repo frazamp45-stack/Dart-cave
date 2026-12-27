@@ -53,9 +53,10 @@ export function MagliaSponsor({ sponsor, lato, ...aspetto }: AspettoMaglia & { s
   );
 }
 
-/** I cinque sponsor in fila, come sul cartellone dietro ai giocatori. */
-export function Cartellone({ sponsor }: { sponsor: Sponsor }) {
+/** I cinque sponsor, come sul cartellone dietro ai giocatori. Con poco spazio stanno su una riga sola. */
+export function Cartellone({ sponsor, basso }: { sponsor: Sponsor; basso?: boolean }) {
   const { marchio, principale, altri } = loghiDi(sponsor);
+  if (basso) return <View style={s.fila}>{[principale, marchio, ...altri].map((l) => <Toppa key={l.nome} logo={l} larga={60} alta={30} />)}</View>;
   return (
     <View style={s.cartellone}>
       <Toppa logo={principale} larga={190} alta={56} />

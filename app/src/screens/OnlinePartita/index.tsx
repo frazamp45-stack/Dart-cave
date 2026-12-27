@@ -172,6 +172,10 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
   // Online la presentazione c'è sempre: le voci si sentono se sono caricate su questo telefono.
   const mostraPrematch = nuova && !mostraAvvio && !prematchFatto && suoni !== null && storico !== undefined;
   const [a, b] = partita.giocatori;
+  const presentati = partita.giocatori.map((g, i) => {
+    const { soprannome, maglia, sponsor } = profili[i];
+    return { id: g.id, nome: g.nome, soprannome: soprannomeAccanto(g.nome, soprannome), colore: coloreDi(g.id), maglia, sponsor };
+  });
 
   return (
     <View style={stili.schermo}>
@@ -198,7 +202,7 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
         <ChiIniziaOnline
           avvio={avvio}
           utente={utente}
-          giocatori={[a, b].map((g) => ({ id: g.id, nome: g.nome, colore: coloreDi(g.id) })) as ComponentProps<typeof ChiIniziaOnline>['giocatori']}
+          giocatori={presentati as ComponentProps<typeof ChiIniziaOnline>['giocatori']}
           manda={(dati) => esegui(() => invia({ id: stanza.id, revisione: stanza.revisione, azione: 'avvio', ...dati }))}
           onFine={() => chiudiAvvio(true)}
           onEsci={() => chiediUscita(true)}
@@ -207,9 +211,9 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
       {mostraPrematch && (
         <Prematch
           giocatori={partita.giocatori.map((g, i) => {
-            const { locale, soprannome, maglia, sponsor } = profili[i];
+            const { locale } = profili[i];
             const voce = voceDi(suoni, locale?.nome ?? g.nome, locale?.voce);
-            return { id: g.id, nome: g.nome, soprannome: soprannomeAccanto(g.nome, soprannome), colore: coloreDi(g.id), maglia, sponsor, canzone: locale?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
+            return { ...presentati[i], canzone: locale?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
           })}
           iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
           storico={storico.filter((p) => [a, b].every((g) => p.giocatori.some((x) => x.id === g.id)))}

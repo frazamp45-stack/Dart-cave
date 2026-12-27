@@ -4,16 +4,23 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
+import type { Sponsor } from '@/sponsor';
 import { Bottone } from '@/ui/Bottone';
 import { CardAzione } from '@/ui/Card';
+import { FondoMaglia, Maglia, vestito } from '@/ui/Maglia';
+import type { DatiMaglia } from '@/ui/maglie';
+import { Cartellone } from '@/ui/Sponsor';
 import { Testata } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
-import { bersaglio, colori, contorno, raggio, spazi, testoSu } from '@/ui/tema';
+import { bersaglio, colori, contorno, raggio, secondoPer, spazi, testoSu } from '@/ui/tema';
 
 export interface GiocatoreChiInizia {
   id: string;
   nome: string;
+  soprannome?: string;
   colore: string;
+  maglia?: DatiMaglia;
+  sponsor?: Sponsor;
 }
 
 interface Props {
@@ -64,7 +71,7 @@ export function ChiInizia({ giocatori, iniziaId, conBull = true, onScelta, onEsc
             {conBull && <CardAzione titolo="Tiro al bull" descrizione="Una freccetta a testa: chi va più vicino inizia." figura={<Bull dimensione={44} />}
               onPress={() => setFase({ tipo: 'elenco', modo: 'bull' })} accessibilityLabel="BULL" />}
             <CardAzione titolo={giocatori.length === 2 ? 'Lancio della moneta' : 'Sorteggio'} descrizione="Decide la fortuna."
-              figura={<MonetaIcona colori={giocatori.map((g) => g.colore)} />} onPress={() => setFase({ tipo: 'sorte' })} accessibilityLabel="SORTE" />
+              figura={<MonetaIcona giocatori={giocatori} />} onPress={() => setFase({ tipo: 'sorte' })} accessibilityLabel="SORTE" />
             <CardAzione titolo="Scelgo io" descrizione="Tocca chi inizia." figura={<View style={stili.icona}><Feather name="user-check" size={26} color={colori.testo} /></View>}
               onPress={() => setFase({ tipo: 'elenco', modo: 'scelta' })} accessibilityLabel="SCELTA" />
           </View>
@@ -84,9 +91,9 @@ export function ChiInizia({ giocatori, iniziaId, conBull = true, onScelta, onEsc
                 accessibilityRole="button"
                 aria-label={`INIZIA-${g.nome}`}
                 onPress={() => risultato(g.id, fase.modo)}
-                style={({ pressed }) => [stili.giocatore, { backgroundColor: g.colore, opacity: pressed ? 0.7 : 1 }, contorno(g.colore)]}
+                style={({ pressed }) => pressed && { opacity: 0.7 }}
               >
-                <Testo variante="titolo" accessibilityRole="none" style={{ color: testoSu(g.colore) }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>
+                <Riga giocatore={g} />
               </Pressable>
             ))}
           </View>
@@ -120,17 +127,37 @@ export function Bull({ dimensione }: { dimensione: number }) {
   );
 }
 
-export function MonetaIcona({ colori: c }: { colori: string[] }) {
+/** Il disegno della maglia con i suoi colori veri: qui sopra non ci sono numeri da leggere. */
+function Emblema({ giocatore: { colore, maglia } }: { giocatore: GiocatoreChiInizia }) {
+  return maglia ? <FondoMaglia colore={colore} disegno={maglia.disegno} secondo={secondoPer(colore, maglia.secondo)} /> : null;
+}
+
+/** Le due facce della moneta, una davanti all'altra. */
+export function MonetaIcona({ giocatori }: { giocatori: GiocatoreChiInizia[] }) {
   return (
-    <View style={[stili.monetaIcona, { backgroundColor: c[0] ?? colori.primario, borderColor: c[1] ?? colori.secondario }]}>
-      <Testo variante="titolo" accessibilityRole="none" style={{ color: testoSu(c[0] ?? colori.primario) }}>?</Testo>
+    <View style={stili.icona}>
+      {giocatori.slice(0, 2).map((g, i) => (
+        <View key={g.id} style={[stili.monetina, { backgroundColor: g.colore }, i ? { right: 0, bottom: 0 } : { left: 0, top: 0 }]}><Emblema giocatore={g} /></View>
+      ))}
+    </View>
+  );
+}
+
+/** Un giocatore da scegliere o in sorteggio, con la sua maglia. */
+function Riga({ giocatore: g, spenta }: { giocatore: GiocatoreChiInizia; spenta?: boolean }) {
+  const testo = testoSu(g.colore);
+  return (
+    <View style={[stili.giocatore, { backgroundColor: g.colore }, contorno(g.colore), spenta && { opacity: 0.35 }]}>
+      {g.maglia && <View style={stili.maglietta}><Maglia colore={g.colore} disegno={g.maglia.disegno} secondo={g.maglia.secondo} lato={60} /></View>}
+      <Testo variante="titolo" accessibilityRole="none" style={{ color: testo }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>
+      {!!g.soprannome && <Testo variante="nota" style={{ color: testo }} numberOfLines={1}>{g.soprannome}</Testo>}
     </View>
   );
 }
 
 const MEZZI_GIRI = 11;
 
-/** Moneta con le due facce dei colori dei giocatori: gira, sale, ricade. `deciso`: online il sorteggio lo ha già fatto il server. */
+/** Moneta con una faccia per giocatore, vestita come la sua maglia: gira, sale, ricade. `deciso`: online il sorteggio lo ha già fatto il server. */
 export function Moneta({ giocatori, deciso, onFine }: { giocatori: [GiocatoreChiInizia, GiocatoreChiInizia]; deciso?: string; onFine: (id: string) => void }) {
   // Pari = faccia del primo giocatore, dispari = del secondo.
   const [vincitore] = useState(() => (deciso ? Number(giocatori[1].id === deciso) : Math.random() < 0.5 ? 0 : 1));
@@ -167,12 +194,18 @@ export function Moneta({ giocatori, deciso, onFine }: { giocatori: [GiocatoreChi
   const opB = v.interpolate({ inputRange: passi, outputRange: opacitaA.map((x) => 1 - x) });
   const salto = v.interpolate({ inputRange: [0, totale * 0.45, totale], outputRange: [0, -200, 0], easing: Easing.inOut(Easing.quad) });
 
-  const faccia = (g: GiocatoreChiInizia, op: Animated.AnimatedInterpolation<number>) => (
-    <Animated.View style={[stili.faccia, { backgroundColor: g.colore, opacity: op }, contorno(g.colore)]}>
-      <Testo variante="punteggio" style={{ color: testoSu(g.colore) }}>{g.nome.slice(0, 1).toUpperCase()}</Testo>
-      <Testo variante="sottotitolo" style={{ color: testoSu(g.colore) }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>
-    </Animated.View>
-  );
+  const faccia = (g: GiocatoreChiInizia, op: Animated.AnimatedInterpolation<number>) => {
+    const testo = testoSu(g.colore);
+    return (
+      <Animated.View style={[stili.faccia, { backgroundColor: g.colore, borderColor: g.maglia ? secondoPer(g.colore, g.maglia.secondo) : '#00000033', opacity: op }]}>
+        <Emblema giocatore={g} />
+        {!g.maglia && <Testo variante="punteggio" style={{ color: testo }}>{g.nome.slice(0, 1).toUpperCase()}</Testo>}
+        <View style={g.maglia && [stili.targa, { backgroundColor: g.colore }]}>
+          <Testo variante="sottotitolo" style={{ color: testo }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>
+        </View>
+      </Animated.View>
+    );
+  };
 
   return (
     <View style={stili.sorte}>
@@ -211,15 +244,7 @@ function Sorteggio({ giocatori, onFine }: { giocatori: GiocatoreChiInizia[]; onF
   return (
     <View style={[stili.voci, { marginTop: spazi.l }]}>
       {giocatori.map((g, k) => (
-        <View
-          key={g.id}
-          style={[
-            stili.giocatore,
-            k === attuale ? { backgroundColor: g.colore, transform: [{ scale: 1.03 }], ...contorno(g.colore) } : { backgroundColor: colori.superficie, opacity: 0.6 },
-          ]}
-        >
-          <Testo variante="titolo" accessibilityRole="none" style={{ color: k === attuale ? testoSu(g.colore) : colori.testoTenue }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>
-        </View>
+        <View key={g.id} style={k === attuale && { transform: [{ scale: 1.03 }] }}><Riga giocatore={g} spenta={k !== attuale} /></View>
       ))}
     </View>
   );
@@ -230,17 +255,20 @@ export function Risultato({ giocatore, spiegazione, onAvanti, onRifai }: { gioca
   useEffect(() => {
     Animated.timing(entra, { toValue: 1, duration: 450, easing: Easing.back(1.6), useNativeDriver: true }).start();
   }, []);
-  const testo = testoSu(giocatore.colore);
+  const { testo, disegno } = vestito(giocatore);
   return (
     <SafeAreaView style={[stili.schermo, { backgroundColor: giocatore.colore }]}>
+      {disegno}
       <View style={[stili.colonna, { justifyContent: 'space-between' }]}>
         <View />
         <Animated.View style={{ alignItems: 'center', gap: spazi.s, opacity: entra, transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>
           <Testo variante="sottotitolo" style={{ color: testo }}>Inizia</Testo>
           <Testo variante={giocatore.nome.length <= 9 ? 'punteggio' : 'enorme'} style={[stili.risultatoNome, { color: testo }]} numberOfLines={1} adjustsFontSizeToFit>{giocatore.nome}</Testo>
+          {!!giocatore.soprannome && <Testo variante="titolo" accessibilityRole="none" style={{ color: testo }} numberOfLines={1}>“{giocatore.soprannome}”</Testo>}
           <Testo style={{ color: testo }}>{spiegazione}</Testo>
         </Animated.View>
         <View style={{ gap: spazi.s }}>
+          {giocatore.sponsor && <View style={stili.sponsor}><Cartellone sponsor={giocatore.sponsor} /></View>}
           <Bottone testo="Avanti" variante="pieno" onPress={onAvanti} accessibilityLabel="AVANTI" />
           {onRifai && <Bottone testo="Rifai" variante="velato" onPress={onRifai} accessibilityLabel="RIFAI" />}
         </View>
@@ -255,12 +283,15 @@ const stili = StyleSheet.create({
   voci: { gap: spazi.s, flex: 1 },
   centro: { textAlign: 'center' },
   icona: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  monetaIcona: { width: 44, height: 44, borderRadius: 22, borderWidth: 4, alignItems: 'center', justifyContent: 'center' },
+  monetina: { position: 'absolute', width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: colori.testo, overflow: 'hidden' },
+  maglietta: { position: 'absolute', left: spazi.m },
+  targa: { position: 'absolute', bottom: 22, maxWidth: 150, paddingHorizontal: spazi.m, borderRadius: raggio.card },
+  sponsor: { alignItems: 'center', marginBottom: spazi.m },
   bullGrande: { alignItems: 'center', marginVertical: spazi.m },
-  giocatore: { height: 72, borderRadius: raggio.bottone, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spazi.l },
+  giocatore: { height: 76, borderRadius: raggio.bottone, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 84 },
   sorte: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   moneta: { width: 220, height: 220 },
-  faccia: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 110, borderWidth: 8, borderColor: '#00000033', alignItems: 'center', justifyContent: 'center', paddingHorizontal: spazi.l },
+  faccia: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 110, borderWidth: 8, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: spazi.l },
   ombra: { width: 160, height: 18, borderRadius: 9, backgroundColor: '#00000066', marginTop: spazi.l },
   risultatoNome: { width: '100%', textAlign: 'center' },
 });

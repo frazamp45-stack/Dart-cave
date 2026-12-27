@@ -43,7 +43,7 @@ export const FondoMaglia = memo(function FondoMaglia({ colore, disegno, secondo 
   );
 });
 
-/** Uno schermo pieno con la maglia di un giocatore: il disegno e il colore delle scritte. */
+/** Un riquadro o uno schermo con la maglia di un giocatore: il disegno e il colore delle scritte. */
 export function vestito({ colore, maglia }: { colore: string; maglia?: DatiMaglia }) {
   if (!maglia) return { testo: testoSu(colore), disegno: null };
   const m = magliaInScheda(colore, maglia, true);

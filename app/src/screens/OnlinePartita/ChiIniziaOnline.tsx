@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { RAGGIO_MASSIMO, type Avvio, type PuntoBull } from '../../../../online/gioco';
 import { Bottone } from '@/ui/Bottone';
 import { CardAzione } from '@/ui/Card';
+import { Maglia } from '@/ui/Maglia';
 import { Testata } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
 import { colori, misure, raggio, spazi, suScuro } from '@/ui/tema';
@@ -73,7 +74,7 @@ export function ChiIniziaOnline({ avvio, giocatori, utente, manda, onFine, onEsc
             <CardAzione titolo="Tiro al bull" descrizione="Una freccetta a testa: chi va più vicino inizia." figura={<Bull dimensione={44} />}
               disabled={attesa} onPress={() => void invia({ modo: 'bull' })} />
             <CardAzione titolo="Sorteggio" descrizione="Lancio della moneta, uguale sui due telefoni."
-              figura={<MonetaIcona colori={giocatori.map((g) => g.colore)} />} disabled={attesa} onPress={() => void invia({ modo: 'sorte' })} />
+              figura={<MonetaIcona giocatori={giocatori} />} disabled={attesa} onPress={() => void invia({ modo: 'sorte' })} />
           </View>
         )}
         {errore && !mio && !primo && <Testo accessibilityRole="alert" colore="pericolo" style={stili.centro}>Non inviato. Controlla la rete e riprova.</Testo>}
@@ -134,7 +135,12 @@ function TiroAlBull({ avvio, giocatori, utente, altro, attesa, onTiro }: TiroPro
       </View>
       {avvio.inizia ? (
         <View style={stili.legenda}>
-          {giocatori.map((g) => <Testo key={g.id} variante="bottone" style={{ color: suScuro(g.colore) }}>● {g.nome}</Testo>)}
+          {giocatori.map((g) => (
+            <View key={g.id} style={stili.voce}>
+              <Maglia colore={g.colore} disegno={g.maglia?.disegno} secondo={g.maglia?.secondo} lato={36} />
+              <Testo variante="bottone" style={{ color: suScuro(g.colore) }}>● {g.nome}</Testo>
+            </View>
+          ))}
         </View>
       ) : !inviato && <Bottone testo="È caduta qui" disabled={!scelto || attesa} onPress={() => scelto && onTiro(scelto)} />}
     </>
@@ -152,5 +158,6 @@ const stili = StyleSheet.create({
   spazio: { flex: 1, alignItems: 'center' },
   finestra: { borderRadius: raggio.card, overflow: 'hidden', backgroundColor: colori.superficie },
   segno: { position: 'absolute', width: SEGNO, height: SEGNO, borderRadius: SEGNO / 2, borderWidth: 3, borderColor: '#FFFFFF' },
+  voce: { flexDirection: 'row', alignItems: 'center', gap: spazi.s },
   legenda: { flexDirection: 'row', justifyContent: 'center', gap: spazi.l },
 });
