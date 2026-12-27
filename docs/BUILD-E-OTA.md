@@ -57,7 +57,7 @@ Dalla radice:
 gh workflow run ipa.yml --ref main -f platform=both -f channel=test
 ```
 
-Da Actions si può scegliere anche solo `ios` o `android`. Compila quando cambia il fingerprint, ad esempio dopo aggiornamenti di Expo SDK, moduli nativi, plugin o configurazione nativa. Le modifiche a TypeScript e ai normali asset del bundle si possono distribuire via OTA se il fingerprint resta uguale. Icone, splash screen e asset inclusi nella configurazione nativa possono richiedere una build.
+Da Actions si può scegliere anche solo `ios` o `android`. Compila quando cambia il fingerprint, ad esempio dopo aggiornamenti di Expo SDK, moduli nativi, plugin o configurazione nativa. Le modifiche a TypeScript e ai normali asset del bundle si possono distribuire via OTA se il fingerprint resta uguale. L’icona e l’immagine di avvio arrivano solo con una build nuova, ma non cambiano l’impronta: chi ha l’app vecchia continua a ricevere gli OTA (vedi [`app/impronta/LEGGIMI.md`](../app/impronta/LEGGIMI.md)).
 
 - **iOS**. Scarica l’IPA e firma/installalo in SideStore. Per aggiornare, usa la stessa identità di firma e mantieni la stessa installazione. Il controllo finale va fatto sul dispositivo.
 - **Android**. Scarica `Dart-Cave-da-firmare.apk` e installalo così com'è, sopra l'app che c'è già. Nonostante il nome non va firmato di nuovo: vedi [Firma dell'APK](#firma-dellapk-si-tiene-quella-attuale).
