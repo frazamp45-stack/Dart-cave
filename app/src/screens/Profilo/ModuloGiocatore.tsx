@@ -4,11 +4,11 @@ import { MASSIMO_NOME } from '@/profilo';
 import { Bottone, Fila } from '@/ui/Bottone';
 import { Campo } from '@/ui/Campo';
 import { Dialogo } from '@/ui/Dialogo';
-import { Gruppo, Schermata } from '@/ui/Schermata';
+import { Schermata } from '@/ui/Schermata';
 import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
 import { aggiornaProfilo } from './profilo';
-import { SceltaColore } from './SceltaColore';
+import { SceltaMaglia } from './SceltaMaglia';
 
 type Props = {
   titolo: string;
@@ -19,7 +19,7 @@ type Props = {
   elimina?: () => Promise<void>;
 };
 
-/** Nome, soprannome e colore di un giocatore, nuovo o già salvato. */
+/** Nome, soprannome e maglia di un giocatore, nuovo o già salvato. */
 export function ModuloGiocatore({ titolo, iniziale, chiudi, salva, elimina }: Props) {
   const [bozza, modifica] = useState(iniziale);
   const [conferma, chiedi] = useState(false);
@@ -54,9 +54,7 @@ export function ModuloGiocatore({ titolo, iniziale, chiudi, salva, elimina }: Pr
         onChangeText={(nome) => modifica({ ...bozza, nome })} />
       <Campo titolo="Soprannome" placeholder="Facoltativo" value={bozza.soprannome ?? ''} editable={!occupato} maxLength={MASSIMO_NOME}
         onChangeText={(soprannome) => modifica({ ...bozza, soprannome })} />
-      <Gruppo titolo="Colore in partita">
-        <SceltaColore valore={bozza.colore} disabled={occupato} scegli={(colore) => modifica({ ...bozza, colore })} />
-      </Gruppo>
+      <SceltaMaglia g={bozza} disabled={occupato} cambia={modifica} />
       {bozza.canzoneIngresso && <Testo variante="nota" colore="testoTenue">Ingresso · {bozza.canzoneIngresso.nome}</Testo>}
       {elimina && <Bottone testo="Elimina giocatore" variante="pericolo" icona="trash-2" disabled={occupato} onPress={() => chiedi(true)} />}
       {!!errore && !conferma && <Testo accessibilityRole="alert" colore="pericolo">{errore}</Testo>}

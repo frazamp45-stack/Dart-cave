@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { PunteggioGiocatore } from '@dartcave/core';
 import { decimali } from '@/ui/numeri';
+import { FondoMaglia } from '@/ui/Maglia';
+import { magliaInScheda, type DatiMaglia } from '@/ui/maglie';
 import { Testo } from '@/ui/Testo';
 import { colori, raggio, spazi, suScuro, testoSu, tipografia } from '@/ui/tema';
 
@@ -9,6 +11,7 @@ export interface DatiScheda {
   id: string;
   nome: string;
   colore: string;
+  maglia?: DatiMaglia;
   punteggio: PunteggioGiocatore;
   media: number;
   ultimo?: string;
@@ -64,8 +67,11 @@ export function SchedeGiocatori({ schede, attivoId, mostraSet, impulso, densita,
 
 function Scheda({ s, corpo, attiva, compatta, stretta, minima, mostraSet, impulso, onDettaglio }: { s: DatiScheda; corpo: number; attiva: boolean; compatta: boolean; stretta: boolean; minima: boolean; mostraSet: boolean; impulso: number; onDettaglio: () => void }) {
   // Chi tira ha la scheda piena di colore, gli altri una scheda scura con il proprio colore.
-  const colore = attiva ? testoSu(s.colore) : suScuro(s.colore);
-  const testo = attiva ? colore : colori.testo;
+  const maglia = s.maglia && magliaInScheda(s.colore, s.maglia, attiva);
+  const colore = maglia?.testo ?? (attiva ? testoSu(s.colore) : suScuro(s.colore));
+  const testo = maglia?.testo ?? (attiva ? colore : colori.testo);
+  const sfondo = { backgroundColor: maglia?.colore ?? (attiva ? s.colore : colori.superficie) };
+  const disegno = maglia && <FondoMaglia colore={maglia.colore} secondo={maglia.secondo} disegno={s.maglia!.disegno} />;
   const scala = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (!impulso) return;
@@ -82,7 +88,8 @@ function Scheda({ s, corpo, attiva, compatta, stretta, minima, mostraSet, impuls
 
   // In tanti su uno schermo basso: nome e punti su una riga sola, il resto si vede a fine partita.
   if (minima) return (
-    <Pressable {...tocco} style={[stili.scheda, stili.schedaMinima, { backgroundColor: attiva ? s.colore : colori.superficie }]}>
+    <Pressable {...tocco} style={[stili.scheda, stili.schedaMinima, sfondo]}>
+      {disegno}
       <Testo variante="sottotitolo" style={{ color: colore, flexShrink: 1 }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{s.nome}</Testo>
       <Animated.Text maxFontSizeMultiplier={MASSIMO} style={[tipografia.titolo, { color: colore, transform: [{ scale: scala }] }]}>{s.rimanente}</Animated.Text>
     </Pressable>
@@ -93,11 +100,12 @@ function Scheda({ s, corpo, attiva, compatta, stretta, minima, mostraSet, impuls
       {...tocco}
       style={[
         stili.scheda,
-        { backgroundColor: attiva ? s.colore : colori.superficie },
+        sfondo,
         compatta && { flexBasis: '45%', flexGrow: 1 },
         stretta && stili.schedaStretta,
       ]}
     >
+      {disegno}
       <View style={stili.riga}>
         <Testo variante="sottotitolo" style={{ color: colore, flexShrink: 1 }} numberOfLines={1} maxFontSizeMultiplier={MASSIMO}>{s.nome}</Testo>
         <Testo variante="sottotitolo" style={{ color: testo }} maxFontSizeMultiplier={MASSIMO}>
@@ -146,7 +154,7 @@ function Dato({ sigla, valore, colore, piccolo }: { sigla: string; valore: strin
 const stili = StyleSheet.create({
   blocco: { flexDirection: 'row', gap: spazi.s },
   aCapo: { flexWrap: 'wrap', alignContent: 'stretch' },
-  scheda: { flex: 1, justifyContent: 'space-between', padding: spazi.m, borderRadius: raggio.card },
+  scheda: { flex: 1, justifyContent: 'space-between', padding: spazi.m, borderRadius: raggio.card, overflow: 'hidden' },
   schedaMinima: { flexBasis: '45%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, paddingVertical: spazi.s, paddingHorizontal: spazi.sm },
   schedaStretta: { paddingVertical: spazi.s, paddingHorizontal: spazi.sm },
   riga: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s },

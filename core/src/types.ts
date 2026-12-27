@@ -22,6 +22,8 @@ export interface Giocatore {
   creatoIl: DataISO;
   /** Colore per riconoscerlo nelle schermate, es. "#E53935". */
   colore?: string;
+  /** Il disegno della sua maglia, nel secondo colore sopra il primo. Se manca, tinta unita. */
+  maglia?: { disegno: string; secondo: string };
   /** Soprannome mostrato nel prematch, es. "The Queen of the Cave". */
   soprannome?: string;
   /**

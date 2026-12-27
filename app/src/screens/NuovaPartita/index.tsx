@@ -48,7 +48,7 @@ export default function NuovaPartitaSchermata() {
           {dati.map((g) => {
             const indice = scelti.indexOf(g.id);
             return (
-              <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} posto={indice + 1} tu={!!g.mio}
+              <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} maglia={g.maglia} posto={indice + 1} tu={!!g.mio}
                 accessibilityRole="checkbox" accessibilityLabel={g.nome} accessibilityState={{ checked: indice >= 0 }} disabled={attesa}
                 onPress={() => ordina(indice < 0 ? [...scelti, g.id] : scelti.filter((id) => id !== g.id))} />
             );

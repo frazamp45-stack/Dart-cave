@@ -9,18 +9,18 @@ import { presentaMio } from '@/online/presenza';
 import { useSessione } from '@/online/useSessione';
 import { nomeInPartita, soprannomeAccanto } from '@/profilo';
 import { elencoGiocatori, eliminaGiocatore, salvaGiocatore } from '@/storage';
-import { BottoneIcona, Collegamento } from '@/ui/Bottone';
+import { Bottone, Collegamento } from '@/ui/Bottone';
 import { Card, CardAzione } from '@/ui/Card';
+import { Maglia } from '@/ui/Maglia';
 import { Scelta } from '@/ui/Scelta';
 import { SceltaGiocatore } from '@/ui/SceltaGiocatore';
 import { Gruppo, Schermata } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
-import { colori, spazi, testoSu } from '@/ui/tema';
+import { colori, coloriGiocatori, spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
 import { ChiSei } from './ChiSei';
 import { ModuloGiocatore } from './ModuloGiocatore';
 import { giocatoreNuovo } from './profilo';
-import { SceltaColore } from './SceltaColore';
 
 /** Chi usa il telefono, e sotto gli altri giocatori. */
 export default function ProfiloSchermata() {
@@ -72,21 +72,16 @@ export default function ProfiloSchermata() {
       <Gruppo titolo="Il tuo profilo" azione={<Collegamento testo="Non sei tu?" onPress={() => cambiaGiocatore(true)} />}>
         <Card style={s.io}>
           <View style={s.riga}>
-            <View style={[s.bollo, { backgroundColor: io.colore ?? colori.superficieAlta }]}>
-              <Feather name="user" size={28} color={io.colore ? testoSu(io.colore) : colori.testo} />
-            </View>
+            <Maglia colore={io.colore ?? coloriGiocatori[0]} disegno={io.maglia?.disegno} secondo={io.maglia?.secondo} lato={84} />
             <View style={s.nome}>
               <Testo variante="titolo" numberOfLines={1} adjustsFontSizeToFit>{nome}</Testo>
               {!!io.soprannome && <Testo colore="testoTenue" numberOfLines={1}>{soprannomeAccanto(nome, io.soprannome) ?? io.nome}</Testo>}
             </View>
-            <BottoneIcona icona="edit-2" etichetta="Modifica il tuo profilo" onPress={() => modifica(io)} />
           </View>
           {!!io.soprannome && <Scelta titolo="In partita mi chiamo" opzioni={['nome', 'soprannome'] as const} perRiga={2}
             valore={io.mio?.colSoprannome ? 'soprannome' : 'nome'} etichetta={(v) => (v === 'nome' ? io.nome : io.soprannome!)}
             scegli={(v) => subito({ ...io, mio: { ...io.mio, colSoprannome: v === 'soprannome' } })} />}
-          <Gruppo titolo="Il mio colore">
-            <SceltaColore valore={io.colore} scegli={(colore) => subito({ ...io, colore })} />
-          </Gruppo>
+          <Bottone testo="Cambia maglia e nome" icona="edit-2" onPress={() => modifica(io)} />
           {errore && <Testo accessibilityRole="alert" colore="pericolo">Non sono riuscito a salvare. Riprova.</Testo>}
         </Card>
         <Link href="/suoni" asChild>
@@ -100,7 +95,7 @@ export default function ProfiloSchermata() {
 
       <Gruppo titolo="Altri giocatori su questo telefono" azione={<Collegamento testo="Aggiungi" accessibilityLabel="Aggiungi giocatore" onPress={() => modifica(giocatoreNuovo(dati))} />}>
         {altri.length ? altri.map((g) => (
-          <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} accessibilityRole="button" accessibilityLabel={`Modifica ${g.nome}`}
+          <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} maglia={g.maglia} accessibilityRole="button" accessibilityLabel={`Modifica ${g.nome}`}
             onPress={() => modifica(g)} coda={<Feather name="edit-2" size={18} color={colori.testoTenue} />} />
         )) : <Testo variante="nota" colore="testoTenue">Aggiungi chi gioca con te su questo telefono.</Testo>}
       </Gruppo>
@@ -112,5 +107,4 @@ const s = StyleSheet.create({
   io: { gap: spazi.m },
   riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.m },
   nome: { flex: 1 },
-  bollo: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
 });

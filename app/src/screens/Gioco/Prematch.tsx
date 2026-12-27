@@ -5,6 +5,8 @@ import type { AudioLocale, Partita } from '@dartcave/core';
 import { statisticheGiocatore, testaATesta, type StatisticheGiocatore } from '@dartcave/stats';
 import { Bottone } from '@/ui/Bottone';
 import { decimali, percentuale } from '@/ui/numeri';
+import { FondoMaglia } from '@/ui/Maglia';
+import { magliaInScheda, type DatiMaglia } from '@/ui/maglie';
 import { Testo } from '@/ui/Testo';
 import { colori, raggio, spazi, suScuro, testoSu, tipografia } from '@/ui/tema';
 import { ferma, suona, suonaInFila, type ImpostazioniSuoni } from '@/suoni';
@@ -13,6 +15,7 @@ export interface GiocatorePrematch {
   id: string;
   nome: string;
   soprannome?: string;
+  maglia?: DatiMaglia;
   colore: string;
   canzone?: AudioLocale;
   voceNome?: AudioLocale;
@@ -137,6 +140,13 @@ function useEntrata(ritardo = 0) {
   return v;
 }
 
+/** Lo schermo pieno con la maglia del giocatore. */
+function vestito({ colore, maglia }: GiocatorePrematch) {
+  if (!maglia) return { testo: testoSu(colore), disegno: null };
+  const m = magliaInScheda(colore, maglia, true);
+  return { testo: m.testo, disegno: <FondoMaglia colore={m.colore} secondo={m.secondo} disegno={maglia.disegno} /> };
+}
+
 function Benvenuto({ giocatori }: { giocatori: GiocatorePrematch[] }) {
   const v = useEntrata();
   return (
@@ -171,11 +181,12 @@ function righeStatistiche(s: StatisticheGiocatore): [string, string][] {
 
 function SchedaGiocatore({ giocatore, numero, storico, nota }: { giocatore: GiocatorePrematch; numero: number; storico: Partita[]; nota?: string }) {
   const v = useEntrata();
-  const testo = testoSu(giocatore.colore);
+  const { testo, disegno } = vestito(giocatore);
   const s = statisticheGiocatore(storico, giocatore.id);
   const nome = giocatore.nome;
   return (
     <View style={[stili.pieno, { backgroundColor: giocatore.colore, justifyContent: 'flex-start', paddingTop: 110 }]}>
+      {disegno}
       <Testo variante="sottotitolo" style={{ color: testo }}>{numero === 1 ? 'Il primo sfidante' : 'Lo sfidante'}</Testo>
       <Animated.Text
         numberOfLines={1}
@@ -280,10 +291,11 @@ function Pallino({ colore, ritardo }: { colore: string; ritardo: number }) {
 
 function Inizia({ giocatore }: { giocatore: GiocatorePrematch }) {
   const v = useEntrata();
-  const testo = testoSu(giocatore.colore);
+  const { testo, disegno } = vestito(giocatore);
   const nome = giocatore.nome;
   return (
     <View style={[stili.pieno, { backgroundColor: giocatore.colore }]}>
+      {disegno}
       <Testo variante="sottotitolo" style={{ color: testo }}>Inizia</Testo>
       <Animated.Text numberOfLines={1} style={[stili.nome, { color: testo, fontSize: Math.min(78, Math.floor(340 / (nome.length * 0.5))) }, { transform: [{ scale: v }] }]}>
         {nome}

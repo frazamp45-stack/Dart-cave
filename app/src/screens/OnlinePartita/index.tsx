@@ -178,6 +178,7 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
       <Tavolo
         partita={partita}
         coloreDi={coloreDi}
+        magliaDi={(gid) => profili.find((_, i) => partita.giocatori[i].id === gid)?.maglia}
         freccette={freccette}
         onFreccette={(f) => segna({ revisione: stanza.revisione, freccette: f })}
         onTurno={(input, dopo) => void gioca(input, dopo)}
@@ -204,9 +205,9 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
       {mostraPrematch && (
         <Prematch
           giocatori={partita.giocatori.map((g, i) => {
-            const { locale, soprannome } = profili[i];
+            const { locale, soprannome, maglia } = profili[i];
             const voce = voceDi(suoni, locale?.nome ?? g.nome, locale?.voce);
-            return { id: g.id, nome: g.nome, soprannome: soprannomeAccanto(g.nome, soprannome), colore: coloreDi(g.id), canzone: locale?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
+            return { id: g.id, nome: g.nome, soprannome: soprannomeAccanto(g.nome, soprannome), colore: coloreDi(g.id), maglia, canzone: locale?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
           })}
           iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
           storico={storico.filter((p) => [a, b].every((g) => p.giocatori.some((x) => x.id === g.id)))}

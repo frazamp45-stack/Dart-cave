@@ -1,6 +1,7 @@
 import Feather from '@expo/vector-icons/Feather';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
+import { Maglia } from './Maglia';
 import { Testo } from './Testo';
 import { Tu } from './Tu';
 import { colori, misure, raggio, spazi } from './tema';
@@ -9,6 +10,7 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
   nome: string;
   soprannome?: string;
   colore?: string;
+  maglia?: { disegno: string; secondo: string };
   /** Posto nell'ordine di lancio, da 1. Se manca non è scelto. */
   posto?: number;
   /** È chi usa il telefono. */
@@ -18,10 +20,10 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
 };
 
 /** Un giocatore da mettere in ordine di lancio. */
-export function SceltaGiocatore({ nome, soprannome, colore, posto, tu, coda, ...props }: Props) {
+export function SceltaGiocatore({ nome, soprannome, colore, maglia, posto, tu, coda, ...props }: Props) {
   return (
     <Pressable {...props} style={({ pressed }) => [stili.riga, !!posto && stili.scelto, pressed && { opacity: 0.7 }]}>
-      <Pallino colore={colore} />
+      {maglia && colore ? <Maglia colore={colore} disegno={maglia.disegno} secondo={maglia.secondo} lato={32} /> : <Pallino colore={colore} />}
       <Testo style={{ flex: 1 }} numberOfLines={1}>
         {nome}{!!soprannome && <Testo colore="testoTenue"> {soprannome}</Testo>}
       </Testo>

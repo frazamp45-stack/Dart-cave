@@ -69,7 +69,7 @@ export default function SfidaBotSchermata() {
       {dati && <View style={s.sezioni}>
         {io && !altri ? (
           <Gruppo titolo="Chi gioca" azione={giocatori.length > 1 && <Collegamento testo="Cambia" onPress={() => mostraAltri(true)} />}>
-            <SceltaGiocatore nome={io.nome} soprannome={io.soprannome} colore={io.colore} posto={1} tu coda={null} disabled />
+            <SceltaGiocatore nome={io.nome} soprannome={io.soprannome} colore={io.colore} maglia={io.maglia} posto={1} tu coda={null} disabled />
           </Gruppo>
         ) : giocatori.length ? (
           <Scelta titolo="Chi gioca" opzioni={giocatori.map((g) => g.id)} valore={giocatore?.id ?? ''} scegli={scegli}

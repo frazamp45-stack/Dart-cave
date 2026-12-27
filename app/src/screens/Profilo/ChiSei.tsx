@@ -51,7 +51,7 @@ export function ChiSei({ giocatori, fatto, annulla }: { giocatori: Giocatore[]; 
         </Testo>
         {giocatori.length > 0 && <Gruppo titolo="Giocatori su questo telefono">
           {giocatori.map((g) => (
-            <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} posto={g.id === scelto ? 1 : 0}
+            <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} maglia={g.maglia} posto={g.id === scelto ? 1 : 0}
               coda={g.id === scelto ? <Feather name="check" size={20} color={colori.secondarioVivo} /> : null}
               accessibilityRole="radio" accessibilityLabel={g.nome} accessibilityState={{ checked: g.id === scelto }} onPress={() => scegli(g.id)} />
           ))}

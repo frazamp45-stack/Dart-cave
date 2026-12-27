@@ -7,6 +7,7 @@ import { soprannomeAccanto } from '@/profilo';
 import { caricaPartita, elencoGiocatori, elencoPartite, eliminaPartita, salvaPartita } from '@/storage';
 import { caricaVisita, salvaVisita, segnaPartitaAperta } from '@/storage/ripresa';
 import { caricaImpostazioniSuoni, voceDi, type ImpostazioniSuoni } from '@/suoni';
+import { magliaValida } from '@/ui/maglie';
 import { colori, coloriGiocatori } from '@/ui/tema';
 import { ChiInizia } from './ChiInizia';
 import { MenuUscita } from './MenuUscita';
@@ -118,6 +119,7 @@ export default function GiocoSchermata() {
   const tavolo = {
     partita,
     coloreDi,
+    magliaDi: (gid: string) => magliaValida(profili[gid]?.maglia),
     freccette,
     onFreccette: setFreccette,
     onTurno: (_: InputTurno, nuova: Partita) => void aggiorna(nuova),
@@ -149,7 +151,7 @@ export default function GiocoSchermata() {
           giocatori={partita.giocatori.map((g) => {
             const p = profili[g.id];
             const voce = voceDi(suoni, p?.nome ?? g.nome, p?.voce);
-            return { id: g.id, nome: g.nome, soprannome: soprannomeAccanto(g.nome, p?.soprannome), colore: coloreDi(g.id), canzone: p?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
+            return { id: g.id, nome: g.nome, soprannome: soprannomeAccanto(g.nome, p?.soprannome), colore: coloreDi(g.id), maglia: magliaValida(p?.maglia), canzone: p?.canzoneIngresso, voceNome: voce.nome, voceInizia: voce.inizia };
           })}
           iniziaId={partita.set[0].legs[0].iniziaGiocatoreId}
           storico={storico}

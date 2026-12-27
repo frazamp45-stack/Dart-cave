@@ -1,4 +1,3 @@
-import Feather from '@expo/vector-icons/Feather';
 import type { Giocatore } from '@dartcave/core';
 import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -14,10 +13,11 @@ import { Bottone, BottoneIcona, Collegamento, Fila } from '@/ui/Bottone';
 import { Campo } from '@/ui/Campo';
 import { Card, CardAzione } from '@/ui/Card';
 import { Linguette } from '@/ui/Linguette';
+import { Maglia } from '@/ui/Maglia';
 import { Scelta } from '@/ui/Scelta';
 import { Gruppo } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
-import { colori, spazi, testoSu } from '@/ui/tema';
+import { colori, coloriGiocatori, spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
 import { statoVersione, VERSIONE } from '@/versione';
 import { Archivio } from './Archivio';
@@ -151,9 +151,7 @@ function Collegamenti({ io, utente, sulServer, occupato, esegui, fatto }: Pick<C
     <Testo variante="sottotitolo">Il tuo profilo online</Testo>
     <Testo variante="nota" colore="testoTenue">Preso dal tuo Profilo: gli amici ti vedranno così.</Testo>
     <View style={stili.amico}>
-      <View style={[stili.bollo, { backgroundColor: io.colore ?? colori.superficieAlta }]}>
-        <Feather name="user" size={22} color={io.colore ? testoSu(io.colore) : colori.testo} />
-      </View>
+      <Maglia colore={io.colore ?? coloriGiocatori[0]} disegno={io.maglia?.disegno} secondo={io.maglia?.secondo} lato={72} />
       <View style={{ flex: 1 }}>
         <Testo variante="sottotitolo">{nome}</Testo>
         {!!soprannomeAccanto(nome, io.soprannome) && <Testo variante="nota" colore="testoTenue">{io.soprannome}</Testo>}
@@ -271,6 +269,5 @@ const stili = StyleSheet.create({
   stato: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s },
   codice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s },
   amico: { flexDirection: 'row', alignItems: 'center', gap: spazi.sm },
-  bollo: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   pallino: { width: 12, height: 12, borderRadius: 6 },
 });

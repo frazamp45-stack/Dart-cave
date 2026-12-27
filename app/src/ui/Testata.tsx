@@ -57,17 +57,17 @@ export function Intestazione({ mostra = true, onIndietro, ...props }: Props & { 
   const premi = useRef({ indietro: onIndietro, azione: props.azione?.onPress });
   useLayoutEffect(() => { premi.current = { indietro: onIndietro, azione: props.azione?.onPress }; });
   const suIndietro = !!onIndietro;
-  const { titolo, sotto, etichettaIndietro } = props;
+  const { titolo, sotto, senzaIndietro, etichettaIndietro } = props;
   const { icona, etichetta } = props.azione ?? {};
   useLayoutEffect(() => {
     navigazione.setOptions({
       headerShown: mostra,
       header: () => (
-        <Testata titolo={titolo} sotto={sotto} etichettaIndietro={etichettaIndietro} onIndietro={suIndietro ? () => premi.current.indietro?.() : undefined}
+        <Testata titolo={titolo} sotto={sotto} senzaIndietro={senzaIndietro} etichettaIndietro={etichettaIndietro} onIndietro={suIndietro ? () => premi.current.indietro?.() : undefined}
           azione={icona && etichetta ? { icona, etichetta, onPress: () => premi.current.azione?.() } : undefined} />
       ),
     });
-  }, [navigazione, mostra, titolo, sotto, etichettaIndietro, suIndietro, icona, etichetta]);
+  }, [navigazione, mostra, titolo, sotto, senzaIndietro, etichettaIndietro, suIndietro, icona, etichetta]);
   useLayoutEffect(() => () => navigazione.setOptions({ headerShown: true, header: testataRotta }), [navigazione]);
   return null;
 }

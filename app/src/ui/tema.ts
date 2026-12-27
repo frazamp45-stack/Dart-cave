@@ -23,6 +23,8 @@ export const colori = {
   verde: '#35C978',
   /** Il giocatore tirato dal telefono: acciaio, così non si confonde con le persone. */
   bot: '#5F6B78',
+  /** Il contorno delle maglie: stacca quelle nere dal fondo. */
+  bordoMaglia: '#6B6159',
   /** Sconfitte e bust. */
   rosso: '#D3122F',
   /** Cancellare, errori. */
@@ -36,8 +38,14 @@ export const bersaglio = { nero: '#17171A', crema: '#EFE3C6', rosso: '#D3122F', 
 export const nomiColori: Record<string, string> = {
   '#E0480B': 'Arancio', '#2F6BFF': 'Blu', '#F2B705': 'Oro', '#0B8A94': 'Turchese',
   '#7A35E8': 'Viola', '#0E8A45': 'Verde', '#D6248A': 'Fucsia',
+  '#D3122F': 'Rosso', '#8A1538': 'Bordeaux', '#FF7A66': 'Corallo', '#FFD93B': 'Giallo', '#9CCB19': 'Lime', '#2FC79A': 'Menta', '#1F5B3A': 'Bosco',
+  '#45B5F5': 'Celeste', '#23307A': 'Blu notte', '#4A3FC4': 'Indaco', '#B48CF2': 'Lilla', '#F58BB5': 'Rosa', '#7A4A24': 'Cuoio', '#CDB487': 'Sabbia',
 };
 export const coloriGiocatori = Object.keys(nomiColori);
+
+/** Nel disegno della maglia ci sono anche il bianco e il nero: da soli non distinguerebbero un giocatore. */
+export const nomiSecondi: Record<string, string> = { '#F7F3EC': 'Bianco', '#17171A': 'Nero', ...nomiColori };
+export const coloriSecondi = Object.keys(nomiSecondi);
 
 /** I colori dei profili salvati prima della 1.2.0: stessa tinta, più intensa. */
 const DI_PRIMA: Record<string, string> = {
@@ -51,6 +59,20 @@ const luce = ([r, g, b]: number[]) => 0.299 * r + 0.587 * g + 0.114 * b;
 /** Testo leggibile sopra un colore di giocatore. */
 export function testoSu(colore: string): string {
   return luce(canali(colore)) > 150 ? '#17171A' : '#FFFFFF';
+}
+
+const lineare = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+const luminanza = (colore: string) => canali(colore).map(lineare).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+/** Contrasto tra due colori, da 1 a 21: da 4,5 in su si legge anche il testo piccolo. */
+export function contrasto(a: string, b: string): number {
+  const [x, y] = [luminanza(a), luminanza(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+/** `quanto` va da 0 (tutto `a`) a 1 (tutto `b`). */
+export function mescola(a: string, b: string, quanto: number): string {
+  const [x, y] = [canali(a), canali(b)];
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * quanto).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
 /** Il colore di un giocatore schiarito quanto basta per leggerlo sullo sfondo scuro. */
