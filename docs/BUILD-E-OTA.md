@@ -58,15 +58,18 @@ gh workflow run ipa.yml --ref main -f platform=both -f channel=test
 Da Actions si può scegliere anche solo `ios` o `android`. Compila quando cambia il fingerprint, ad esempio dopo aggiornamenti di Expo SDK, moduli nativi, plugin o configurazione nativa. Le modifiche a TypeScript e ai normali asset del bundle si possono distribuire via OTA se il fingerprint resta uguale. Icone, splash screen e asset inclusi nella configurazione nativa possono richiedere una build.
 
 - **iOS**. Scarica l’IPA e firma/installalo in SideStore. Per aggiornare, usa la stessa identità di firma e mantieni la stessa installazione. Il controllo finale va fatto sul dispositivo.
-- **Android**. Scarica `Dart-Cave-da-firmare.apk` e firmalo con `apksigner` e una chiave locale dedicata. Usa sempre quella chiave per aggiornare in loco. Il file prodotto in CI usa la firma di sviluppo di Gradle e serve da input ad `apksigner`.
+- **Android**. Scarica `Dart-Cave-da-firmare.apk` e installalo così com'è, sopra l'app che c'è già. Nonostante il nome non va firmato di nuovo: vedi [Firma dell'APK](#firma-dellapk-si-tiene-quella-attuale).
 - I file runtime accanto agli artefatti riportano le impronte effettivamente incluse nelle build. Gli artefatti sono pubblici e scadono dopo sette giorni.
 
-```powershell
-apksigner sign --ks dart-cave.p12 --ks-type PKCS12 --ks-key-alias dartcave --out Dart-Cave.apk Dart-Cave-da-firmare.apk
-apksigner verify --print-certs Dart-Cave.apk
-```
+### Firma dell'APK: si tiene quella attuale
 
-Crea il keystore una volta con `keytool -genkeypair -storetype PKCS12 -keystore dart-cave.p12 -alias dartcave -keyalg RSA -keysize 2048 -validity 10000`. Conserva chiave e password fuori da Git. La firma locale evita di affidare la chiave al repository pubblico.
+Decisione di Fra, 27 dicembre 2026. **Non firmare l'APK con una chiave nuova.** Android accetta un aggiornamento solo se ha la stessa firma dell'app installata: con un'altra chiave bisognerebbe disinstallare, e le partite salvate sul telefono si perderebbero.
+
+- L'APK del workflow è firmato con la chiave di sviluppo inclusa nel modello di Expo (`expo/template.tgz`, `android/app/debug.keystore`). È un file fisso, uguale a ogni build, quindi un APK nuovo si installa sopra il precedente e i dati restano.
+- Verificato sull'APK del 25 dicembre, quello installato: il suo certificato è lo stesso del modello. SHA-256 `FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C`.
+- Prima di distribuire un APK nuovo, soprattutto dopo un aggiornamento di Expo, controlla che l'impronta sia ancora quella: `apksigner verify --print-certs Dart-Cave-da-firmare.apk`. Se è diversa non installarlo.
+- **Limite:** la chiave è pubblica. Chiunque potrebbe preparare un APK che si installa sopra il nostro, se qualcuno lo installasse a mano. Quindi l'APK si prende solo da noi. Con questa firma l'app non si pubblica su uno store.
+- Se un giorno servisse una chiave del gruppo, la strada da studiare è la rotazione della firma (`apksigner rotate`, Android 9 e successivi), che dovrebbe permettere il passaggio senza disinstallare. Non è stata provata: prima si prova su un telefono senza dati da salvare, e si fa una copia delle partite.
 
 ## Prova su due telefoni
 
