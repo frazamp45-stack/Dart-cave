@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { magliaInScheda, type DatiMaglia } from './maglie';
 import { colori, secondoPer, testoSu } from './tema';
-import { disegni, type Disegno } from './disegni';
+import { formeDi, misuraDi } from './disegni';
 
 export interface AspettoMaglia {
   colore: string;
@@ -11,12 +11,14 @@ export interface AspettoMaglia {
   secondo?: string;
 }
 
-const formeDi = (disegno?: string) => (disegno && Object.hasOwn(disegni, disegno) ? disegni[disegno as Disegno].forme : []);
-
 function Forme({ disegno, secondo }: Pick<AspettoMaglia, 'disegno' | 'secondo'>) {
-  return formeDi(disegno).map(({ d, tratto }) => (
-    <Path key={d} d={d} fill={tratto ? 'none' : secondo} stroke={tratto ? secondo : undefined} strokeWidth={tratto} />
-  ));
+  return (
+    <G transform={misuraDi(disegno)}>
+      {formeDi(disegno).map(({ d, tratto, alterna }) => (
+        <Path key={d} d={d} fill={tratto ? 'none' : secondo} fillRule={alterna && 'evenodd'} stroke={tratto ? secondo : undefined} strokeWidth={tratto} />
+      ))}
+    </G>
+  );
 }
 
 /** Una banda sola: in un riquadro molto alto o molto basso sparirebbe o coprirebbe tutto, quindi segue le proporzioni. */
@@ -26,12 +28,14 @@ const ELASTICI = ['fascia', 'colonna', 'fianchi'];
  * Il disegno della maglia che riempie tutto il riquadro in cui sta, dietro al resto.
  * Sui telefoni il 100% di un elemento assoluto non conta i margini interni del
  * riquadro (sul web sì): per questo a riempirlo è una View con i soli bordi, e l'Svg sta dentro.
+ * Le figure con una misura loro si vedono sempre intere, gli altri disegni arrivano fino ai bordi.
  */
 export const FondoMaglia = memo(function FondoMaglia({ colore, disegno, secondo }: AspettoMaglia) {
   if (!formeDi(disegno).length) return null;
+  const intera = !!misuraDi(disegno);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio={ELASTICI.includes(disegno!) ? 'none' : 'xMidYMid slice'}>
+      <Svg width="100%" height="100%" viewBox={intera ? '8 10 84 84' : '0 0 100 100'} preserveAspectRatio={ELASTICI.includes(disegno!) ? 'none' : intera ? 'xMidYMid meet' : 'xMidYMid slice'}>
         <Rect x={-100} y={-100} width={300} height={300} fill={colore} />
         <Forme disegno={disegno} secondo={secondo} />
       </Svg>

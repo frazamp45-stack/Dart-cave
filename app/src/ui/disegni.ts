@@ -7,6 +7,8 @@ export interface Forma {
   d: string;
   /** Se c'è, la forma è una linea di questo spessore; altrimenti è piena. */
   tratto?: number;
+  /** Le parti una dentro l'altra si alternano: piena, vuota, piena. */
+  alterna?: true;
 }
 
 const passi = (da: number, a: number, ogni: number) => Array.from({ length: Math.floor((a - da) / ogni) + 1 }, (_, i) => da + i * ogni);
@@ -26,9 +28,30 @@ const picca = (x: number, y: number) => `M${n(x)} ${n(y - 8)}c8 7 9 13 4.5 13q-2
 const freccetta = (x: number, y: number) => `M${n(x - 13)} ${n(y + 13)}l8 -10l2 2zM${n(x - 5)} ${n(y + 2)}l8 -8l3 3l-8 8zM${n(x + 3)} ${n(y - 5)}l1 -8l7 -5l-1 6l6 -1l-5 7l-8 1z`;
 const piena = (...d: string[]): Forma[] => [{ d: d.join('') }];
 const linea = (tratto: number, ...d: string[]): Forma[] => [{ d: d.join(''), tratto }];
+const incisa = (...d: string[]): Forma[] => [{ d: d.join(''), alterna: true }];
+/** Un punto a destra dell'asse: distanza, altezza e, se ci si arriva in curva, il punto che la tira. */
+type Mezzo = [x: number, y: number, tiraX?: number, tiraY?: number];
+const passo = ([x, y, a, b]: Mezzo, verso = 1) => (a === undefined ? 'L' : `Q${n(50 + verso * a)} ${n(b!)} `) + `${n(50 + verso * x)} ${n(y)}`;
+/** Una figura simmetrica, dalla metà destra: parte e finisce sull'asse. */
+const simmetrica = (punti: Mezzo[]) => {
+  const ritorno = punti.slice(0, -1).map(([x, y], i): Mezzo => [x, y, punti[i + 1][2], punti[i + 1][3]]).reverse();
+  return `M${n(50 + punti[0][0])} ${n(punti[0][1])}${punti.slice(1).map((q) => passo(q)).join('')}${ritorno.map((q) => passo(q, -1)).join('')}z`;
+};
+/** Lo stesso pezzo a destra e a sinistra dell'asse. */
+const coppia = (punti: Mezzo[]) => [1, -1].map((v) => `M${n(50 + v * punti[0][0])} ${n(punti[0][1])}${punti.slice(1).map((q) => passo(q, v)).join('')}z`).join('');
+const occhi = (x: number, y: number, r: number) => cerchio(50 - x, y, r) + cerchio(50 + x, y, r);
+/** Un rettangolo con gli angoli tondi, girato intorno al suo centro. */
+const tondo = (x: number, y: number, l: number, a: number, r: number, gradi = 0) => {
+  const [c, s] = [Math.cos((gradi * Math.PI) / 180), Math.sin((gradi * Math.PI) / 180)];
+  const p = (u: number, v: number) => `${n(x + u * c - v * s)} ${n(y + u * s + v * c)}`;
+  const [w, h] = [l / 2, a / 2];
+  return `M${p(-w + r, -h)}L${p(w - r, -h)}Q${p(w, -h)} ${p(w, -h + r)}L${p(w, h - r)}Q${p(w, h)} ${p(w - r, h)}L${p(-w + r, h)}Q${p(-w, h)} ${p(-w, h - r)}L${p(-w, -h + r)}Q${p(-w, -h)} ${p(-w + r, -h)}z`;
+};
 /** Sfalsati di mezza casella una riga sì e una no. */
 const sparsi = (ogni: number, f: (x: number, y: number) => string) =>
   piena(...passi(0, 100, ogni).flatMap((y, i) => passi(i % 2 ? ogni / 2 : 0, 100 + ogni, ogni).map((x) => f(x, y))));
+const dado = (x: number, y: number, lato: number, gradi: number, punti: [number, number][]) =>
+  tondo(x, y, lato, lato, lato * 0.18, gradi) + punti.map(([a, b]) => cerchio(...raggiera(x, y, Math.hypot(a, b) * lato * 0.27, (Math.atan2(b, a) * 180) / Math.PI + gradi), lato * 0.085)).join('');
 
 export const disegni = {
   unita: { nome: 'Tinta unita', forme: [] },
@@ -154,13 +177,119 @@ export const disegni = {
   cuori: { nome: 'Cuori', forme: sparsi(22, cuore) },
   picche: { nome: 'Picche', forme: sparsi(22, picca) },
   quadrifogli: { nome: 'Quadrifogli', forme: sparsi(24, (x, y) => [[-3.4, -3.4], [3.4, -3.4], [-3.4, 3.4], [3.4, 3.4]].map(([a, b]) => cerchio(x + a, y + b, 3.6)).join('') + `M${n(x - 0.8)} ${n(y)}h1.6l3 10h-2z`) },
+  drago: {
+    nome: 'Drago',
+    forme: incisa(
+      simmetrica([[0, 27], [5, 20], [9, 29], [13, 24], [15, 14, 17, 20], [24, 3, 16, 7], [25, 24, 21, 14], [22, 35], [37, 29], [30, 42], [39, 48], [29, 52], [34, 63], [23, 60], [17, 68], [15, 80], [8, 88], [0, 85]]),
+      coppia([[6, 48], [21, 39], [17, 49], [10, 51]]), coppia([[3, 74], [9, 69], [8, 77]]), simmetrica([[0, 31], [3.5, 37], [0, 45]]), simmetrica([[0, 50], [3, 55], [0, 62]]),
+    ),
+  },
+  lupo: {
+    nome: 'Lupo',
+    forme: incisa(
+      simmetrica([[0, 31], [9, 27], [20, 7], [28, 30], [30, 45], [37, 54], [28, 56], [30, 66], [20, 65], [10, 80], [0, 86]]),
+      coppia([[14, 28], [19, 16], [23, 31]]), coppia([[7, 49], [21, 41], [17, 51]]), coppia([[4, 53], [7, 55], [8, 67]]), simmetrica([[0, 71], [6, 71], [4, 76], [0, 79]]),
+    ),
+  },
+  toro: {
+    nome: 'Toro',
+    forme: [...incisa(
+      simmetrica([[0, 32], [10, 29], [20, 32], [35, 8, 36, 28], [27, 41, 50, 34], [38, 43, 33, 39], [24, 50, 34, 51], [15, 70], [15, 79, 18, 75], [0, 85, 11, 86]]),
+      coppia([[8, 47], [19, 43], [15, 51]]), coppia([[3.5, 76], [9, 73, 8, 72], [6, 79, 10, 78]]), simmetrica([[0, 38], [4, 44], [0, 56]]),
+    ), ...linea(3, 'M44 84a6.5 7 0 1 0 12 0')],
+  },
+  squalo: {
+    nome: 'Squalo',
+    forme: incisa(
+      simmetrica([[0, 3], [24, 46, 18, 18], [45, 74, 38, 54], [26, 72, 34, 70], [21, 95, 26, 86], [0, 95]]), occhi(12, 28, 2.6), coppia([[23, 52], [21, 50], [22, 68], [24, 68]]),
+      // La bocca: ogni dente entra verso il centro, agli angoli resta liscia.
+      poligono(passi(0, 345, 15).flatMap((g) => {
+        const punto = (verso: number, r: number): [number, number] => { const [x, y] = raggiera(0, 0, r, verso); return [50 + x, 60 + y * 1.3]; };
+        return g % 180 < 25 || g % 180 > 155 || g % 30 === 0 ? [punto(g, 18)] : [punto(g - 13, 18), punto(g, 10), punto(g + 13, 18)];
+      })),
+    ),
+  },
+  serpente: {
+    nome: 'Serpente',
+    forme: [...incisa(
+      simmetrica([[0, 11], [11, 20, 10, 11], [9, 29, 12, 25], [27, 46, 26, 32], [9, 69, 27, 60], [9, 72], [0, 72]]),
+      coppia([[3, 19], [8, 17], [7, 22]]), coppia([[13, 40], [20, 48, 20, 42], [14, 56, 19, 54]]), ...[38, 45, 52, 59].map((y) => simmetrica([[0, y], [6, y - 1], [6, y + 2], [0, y + 3]])),
+    ), ...piena(tondo(50, 78, 54, 8, 4), tondo(50, 88, 66, 8, 4)), ...linea(1.8, 'M50 28V33')],
+  },
+  scorpione: {
+    nome: 'Scorpione',
+    forme: [
+      ...linea(3, ...[[41, -9], [48, -2], [55, 5], [62, 11]].flatMap(([y, g]) => [1, -1].map((v) => `M50 ${y}L${50 + v * 17} ${y + g / 2 - 3}L${50 + v * 26} ${y + g + 5}`))),
+      ...linea(5, ...[1, -1].map((v) => `M${50 + v * 5} 38Q${50 + v * 18} 38 ${50 + v * 20} 26`)),
+      ...piena(coppia([[15, 27], [18, 6, 9, 12], [21, 19, 17, 14], [28, 8, 27, 14], [25, 27, 32, 22]]), tondo(50, 50, 18, 30, 8), cerchio(50, 69, 5.5), cerchio(53, 77, 5), cerchio(60, 83, 4.6), cerchio(69, 84, 4.2), cerchio(76, 78, 3.8), 'M72 74Q70 62 79 58Q76 66 81 74z'),
+    ],
+  },
+  corvo: {
+    nome: 'Corvo',
+    forme: [...incisa('M14 36L31 27Q38 15 50 20Q58 24 60 34Q76 48 88 78L74 73L72 84L62 72Q42 76 34 58Q29 46 32 38z', cerchio(41, 28, 2.6), 'M50 42Q66 52 74 66Q58 64 50 42z'), ...linea(2.6, 'M48 70L46 86M38 88L46 86L52 89M57 72L57 86M49 88L57 86L64 89')],
+  },
+  pipistrello: {
+    nome: 'Pipistrello',
+    forme: incisa(simmetrica([[0, 33], [3, 33], [7, 23], [9, 38], [15, 41, 12, 41], [26, 24, 20, 34], [46, 46, 42, 28], [34, 53, 39, 44], [22, 59, 27, 48], [10, 64, 15, 54], [0, 80, 4, 66]]), coppia([[2, 40], [6, 37], [5.5, 42]])),
+  },
+  gorilla: {
+    nome: 'Gorilla',
+    forme: incisa(
+      simmetrica([[0, 9], [20, 26, 17, 10], [24, 38], [33, 42, 33, 36], [26, 56, 33, 55], [27, 68], [18, 84, 27, 80], [0, 90, 9, 90]]),
+      simmetrica([[0, 42], [10, 37, 4, 37], [20, 45, 20, 37], [13, 55, 19, 52], [21, 68, 20, 60], [0, 81, 20, 80]]),
+      coppia([[5, 47], [15, 43], [12, 50]]), coppia([[2, 62], [8, 58, 5, 57], [7, 64, 10, 63]]), simmetrica([[0, 70], [13, 68], [12, 73], [0, 75]]),
+    ),
+  },
+  birra: {
+    nome: 'Boccale di birra',
+    forme: [...piena(cerchio(31, 29, 8), cerchio(42, 23, 9), cerchio(54, 24, 9), cerchio(62, 30, 8), cerchio(38, 31, 6.5), cerchio(49, 30, 7.5), 'M57 32V45a4.5 4.5 0 0 0 9 0V32z'), ...incisa('M26 40H54V46a7.5 7.5 0 0 0 15 0V40V82Q69 87 64 87H31Q26 87 26 82z', tondo(36, 65, 5, 30, 2.5), tondo(47.5, 67, 5, 26, 2.5), tondo(59, 69, 5, 22, 2.5)), ...linea(6, 'M69 48H76Q82 48 82 54V68Q82 74 76 74H69')],
+  },
+  bomba: {
+    nome: 'Bomba',
+    forme: [...incisa(cerchio(45, 61, 26), 'M26 60A20 20 0 0 1 41 42L42.5 47A15 15 0 0 0 31.5 60z'), ...piena(tondo(61.5, 36, 18, 8, 2, 40), poligono(passi(0, 15, 1).map((i) => raggiera(82, 17, i % 2 ? 4.5 : 11, i * 22.5)))), ...linea(3.5, 'M64 33Q68 22 76 21')],
+  },
+  pugno: {
+    nome: 'Pugno',
+    forme: piena(...[[30, 38, 27], [42.5, 35, 33], [55, 36, 31], [67, 39, 25]].map(([x, y, a]) => tondo(x, y, 11, a, 5)), 'M24 55L36 55Q38 50 44 54L58 54Q64 54 64 59T58 64H46V67H66Q72 67 72 54V62Q72 72 65 77H34Q24 70 24 55z', tondo(49.5, 86, 33, 13, 3)),
+  },
+  dadi: {
+    nome: 'Dadi',
+    forme: incisa(dado(38, 38, 38, -14, [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]]), dado(63, 72, 32, 18, [[-1, -1], [0, 0], [1, 1]])),
+  },
+  ancora: {
+    nome: 'Ancora',
+    forme: [...linea(5, cerchio(50, 18, 7)), ...linea(7, 'M50 25V82', 'M36 36H64', 'M22 60Q26 82 50 84Q74 82 78 60'), ...piena('M14 66L20 50L32 62z', 'M86 66L80 50L68 62z')],
+  },
+  rosa: {
+    nome: 'Rosa',
+    forme: [...incisa('M50 10Q62 8 66 17Q78 20 75 32Q77 44 65 49Q58 57 50 54Q42 57 35 49Q23 44 25 32Q22 20 34 17Q38 8 50 10z', 'M33 21Q29 30 35 38Q42 46 54 44Q62 42 64 35Q60 47 48 48Q30 47 29 32Q29 25 33 21z', 'M41 17Q35 24 39 32Q45 40 55 37Q61 33 59 25Q57 20 51 20Q58 24 55 31Q50 36 44 31Q39 25 41 17z', 'M64 20Q71 24 70 33Q69 40 65 43Q68 32 64 20z'), ...linea(4, 'M50 53Q53 70 48 94'), ...piena('M51 74Q56 58 76 60Q72 76 51 77z', 'M49 86Q44 70 25 70Q28 86 49 89z')],
+  },
+  occhio: {
+    nome: 'Occhio',
+    forme: incisa('M12 50Q50 12 88 50Q50 88 12 50z', 'M21 50Q50 22 79 50Q50 78 21 50z', cerchio(50, 50, 14.5), cerchio(50, 50, 6.5), ...[60, 90, 120, 240, 270, 300].map((g) => poligono([raggiera(50, 50, 28, g - 6), raggiera(50, 50, 42, g), raggiera(50, 50, 28, g + 6)]))),
+  },
+  fantasma: {
+    nome: 'Fantasma',
+    forme: incisa('M24 84V44Q24 14 50 14Q76 14 76 44V84L67.3 76L58.7 86L50 76L41.3 86L32.7 76z', 'M34 42a6 8 0 1 0 12 0a6 8 0 1 0 -12 0z', 'M54 42a6 8 0 1 0 12 0a6 8 0 1 0 -12 0z', 'M44 61a6 7 0 1 0 12 0a6 7 0 1 0 -12 0z'),
+  },
+  alieno: {
+    nome: 'Alieno',
+    forme: incisa(simmetrica([[0, 11], [29, 36, 28, 11], [0, 89, 27, 66]]), coppia([[4, 56], [23, 38, 8, 40], [4, 56, 21, 57]]), coppia([[1.5, 65], [3, 65], [2.5, 68]]), simmetrica([[0, 75], [6, 74], [0, 78, 3, 78]])),
+  },
 } satisfies Record<string, { nome: string; forme: Forma[] }>;
 
 export type Disegno = keyof typeof disegni;
+
+export const formeDi = (disegno?: string): Forma[] => (disegno && Object.hasOwn(disegni, disegno) ? disegni[disegno as Disegno].forme : []);
+
+/** Disegnate grandi quanto il quadrato: sulla maglia si rimpiccioliscono, così stanno tra le maniche e sotto il collo. */
+const GRANDI: string[] = ['drago', 'lupo', 'toro', 'squalo', 'serpente', 'scorpione', 'corvo', 'pipistrello', 'gorilla', 'fantasma', 'alieno', 'occhio', 'birra', 'dadi', 'bomba', 'pugno', 'ancora', 'rosa'];
+export const misuraDi = (disegno?: string) => (disegno && GRANDI.includes(disegno) ? 'translate(11 13) scale(0.78)' : undefined);
 
 /** Come si sfogliano nella scelta: dal più semplice al più vistoso. */
 export const famiglieDisegni: { nome: string; disegni: Disegno[] }[] = [
   { nome: 'Classici', disegni: ['unita', 'strisce', 'gessato', 'cerchi', 'fascia', 'colonna', 'fianchi', 'spalle', 'banda', 'diagonali', 'meta', 'taglio', 'quarti', 'croce', 'freccia', 'griglia', 'scozzese', 'scacchi'] },
   { nome: 'Fantasie', disegni: ['saette', 'onde', 'rombi', 'pois', 'triangoli', 'alveare', 'squame', 'mattoni', 'pioggia', 'coriandoli', 'schizzi', 'mimetica', 'tigre', 'leopardo', 'pixel', 'schegge', 'circuito', 'spirale'] },
-  { nome: 'Figure', disegni: ['bersaglio', 'freccette', 'grotta', 'fiamme', 'fulmine', 'raggi', 'colata', 'artigli', 'ragnatela', 'teschio', 'ali', 'corona', 'montagne', 'tramonto', 'stelle', 'cuori', 'picche', 'quadrifogli'] },
+  { nome: 'Figure', disegni: ['bersaglio', 'freccette', 'grotta', 'fiamme', 'fulmine', 'raggi', 'colata', 'artigli', 'ragnatela', 'teschio', 'ali', 'corona', 'montagne', 'tramonto', 'stelle', 'cuori', 'picche', 'quadrifogli',
+    'drago', 'lupo', 'toro', 'squalo', 'serpente', 'scorpione', 'corvo', 'pipistrello', 'gorilla', 'fantasma', 'alieno', 'occhio', 'birra', 'dadi', 'bomba', 'pugno', 'ancora', 'rosa'] },
 ];
