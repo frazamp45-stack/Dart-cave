@@ -64,6 +64,16 @@ export async function operazione(nome: string, parametri: Record<string, unknown
   if (error) throw new Error(error.code === 'P0001' ? error.message : 'Operazione non riuscita. Aggiorna e riprova.');
 }
 
+/** Toglie il mio ultimo turno. Le funzioni del server pubblicate prima della 1.6.0 non lo sanno fare. */
+export async function correggi(id: string, revisione: number) {
+  try {
+    await invia({ id, revisione, azione: 'annulla' });
+  } catch (e) {
+    const vecchio = e instanceof Error && (e.message === 'Azione non valida' || e.message === 'Stanza conclusa');
+    throw vecchio ? new Error('Il server va ancora aggiornato: per ora il tiro non si può correggere.') : e;
+  }
+}
+
 export async function invia(comando: Comando) {
   const { error } = await client!.functions.invoke('partita', { body: comando });
   if (!error) return;

@@ -72,4 +72,9 @@ describe('statistiche nel tempo', () => {
     expect(settimaneInTesta(partite, ['fra', 'ale'], 'partiteVinte', { finestraSettimane: 4 })).toEqual({ fra: 2, ale: 2 });
     expect(settimaneInTesta(partite, ['fra', 'ale'], 'partiteVinte', { finestraSettimane: 1 })).toEqual({ fra: 1, ale: 2 });
   });
+
+  it('se sono tutti a zero nessuno è in testa', () => {
+    const partite = [vittoria('1', new Date(2026, 4, 6, 20).toISOString(), 'fra', 'ale')];
+    expect(settimaneInTesta(partite, ['fra', 'ale'], 'centottanta')).toEqual({ fra: 0, ale: 0 });
+  });
 });

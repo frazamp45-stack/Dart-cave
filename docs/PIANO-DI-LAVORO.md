@@ -53,16 +53,16 @@ Oggi il turno online si scrive in un campo di testo, solo come totale, e inizia 
 | # | Chi | Compito | Fatto quando |
 |---|---|---|---|
 | 3.1 | 🤖 ✅ codice, 🧑‍💻 ripubblica la funzione | Il server accetta le freccette una per una, oltre al totale. **Prima PR della tappa: fissa il formato** | test su chiusura, sballo e turno non valido |
-| 3.2 | 🧑‍💻 | Il server registra chi inizia (bull, moneta o scelta) | i due telefoni vedono lo stesso risultato |
-| 3.3 | 🧑‍💻 | Correzione dell'ultimo turno online | si annulla il proprio turno finché l'altro non ha tirato |
+| 3.2 | 🤖 ✅ codice, 🧑‍💻 ripubblica la funzione | Il server registra chi inizia (bull, moneta o scelta) | i due telefoni vedono lo stesso risultato |
+| 3.3 | 🤖 ✅ codice, 🧑‍💻 ripubblica la funzione | Correzione dell'ultimo turno online | si annulla il proprio turno finché l'altro non ha tirato |
 | 3.4 | 🧑‍💻 | Colore e soprannome nel profilo online | l'avversario li vede |
 | 3.5 | 🤖 ✅ | Schermata di gioco usata anche nelle sfide online: tastiera, colori, chiusure suggerite. Parte dal totale, poi usa la 3.1 | sostituisce il campo di testo |
 | 3.6 | 🤖 ✅ | Animazioni e suoni online, anche per i tiri dell'avversario | un 180 si vede su tutti e due i telefoni |
-| 3.7 | 🤖 | Chi tira per primo online (il prematch c'è già, ognuno sul suo telefono). Dopo la 3.2 e la 3.4 | parte insieme sui due telefoni e si può saltare |
+| 3.7 | 🤖 ✅ | Chi tira per primo online (il prematch c'è già, ognuno sul suo telefono). Dopo la 3.2 e la 3.4 | parte insieme sui due telefoni e si può saltare |
 | 3.8 | 🤖 ✅ | Fine partita uguale a quella locale, con la rivincita che c'è già | stesse statistiche in locale e online |
 | 3.9 | 🤖 ✅ | Schermata online in due schede: amici online da una parte, profilo e inviti dall'altra | si sfida un amico senza passare dalle impostazioni |
 
-**Alessio:** 3.1, 3.5, 3.6, 3.8 e 3.9 sono nella versione 1.1.0. Sul server resta da ripubblicare la funzione `partita` ([guida](../online/STATO.md)), poi 3.2–3.4.
+**Alessio:** 3.1, 3.5, 3.6, 3.8 e 3.9 sono nella versione 1.1.0. Sul server resta da ripubblicare la funzione `partita` ([guida](../online/STATO.md)), poi la 3.4. Per la 1.6.0 c'è anche uno script SQL: [cosa fare](../online/STATO.md#da-pubblicare-sul-server-per-la-160).
 
 Queste modifiche escono insieme alle correzioni della PR 30 in un aggiornamento solo. Fino ad allora non si uniscono altre modifiche all'app su `main`, perché ogni unione viene pubblicata da sola quando c'è `EXPO_TOKEN`.
 
@@ -74,9 +74,9 @@ Queste modifiche escono insieme alle correzioni della PR 30 in un aggiornamento 
 | 4.2 | 🤖 | Calcoli che uniscono partite locali e online senza contarle due volte. Dopo la 4.1 | test con partite miste |
 | 4.3 | 🤖 ✅ | Percentuale per ogni doppio, doppio del cuore e doppio maledetto | `statisticheSimpatiche` in `stats/`, con test |
 | 4.4 | 🤖 ✅ | Statistiche dei tornei e statistiche simpatiche (F3): [elenco](#statistiche-da-mostrare) | `statisticheTorneo` e `statisticheSimpatiche` in `stats/`, con test |
-| 4.5 | 🧑‍💻 | Schermata Statistiche con partite locali, online o tutte, e i dati nuovi dell'[elenco](#statistiche-da-mostrare) | i filtri valgono per tutti i numeri |
-| 4.6 | 🧑‍💻 | Classifica tra amici per categoria: mese, anno, sempre ([issue 6](https://github.com/frazamp45-stack/Dart-cave/issues/6)) | tutti gli amici vedono gli stessi numeri |
-| 4.7 | 🧑‍💻 | Settimane in testa, con il calcolo `settimaneInTesta` già pronto in `stats/` | compare per ogni categoria |
+| 4.5 | 🤖 ✅ | Schermata Statistiche con partite locali, online o tutte, e i dati nuovi dell'[elenco](#statistiche-da-mostrare) | i filtri valgono per tutti i numeri |
+| 4.6 | 🤖 ✅ | Classifica tra amici per categoria: mese, anno, sempre ([issue 6](https://github.com/frazamp45-stack/Dart-cave/issues/6)) | tutti gli amici vedono gli stessi numeri |
+| 4.7 | 🤖 ✅ | Settimane in testa, con il calcolo `settimaneInTesta` già pronto in `stats/` | compare per ogni categoria |
 | 4.8 | 🧑‍💻 | Copia di sicurezza delle partite locali e recupero su un telefono nuovo | si disinstalla, si reinstalla e lo storico torna |
 
 ### Statistiche da mostrare
@@ -105,6 +105,8 @@ Punto di partenza scelto da Fra: quelle dei tornei ufficiali, come Mondiale e Pr
 | Numero di 26 | `ventisei` | no |
 | Doppio del cuore e doppio maledetto (almeno 10 tiri) | `doppioDelCuore`, `doppioMaledetto`, `perDoppio` | sì |
 | Freccette fuori dal bersaglio | `fuoriBersaglio` | sì |
+
+Approvate da Fra il 27 dicembre, in `curiosita`: fantasma del 180, vicino di casa, ascensore, turno della vergogna, bestia nera, ladro di leg, sangue freddo, cecchino, diesel o centometrista, strada fatta. Sono tutte nella scheda Extra. Fantasma del 180 e vicino di casa contano solo i turni segnati freccetta per freccetta.
 
 Con i totali, errori al doppio e leg buttati dipendono dalla risposta a «Quante freccette al doppio?».
 
@@ -140,7 +142,6 @@ L'icona richiede una build nuova: conviene farla insieme alla 1.3 se il disegno 
 |---|---|---|---|
 | 🎯 🧑‍💻 | In classifica contano anche le partite sullo stesso telefono? | Prima le online, poi le locali confermate dall'avversario | 4.6 |
 | 🎯 🧑‍💻 | Quante partite servono per entrare in classifica? | 5 nel periodo | 4.6 |
-| 🎯 | Quali statistiche simpatiche dell'elenco tenere? Fra ha chiesto il record di errori al doppio | Tutte, poi si toglie | 4.5 |
 | 🎯 | Colori e stile di adesso vanno bene come base (F2)? | Sì, si rifinisce da qui | 6.1 |
 | 🎯 🧑‍💻 | Online anche in più di due? | Dopo la 1.0 | — |
 | 🎯 🧑‍💻 | Notifica sul telefono quando arriva una sfida? | Dopo la 1.0 | — |

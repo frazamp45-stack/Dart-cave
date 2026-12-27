@@ -46,6 +46,8 @@ describe('wrapped', () => {
     expect(w.meseConPiuPartite).toEqual({ mese: 4, partite: 3 });
     expect(w.meseMigliore?.mese).toBe(2);
     expect(w.serieVittorie).toBe(1);
+    // Avanti e indietro a ogni turno, mai meno di un turno ogni tre freccette.
+    expect(w.metriAPiedi).toBeGreaterThanOrEqual((w.statistiche.freccetteTotali / 3) * 4.74 - 0.01);
     expect(w.metriInFila).toBeCloseTo(w.statistiche.freccetteTotali * 0.15);
   });
 

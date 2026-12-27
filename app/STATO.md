@@ -16,6 +16,7 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 | Fine partita | `/fine-partita` | `src/screens/FinePartita` | C4 | Claude |
 | Storico | `/storico` | `src/screens/Storico` | M6 | Amico |
 | Statistiche | `/statistiche` | `src/screens/Statistiche` | M7 | Amico |
+| Numeri di un giocatore | `/statistiche-giocatore` | `src/screens/Statistiche/Giocatore.tsx` | 4.5 | Claude |
 | Sfida online | `/online` | `src/screens/Online` | Fase 2 | Amico |
 | Partita online | `/online-partita` | `src/screens/OnlinePartita` | 3.5–3.8 | Claude |
 
@@ -36,10 +37,10 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **M4** Creazione, modifica e cancellazione con conferma, colore e soprannome. Le modifiche conservano ID e audio. Lo storico mantiene i nomi originali.
 - **M5** Selezione dei profili in ordine, 501/301/170, leg e set nei due formati. La scelta iniziale avviene in Gioco dopo il salvataggio.
 - **M6** Storico ordinato per data di creazione, ricerca per nome storico, filtro per stato, ripresa locale e accesso ai riepiloghi.
-- **M7** Statistiche personali per mese, anno e punteggio. Andamento degli ultimi sei periodi giocati, bilancio per avversario, doppi e classifica locale per categoria.
+- **M7, 4.5, 4.6, 4.7** Statistiche uguali per il telefono e per l'online (`SezioneStatistiche`): si aprono sulla classifica del mese, per sette voci, con le settimane in testa. Si entra con 5 partite nel periodo (`MINIMO_PARTITE`). Toccando un nome si aprono i suoi numeri in cinque schede: Riepilogo, Punti, Doppi, Sfide, Extra (le statistiche simpatiche). Bot a parte, con il loro filtro.
 
 - **Fase 2** Sala privata, duello, riepiloghi e statistiche online. [Configurazione e collaudo](../online/STATO.md).
-- **Statistiche online** Confronto con ogni avversario affrontato, selezione del formato e aggiornamento manuale nella sala.
+- **Statistiche online** Le sfide di tutto il gruppo, lette da `online/gruppo.ts`. Si aprono dalla Home (Statistiche → Online) e dalla scheda Statistiche di Online: è la stessa schermata.
 - **Storico online** Dalla sala si possono consultare le sfide in pagine da dieci. Il ritorno dal riepilogo conserva pagina e filtro.
 - **Rivincita online** Dopo una vittoria o una sconfitta si può invitare lo stesso amico, gestire un invito già presente o entrare nella sfida attiva.
 
@@ -54,6 +55,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 
 - **1.3.0** Nelle schede Med, Ult e Chk% grandi; toccandole si apre `DettaglioPartita`. Online, mentre tira l'altro: turni del leg con i puntini per chi deve tirare (`StoricoTurni`), cosa gli serve per chiudere, due vibrazioni quando torna il proprio turno e schermo sempre acceso
 - **1.5.0** Online, dalla prima freccetta segnata dall'avversario compare il bersaglio con i suoi tiri in diretta: la stessa schermata del bot (`TiriBot`), con le freccette nella zona colpita (`puntiDi`).
+- **1.6.0** Animazione di fine partita con i complimenti al vincitore (`Gioco/Vittoria.tsx`), in locale e online. Online: scelta di chi inizia, intro sempre, correzione dell'ultimo tiro, tiri fuori disegnati accanto al doppio di chiusura, inviti in Home (`Home/SfideOnline.tsx`).
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
@@ -86,7 +88,7 @@ Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate 
 - Prematch (`screens/Gioco/Prematch.tsx`): parte solo a partita nuova e solo se c'è almeno un audio del presentatore o di un giocatore. Benvenuto → ogni giocatore (pezzo comune + voce del nome + canzone, mentre scorrono le sue statistiche) → testa a testa (solo 2 giocatori, `testaATesta` in stats) → «Inizia X» + «Game on». Pezzi comuni in `suoni.json`, voce del giocatore nel campo `voce` del profilo. SALTA e AVANTI sempre disponibili.
 - Caricamento in blocco: in `/suoni` «Carica tutti gli audio» prende più file insieme e li abbina dal nome (`suoni/abbina.ts`: `benvenuto`, `primo-sfidante`, `avversario`, `ancora`, `precedenti`, `game-on`, `freccetta`, `nome-<giocatore>`, `inizia-<giocatore>`). Le voci restano legate al nome (`voci` in `suoni.json`) e valgono per ogni giocatore che si chiama così, anche se creato dopo. «Prova il prematch» lo fa partire senza una partita. L'anteprima web può averli già dentro (`scripts/anteprima-web.py --audio`): mai nel repo.
 - Animazioni (`screens/Gioco/Festa.tsx`): una scala unica (`SCALA`), dalla più piccola: 90+, 120+, chiusura 70+, 140+, chiusura 90+, 160+, chiusura 100+, chiusura 120+, 180, Big Fish. Tutte partono dalle freccette che arrivano sul bersaglio (le vere se inserite una per una, altrimenti `freccettePerTotale` o la chiusura consigliata), poi ogni gradino aggiunge anelli, stelle, festoni e lampo (`GRADINI`) e dura un po' di più (`DURATE`). Solo il Big Fish (canna da pesca) ha la sua scena. Le chiusure mostrano il totale esatto e, se inserite una per una, le freccette tirate con il doppio finale. Prova: schermata `/anteprima-feste`.
-- Chi tira per primo (`screens/Gioco/ChiInizia.tsx`): a partita nuova, prima del prematch. Tiro al bull (si tocca il più vicino), moneta (2 giocatori) o sorteggio (3+), oppure scelta. Usa `scegliChiInizia` del core: chi inizia poi ruota a ogni leg partendo da lui. Partite nuove, rivincite e sfide ai bot nascono già con un giocatore a sorte (`sorteggiaChiInizia`), che inizia se si salta. Online inizia ancora chi invita, finché il server non lo sorteggia (compito 3.2).
+- Chi tira per primo (`screens/Gioco/ChiInizia.tsx`): a partita nuova, prima del prematch. Tiro al bull (si tocca il più vicino), moneta (2 giocatori) o sorteggio (3+), oppure scelta. Usa `scegliChiInizia` del core: chi inizia poi ruota a ogni leg partendo da lui. Partite nuove, rivincite e sfide ai bot nascono già con un giocatore a sorte (`sorteggiaChiInizia`), che inizia se si salta. Online c'è `OnlinePartita/ChiIniziaOnline.tsx`, con il risultato deciso dal server.
 - Per Alessio: nella Home definitiva servono i link a `/suoni` (e `/anteprima-feste` finché serve); nella schermata Giocatori si può mostrare la canzone di ingresso.
 
 ## Partite contro i bot (Claude)

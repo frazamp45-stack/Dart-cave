@@ -110,7 +110,7 @@ export function Festa({ livello, punteggio, colore, freccette, numeroFreccette, 
 }
 
 /** I festoni, ma solo dopo `ritardo` ms (quando arriva l'ultima freccetta). */
-function CoriandoliRitardati({ colore, quanti, ritardo }: { colore: string; quanti: number; ritardo: number }) {
+export function CoriandoliRitardati({ colore, quanti, ritardo }: { colore: string; quanti: number; ritardo: number }) {
   const [via, setVia] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setVia(true), ritardo);
@@ -120,7 +120,7 @@ function CoriandoliRitardati({ colore, quanti, ritardo }: { colore: string; quan
 }
 
 /** Festoni: coriandoli e stelle filanti colorati che cadono dall'alto. */
-function Coriandoli({ colore, quanti = 40 }: { colore: string; quanti?: number }) {
+export function Coriandoli({ colore, quanti = 40 }: { colore: string; quanti?: number }) {
   const { width: W, height: H } = useWindowDimensions();
   const v = useRef(new Animated.Value(0)).current;
   const pezzi = useMemo(() => {
@@ -174,6 +174,21 @@ function Coriandoli({ colore, quanti = 40 }: { colore: string; quanti?: number }
 }
 
 /**
+ * Che freccette far volare. Quelle vere se inserite una per una; a totale, per
+ * una chiusura il percorso consigliato con lo stesso numero di freccette, per un
+ * punteggio tre freccette plausibili che fanno quel totale.
+ */
+export function percorsoDi(punteggio: number, chiusura: boolean, freccette: DatiFreccetta[] | undefined, numero: 1 | 2 | 3): DatiFreccetta[] {
+  const vere = freccette?.filter((f) => f.settore !== 0);
+  if (vere?.length) return vere.slice(-3);
+  if (!chiusura) return freccettePerTotale(punteggio);
+  return suggerisciChiusura(punteggio, numero) ?? suggerisciChiusura(punteggio, 3) ?? [];
+}
+
+/** Quanto ci mettono le freccette ad arrivare sul bersaglio. */
+export const tempoLancio = (quante: number) => 150 + quante * 280 + 200;
+
+/**
  * Punteggi 90+, 120+, 140+, 160+ e chiusure 70+, 90+, 100+, 120+: le freccette
  * del turno volano sul bersaglio e le zone colpite si accendono del colore
  * del giocatore. Poi, secondo il gradino, anelli, stelle, festoni e lampo.
@@ -182,30 +197,21 @@ function Colpo({ livello, punteggio, colore, freccette, numeroFreccette = 3 }: {
   const cfg = GRADINI[livello]!;
   const chiusura = !!cfg.titolo;
   const vere = freccette?.filter((f) => f.settore !== 0);
-  // Le freccette vere se inserite una per una; a totale, per una chiusura il
-  // percorso consigliato con lo stesso numero di freccette, per un punteggio
-  // tre freccette plausibili che fanno quel totale.
-  const percorso = (
-    vere && vere.length
-      ? vere
-      : chiusura
-        ? (suggerisciChiusura(punteggio, numeroFreccette) ?? suggerisciChiusura(punteggio, 3) ?? [])
-        : freccettePerTotale(punteggio)
-  ).slice(-3);
+  const percorso = percorsoDi(punteggio, chiusura, freccette, numeroFreccette);
   const evidenzia = chiusura ? percorso.slice(-1) : percorso;
   // Solo le freccette inserite davvero: il percorso consigliato non è detto sia quello tirato.
   const dettaglio = chiusura && vere?.length ? freccette!.map(etichettaFreccetta).join('  ') : undefined;
-  const tempoLancio = 150 + percorso.length * 280 + 200;
+  const arrivo = tempoLancio(percorso.length);
   return (
     <>
       <Lancio colore={colore} freccette={percorso} evidenzia={evidenzia} coloreEvidenza={colore} sparisceDopo={DURATE[livello] - 450} lampo={!!cfg.lampo} />
-      {cfg.festoni > 0 && <CoriandoliRitardati colore={colore} quanti={cfg.festoni} ritardo={tempoLancio} />}
+      {cfg.festoni > 0 && <CoriandoliRitardati colore={colore} quanti={cfg.festoni} ritardo={arrivo} />}
       <View style={stili.centro}>
         {Array.from({ length: cfg.anelli }, (_, i) => (
-          <AnelloRitardato key={i} colore={colore} ritardo={tempoLancio + i * 220} />
+          <AnelloRitardato key={i} colore={colore} ritardo={arrivo + i * 220} />
         ))}
-        {cfg.stelle > 0 && <StelleRitardate colore={colore} quante={cfg.stelle} ritardo={tempoLancio} />}
-        <Scritta testo={chiusura ? `${cfg.titolo} ${punteggio}!` : `${punteggio}!`} colore={chiusura ? colori.testo : suScuro(colore)} dimensione={cfg.scritta} ritardo={tempoLancio} basso resta={Math.max(500, DURATE[livello] - tempoLancio - 800)} dettaglio={dettaglio} />
+        {cfg.stelle > 0 && <StelleRitardate colore={colore} quante={cfg.stelle} ritardo={arrivo} />}
+        <Scritta testo={chiusura ? `${cfg.titolo} ${punteggio}!` : `${punteggio}!`} colore={chiusura ? colori.testo : suScuro(colore)} dimensione={cfg.scritta} ritardo={arrivo} basso resta={Math.max(500, DURATE[livello] - arrivo - 800)} dettaglio={dettaglio} />
       </View>
     </>
   );
@@ -252,7 +258,7 @@ function Scritta({ testo, colore, dimensione, ritardo = 0, basso, resta = 500, d
   );
 }
 
-function Stelle({ quante, colore, raggio }: { quante: number; colore: string; raggio: number }) {
+export function Stelle({ quante, colore, raggio }: { quante: number; colore: string; raggio: number }) {
   const v = useRef(new Animated.Value(0)).current;
   const stelle = useMemo(
     () =>
@@ -291,7 +297,7 @@ function Stelle({ quante, colore, raggio }: { quante: number; colore: string; ra
 }
 
 /** Un'onda che si allarga dal centro. */
-function Anello({ colore, ritardo }: { colore: string; ritardo: number }) {
+export function Anello({ colore, ritardo }: { colore: string; ritardo: number }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.sequence([Animated.delay(ritardo), Animated.timing(v, { toValue: 1, duration: 900, easing: Easing.out(Easing.quad), useNativeDriver: true })]).start();
@@ -324,7 +330,7 @@ function scarto(freccette: DatiFreccetta[], i: number): number {
 }
 
 /** Tre freccette che volano sul bersaglio (es. T20 T20 T20), poi la scritta. */
-function Lancio({
+export function Lancio({
   colore,
   freccette,
   evidenzia,

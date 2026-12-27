@@ -77,8 +77,15 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 - **I tasti non si allungano**: sugli schermi alti lo spazio che avanza va alle schede dei giocatori.
 - **Tasti dei numeri** (`TastoRilievo`): in rilievo, crema e nero alternati partendo dall'1 crema. Con Doppio o Triplo prendono il colore degli anelli: verde i crema, rosso i neri. Si abbassano quando si premono.
 - **La pagina principale** è l'inserimento freccetta per freccetta; il totale è dietro il tasto 123.
-- **Animazioni** (`Gioco/Festa.tsx`): colore di chi tira e crema, niente oro, stessi caratteri dell'app. Tempi, scala e movimenti sono approvati da Fra: non si cambiano.
+- **Animazioni** (`Gioco/Festa.tsx`): colore di chi tira e crema, niente oro, stessi caratteri dell'app. Tempi, scala e movimenti sono approvati da Fra: non si cambiano. A partita vinta segue `Gioco/Vittoria.tsx`: complimenti, nome del vincitore nel suo colore, risultato e chiusura.
 - **Suono dei tasti**: quello scelto in Suoni. Senza un file non suona niente.
+
+## Statistiche
+
+- La stessa schermata per telefono e online. In alto le schede (`Linguette`), sotto i filtri su una riga (`Tendina`), poi i dati.
+- **Classifica**: chi è in testa nel riquadro petrolio, gli altri in una card sola, una riga ciascuno. Il pallino è il colore del giocatore.
+- **Un giocatore**: il dato che conta di più è grande e petrolio chiaro, gli altri in `Riquadri` o in un `Elenco`. Niente griglie di card tutte uguali.
+- **Confronto**: chi usa l'app sta a sinistra. Il valore più alto è in bianco e la barra si divide con i colori dei due.
 
 ## Bot
 
@@ -89,7 +96,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 ## Pezzi pronti in `app/src/ui/`
 
-`Schermata` e `Gruppo`, `Testata` e `Intestazione`, `Testo`, `Bottone`, `BottoneIcona`, `Collegamento`, `Fila`, `Card`, `CardAzione`, `Scelta`, `Campo`, `SceltaGiocatore`, `Pallino`, `Dialogo`, `TastoRilievo`, `FacciaBot`.
+`Schermata` e `Gruppo`, `Testata` e `Intestazione`, `Testo`, `Bottone`, `BottoneIcona`, `Collegamento`, `Fila`, `Card`, `CardAzione`, `Scelta`, `Tendina`, `Linguette`, `Campo`, `SceltaGiocatore`, `Pallino`, `Dialogo`, `TastoRilievo`, `FacciaBot`.
 
 ## Da decidere con Fra
 

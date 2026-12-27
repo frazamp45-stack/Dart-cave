@@ -29,10 +29,10 @@ export function TavoloBot({ bot, fermo, ...tavolo }: Props) {
   const [svelto, setSvelto] = useState(false);
   const colpo = useSuonoTasto();
   const tocca = !fermo && !!botDiTurno(partita);
+  const prima = statoPartita(partita).punteggi.find((p) => p.giocatoreId === bot.id)!.rimanente;
 
   useEffect(() => {
     if (!tocca) return;
-    const prima = statoPartita(partita).punteggi.find((p) => p.giocatoreId === bot.id)!.rimanente;
     const completo = turnoCompleto(freccette, prima);
     const tempi = TEMPI[svelto ? 'svelto' : 'normale'];
     let pausa = completo ? tempi.fine : freccette.length ? tempi.tiro : tempi.primo;
@@ -66,7 +66,7 @@ export function TavoloBot({ bot, fermo, ...tavolo }: Props) {
       mioId={partita.giocatori.find((g) => !g.bot)!.id}
       onAnnullaTurno={haTiriDaAnnullare(partita) ? onAnnullaTurno : undefined}
       attesa={(massima) => (
-        <TiriBot chi={bot} colore={suScuro(coloreDi(bot.id))} freccette={freccette} punti={punti} massima={massima} onSvelto={() => setSvelto(true)} />
+        <TiriBot chi={bot} colore={suScuro(coloreDi(bot.id))} freccette={freccette} rimanente={prima} punti={punti} massima={massima} onSvelto={() => setSvelto(true)} />
       )}
     />
   );

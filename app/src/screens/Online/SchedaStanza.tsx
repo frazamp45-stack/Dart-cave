@@ -20,7 +20,7 @@ export function SchedaStanza({ stanza: s, utente, amici, occupato, esegui, entra
   const rivale = s.partita?.giocatori.find((g) => g.id === id)?.nome ?? amici.find((a) => a.da === id || a.a === id)?.nome;
   return (
     <Card>
-      <Testo variante="sottotitolo">{rivale} · {s.punti}</Testo>
+      <Testo variante="sottotitolo">{s.fase === 'invito' && !mio ? `${rivale} ti sfida a ${s.punti}` : `${rivale} · ${s.punti}`}</Testo>
       <Testo colore="testoTenue">Primo a {s.leg} leg · {s.set_vittoria} set</Testo>
       {s.fase === 'invito' ? <>
         {mio ? <Testo>In attesa di risposta</Testo> :
@@ -42,7 +42,7 @@ export function AzioneRivincita({ fine, attive, ...comune }: Comune & { fine: St
   return (
     <Card>
       <Testo variante="sottotitolo">Rivincita con {proposta.nome}</Testo>
-      <Testo colore="testoTenue">{fine.punti} · Primo a {fine.leg} leg e {fine.set_vittoria} set · Inizi tu</Testo>
+      <Testo colore="testoTenue">{fine.punti} · Primo a {fine.leg} leg e {fine.set_vittoria} set</Testo>
       <Bottone testo="Invita alla rivincita" disabled={comune.occupato}
           onPress={() => comune.esegui(() => operazione('dc_invita', proposta.parametri))} />
     </Card>
