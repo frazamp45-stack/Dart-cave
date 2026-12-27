@@ -96,7 +96,7 @@ Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate 
 
 ## Copia di sicurezza (Claude)
 
-- `src/copie/`: `formato.ts` è il file (JSON con giocatori e partite, senza audio), `index.ts` la cartella e le scritture. Schermata `/copie`, avviso in Home (`Home/AvvisoCopie.tsx`).
+- `src/copie/`: `formato.ts` è il file (JSON con giocatori e partite, senza audio), `index.ts` la cartella e le scritture. Schermata `/copie`, richiesta in alto nella Home solo finché non si sceglie la cartella, poi resta l'ultima voce in basso, che mostra la data o l'errore (`Home/AvvisoCopie.tsx`).
 - Android: la cartella si sceglie una volta con il selettore di sistema e resta anche se si toglie l'app. All'apertura, passati sette giorni, si scrive una copia, si rilegge e poi si tolgono quelle oltre le ultime due. Senza partite non si copia. Gli altri file della cartella non si toccano.
 - iPhone: il permesso su una cartella finisce chiudendo l'app, quindi la copia si salva a mano dalla condivisione.
 - Il recupero aggiunge solo quello che manca (`recupera` in `storage`): le partite già sul telefono non cambiano. Se nella cartella scelta c'è già una copia con partite che mancano, viene proposta prima di scriverne una nuova.

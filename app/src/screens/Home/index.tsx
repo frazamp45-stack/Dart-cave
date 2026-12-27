@@ -17,7 +17,7 @@ import { colori, misure, spazi } from '@/ui/tema';
 import { useColoriPartita } from '../Gioco/useColoriPartita';
 import { Bersaglio } from './Bersaglio';
 import { riepilogo } from './riepilogo';
-import { AvvisoCopie } from './AvvisoCopie';
+import { SceltaCartella, useCopie, VoceCopie } from './AvvisoCopie';
 import { SfideOnline } from './SfideOnline';
 
 type Dati = ReturnType<typeof riepilogo>;
@@ -25,6 +25,7 @@ type Dati = ReturnType<typeof riepilogo>;
 export default function HomeSchermata() {
   const { fontScale } = useWindowDimensions();
   const [dati, setDati] = useState<Dati | 'errore'>();
+  const copie = useCopie(dati && dati !== 'errore' ? dati.quante : undefined);
   const richiesta = useRef(0);
   const carica = useCallback(async () => {
     const id = ++richiesta.current;
@@ -57,7 +58,7 @@ export default function HomeSchermata() {
 
         <AggiornamentoPronto />
         <SfideOnline />
-        {dati && dati !== 'errore' && <AvvisoCopie partite={dati.quante} />}
+        {dati && dati !== 'errore' && dati.quante > 0 && <SceltaCartella {...copie} />}
 
         {dati === undefined ? (
           <ActivityIndicator accessibilityLabel="Caricamento partite" color={colori.primarioVivo} />
@@ -79,6 +80,7 @@ export default function HomeSchermata() {
 
         <Gruppo>
           {altre.map(({ href, ...voce }) => <Link key={voce.titolo} href={href} asChild><CardAzione {...voce} /></Link>)}
+          <VoceCopie stato={copie.stato} />
         </Gruppo>
 
         {dati && dati !== 'errore' && <UltimaPartita partita={dati.ultima} />}
@@ -92,7 +94,6 @@ const altre = [
   { href: '/wrapped', titolo: 'Wrapped', descrizione: 'Il tuo anno nella Dart Cave', icona: 'gift' },
   { href: '/suoni', titolo: 'Suoni', descrizione: 'Ingressi e prematch', icona: 'music' },
   { href: '/anteprima-feste', titolo: 'Animazioni', descrizione: 'Prova le feste', icona: 'star' },
-  { href: '/copie', titolo: 'Copia di sicurezza', descrizione: 'Salva e recupera le partite', icona: 'shield' },
   { href: '/aggiornamenti', titolo: 'Aggiornamenti', descrizione: `Hai la versione ${VERSIONE}`, icona: 'download' },
 ] as const;
 
