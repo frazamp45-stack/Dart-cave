@@ -110,7 +110,9 @@ Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate 
 - Regole del nome e del collegamento online in `src/profilo.ts`. Il nome in partita è il nome o il soprannome, a scelta; le partite salvate tengono quello di quel giorno.
 - Maglie: `ui/disegni.ts` (forme), `ui/maglie.ts` (colori leggibili dietro ai punti), `ui/Maglia.tsx` (come si disegnano). Un disegno o un colore che non si conosce, per esempio da una versione più nuova, si ignora.
 - Sponsor inventati (`src/sponsor.ts`: 10 marchi di freccette, 14 principali, 20 generici, scelti con Fra). Ogni giocatore ne ha cinque, sorteggiati da `elencoGiocatori` la prima volta che lo legge senza `sponsor` e poi salvati: vale per i nuovi, per chi c'era già e per le copie vecchie. Sullo stesso telefono si evitano i doppioni finché si può. Si vedono in «Hai firmato!» (la prima volta), nel Profilo, alla fine del prematch e nella festa di chi vince (`Vittoria`), non sulle schede della partita. Le chiavi salvate non si cambiano, i nomi sì. Su un telefono nuovo restano solo recuperando la copia di sicurezza.
-- Online il nome segue il Profilo; colore, maglia, sponsor e soprannome arrivano agli amici dal canale delle presenze ([dettagli](../online/STATO.md)).
+- Profilo uguale su ogni telefono (`online/profili.ts`, `online/nome.ts`): il mio va sull'account e un telefono nuovo lo riprende da «Ho già un account online». Vince chi è cambiato dall'ultima volta (`mio.online.aspetto`); gli sponsor sono sempre quelli dell'account.
+- Le persone del gruppo diventano giocatori da sole (`amico` nel giocatore). Con lo stesso nome o soprannome si collegano a chi c'era già, che tiene id, partite e audio; con un nome simile si chiede «È la stessa persona?»; altrimenti da Modifica giocatore, «È un amico con l'account» (`unisciGiocatori`, che rifiuta se i due si sono sfidati). Un amico non si modifica qui. Chi non ha l'account resta solo sul telefono.
+- [Parte del server](../online/STATO.md).
 - Provato nel browser. Da provare sui telefoni e con due account veri.
 
 ## Partite contro i bot (Claude)

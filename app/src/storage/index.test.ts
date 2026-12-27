@@ -182,3 +182,29 @@ it('gli sponsor si sorteggiano una volta sola, anche per chi c’era già', asyn
   vi.resetModules();
   expect(await (await import('./index')).elencoGiocatori()).toEqual(prima);
 });
+
+it('unisce due giocatori che sono la stessa persona, senza perdere partite', async () => {
+  const { salvaGiocatore, salvaPartita, unisciGiocatori, elencoGiocatori, elencoPartite } = await import('./index');
+  const amico: Giocatore = { ...fra, id: randomUUID(), nome: 'Fra', amico: { utente: 'u' } };
+  await salvaGiocatore({ ...fra, canzoneIngresso: { nome: 'x', uri: 'y' } });
+  await salvaGiocatore(amico);
+  await salvaPartita(partita);
+  await unisciGiocatori(fra.id, amico.id);
+  expect(await elencoGiocatori()).toEqual([{ ...amico, canzoneIngresso: { nome: 'x', uri: 'y' }, voce: {} }]);
+  const [p] = await elencoPartite();
+  expect(p.giocatori[0].id).toBe(amico.id);
+  expect(p.set[0].legs[0]).toMatchObject({ iniziaGiocatoreId: amico.id, turni: [{ giocatoreId: amico.id }] });
+  expect(JSON.stringify(p)).not.toContain(fra.id);
+});
+
+it('non unisce due che si sono sfidati', async () => {
+  const { salvaGiocatore, salvaPartita, unisciGiocatori, elencoGiocatori, elencoPartite } = await import('./index');
+  const altro: Giocatore = { ...fra, id: randomUUID(), nome: 'Fra' };
+  const sfida = { ...partita, giocatori: [...partita.giocatori, { id: altro.id, nome: altro.nome }] };
+  await salvaGiocatore(fra);
+  await salvaGiocatore(altro);
+  await salvaPartita(sfida);
+  await expect(unisciGiocatori(fra.id, altro.id)).rejects.toThrow('uno contro l’altro');
+  expect(await elencoGiocatori()).toHaveLength(2);
+  expect(await elencoPartite()).toEqual([sfida]);
+});

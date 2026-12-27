@@ -179,6 +179,7 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
         partita={partita}
         coloreDi={coloreDi}
         magliaDi={(gid) => profili.find((_, i) => partita.giocatori[i].id === gid)?.maglia}
+        soprannomeDi={(gid) => profili.find((_, i) => partita.giocatori[i].id === gid)?.soprannome}
         sponsorDi={(gid) => profili.find((_, i) => partita.giocatori[i].id === gid)?.sponsor}
         freccette={freccette}
         onFreccette={(f) => segna({ revisione: stanza.revisione, freccette: f })}

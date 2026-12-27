@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { elencoGiocatori, elencoPartite } from '@/storage';
+import { useGruppo } from '@/online/useGruppo';
 import { ultimaPartitaAperta } from '@/storage/ripresa';
 import { VERSIONE } from '@/versione';
 import { AggiornamentoPronto } from '@/ui/AggiornamentoPronto';
@@ -27,7 +28,8 @@ export default function HomeSchermata() {
   const { fontScale } = useWindowDimensions();
   const [dati, setDati] = useState<Dati | 'errore'>();
   const copie = useCopie(dati && dati !== 'errore' ? dati.quante : undefined);
-  const { dati: profili } = useArchivio(elencoGiocatori);
+  const { dati: profili, aggiorna: rileggi } = useArchivio(elencoGiocatori);
+  useGruppo(rileggi);
   const richiesta = useRef(0);
   const carica = useCallback(async () => {
     const id = ++richiesta.current;

@@ -10,6 +10,8 @@ import { Anello, Coriandoli, CoriandoliRitardati, Lancio, percorsoDi, Stelle, te
 
 export interface DatiVittoria {
   nome: string;
+  /** Sotto il nome, se non è già lui il nome. */
+  soprannome?: string;
   colore: string;
   maglia?: DatiMaglia;
   sponsor?: Sponsor;
@@ -28,7 +30,7 @@ const DURATA_NOME = 3400;
  * Partita vinta: la freccetta decisiva arriva sul doppio, poi i complimenti al
  * vincitore a tutto schermo. Un tocco porta subito al riepilogo.
  */
-export function Vittoria({ nome, colore, maglia, sponsor, aSchermoPieno, dettaglio, chiusura, onFine }: DatiVittoria & { onFine: () => void }) {
+export function Vittoria({ nome, soprannome, colore, maglia, sponsor, aSchermoPieno, dettaglio, chiusura, onFine }: DatiVittoria & { onFine: () => void }) {
   const percorso = chiusura ? percorsoDi(chiusura.punteggio, true, chiusura.freccette, chiusura.numeroFreccette) : [];
   const lancio = percorso.length ? tempoLancio(percorso.length) + 350 : 0;
   const [nomeVisibile, mostraNome] = useState(lancio === 0);
@@ -47,13 +49,13 @@ export function Vittoria({ nome, colore, maglia, sponsor, aSchermoPieno, dettagl
     <Pressable accessibilityRole="button" accessibilityLabel={`Complimenti ${nome}! ${dettaglio}`} accessibilityHint="Tocca per il riepilogo" style={StyleSheet.absoluteFill} onPress={() => fine.current()}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         {percorso.length > 0 && <Lancio colore={colore} freccette={percorso} evidenzia={percorso.slice(-1)} coloreEvidenza={colore} sparisceDopo={lancio + 200} />}
-        {nomeVisibile && <Nome nome={nome} colore={colore} maglia={maglia} sponsor={sponsor} aSchermoPieno={aSchermoPieno} dettaglio={dettaglio} />}
+        {nomeVisibile && <Nome nome={nome} soprannome={soprannome} colore={colore} maglia={maglia} sponsor={sponsor} aSchermoPieno={aSchermoPieno} dettaglio={dettaglio} />}
       </View>
     </Pressable>
   );
 }
 
-function Nome({ nome, colore, maglia, sponsor, aSchermoPieno, dettaglio }: Omit<DatiVittoria, 'chiusura'>) {
+function Nome({ nome, soprannome, colore, maglia, sponsor, aSchermoPieno, dettaglio }: Omit<DatiVittoria, 'chiusura'>) {
   const { width } = useWindowDimensions();
   const velo = useRef(new Animated.Value(0)).current;
   const arrivo = useRef(new Animated.Value(0)).current;
@@ -77,6 +79,7 @@ function Nome({ nome, colore, maglia, sponsor, aSchermoPieno, dettaglio }: Omit<
       <Animated.View style={[stili.testi, { transform: [{ scale: arrivo.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] }]}>
         <Text style={[stili.vince, inchiostro]}>Complimenti</Text>
         <Text numberOfLines={1} style={[stili.nome, { color: suScuro(colore), fontSize: corpo, lineHeight: Math.round(corpo * 1.35) }, inchiostro]}>{nome}!</Text>
+        {!!soprannome && <Text numberOfLines={1} style={[stili.soprannome, inchiostro]}>«{soprannome}»</Text>}
         <Text style={[stili.dettaglio, inchiostro]}>{dettaglio}</Text>
       </Animated.View>
       {sponsor && <Animated.View style={[stili.sponsor, { transform: [{ scale: arrivo }] }]}><Cartellone sponsor={sponsor} /></Animated.View>}
@@ -90,5 +93,6 @@ const stili = StyleSheet.create({
   sponsor: { position: 'absolute', bottom: spazi.xxl },
   vince: { ...tipografia.titolo, color: colori.testo },
   nome: { fontFamily: caratteri.punteggio, textAlign: 'center' },
+  soprannome: { ...tipografia.titolo, color: colori.testo, textAlign: 'center', marginBottom: spazi.s },
   dettaglio: { ...tipografia.sottotitolo, color: colori.testo, textAlign: 'center' },
 });

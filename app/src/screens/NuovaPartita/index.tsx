@@ -1,10 +1,12 @@
 import { Link, router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useGruppo } from '@/online/useGruppo';
 import { elencoGiocatori, salvaPartita } from '@/storage';
 import { Bottone, Collegamento } from '@/ui/Bottone';
 import { SceltaGiocatore } from '@/ui/SceltaGiocatore';
 import { Gruppo, Schermata } from '@/ui/Schermata';
+import { StessaPersona } from '@/ui/StessaPersona';
 import { Testo } from '@/ui/Testo';
 import { spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
@@ -12,7 +14,8 @@ import { SceltaFormato, useFormato } from './Formato';
 import { prepara } from './prepara';
 
 export default function NuovaPartitaSchermata() {
-  const { dati, stato } = useArchivio(elencoGiocatori);
+  const { dati, stato, aggiorna } = useArchivio(elencoGiocatori);
+  const gruppo = useGruppo(aggiorna);
   const [ordine, ordina] = useState<string[]>();
   const formato = useFormato();
   const [errore, segnala] = useState(false);
@@ -44,6 +47,7 @@ export default function NuovaPartitaSchermata() {
     </>}>
       {stato}
       {dati && <View style={s.sezioni}>
+        <StessaPersona {...gruppo} />
         <Gruppo titolo="Ordine di lancio" azione={<Link href="/profilo" asChild><Collegamento testo="Gestisci giocatori" disabled={attesa} /></Link>}>
           {dati.map((g) => {
             const indice = scelti.indexOf(g.id);

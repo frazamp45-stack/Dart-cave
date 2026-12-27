@@ -35,8 +35,10 @@ export async function mioGiocatore(): Promise<Giocatore | undefined> {
  */
 export async function scegliMio(g: Giocatore): Promise<void> {
   const prima = await mioGiocatore();
-  const online = g.mio?.online ?? prima?.mio?.online;
-  const nuovo: Giocatore = { ...g, mio: { ...g.mio, ...(online && { online }) } };
+  // Un amico ha già il suo account: quello di prima non passa a lui.
+  const { amico, ...resto } = g;
+  const online = g.mio?.online ?? (amico ? undefined : prima?.mio?.online);
+  const nuovo: Giocatore = { ...resto, mio: { ...g.mio, ...(online && { online }) } };
   await esegui((db) => db.withTransactionAsync(async () => {
     if (prima && prima.id !== g.id) {
       const { mio: _mio, ...altro } = prima;
@@ -50,6 +52,44 @@ export async function salvaGiocatore(g: Giocatore): Promise<void> {
   const { id } = g;
   const dati = JSON.stringify(g);
   await esegui((db) => db.runAsync(SALVA_GIOCATORE, id, dati));
+}
+
+/** Legge tutti i giocatori e salva quelli che `cambia` restituisce, senza che nel frattempo altri li tocchino. */
+export async function aggiornaGiocatori(cambia: (tutti: Giocatore[]) => Giocatore[]): Promise<number> {
+  await elencoGiocatori();
+  return esegui(async (db) => {
+    const righe = await db.getAllAsync<Riga>('SELECT dati FROM giocatori');
+    const nuovi = cambia(righe.map((r) => JSON.parse(r.dati)));
+    await db.withTransactionAsync(async () => {
+      for (const g of nuovi) await db.runAsync(SALVA_GIOCATORE, g.id, JSON.stringify(g));
+    });
+    return nuovi.length;
+  });
+}
+
+export class PartitaInComune extends Error {}
+
+/**
+ * Due giocatori che sono la stessa persona diventano uno: le partite di `via`
+ * passano a `resta`, che tiene il suo aspetto. O tutto o niente.
+ */
+export async function unisciGiocatori(via: string, resta: string): Promise<void> {
+  await esegui((db) => db.withTransactionAsync(async () => {
+    const giocatori = (await db.getAllAsync<Riga>('SELECT dati FROM giocatori')).map((r): Giocatore => JSON.parse(r.dati));
+    const [a, b] = [via, resta].map((id) => giocatori.find((g) => g.id === id));
+    if (!a || !b || a === b) throw new Error('Giocatore assente');
+    const partite = (await db.getAllAsync<Riga>('SELECT dati FROM partite')).map((r): Partita => JSON.parse(r.dati))
+      .filter((p) => p.giocatori.some((g) => g.id === via));
+    if (partite.some((p) => p.giocatori.some((g) => g.id === resta))) throw new PartitaInComune('Hanno giocato una partita uno contro l’altro: non sono la stessa persona.');
+    for (const p of partite) {
+      // L'id compare in giocatori, turni, chi inizia e vincitori: è unico, quindi si cambia in tutto il testo.
+      const dati = JSON.stringify(p).split(JSON.stringify(via)).join(JSON.stringify(resta));
+      await db.runAsync('UPDATE partite SET dati = ? WHERE id = ?', dati, p.id);
+    }
+    const unito: Giocatore = { ...b, canzoneIngresso: b.canzoneIngresso ?? a.canzoneIngresso, voce: { ...a.voce, ...b.voce } };
+    await db.runAsync(SALVA_GIOCATORE, unito.id, JSON.stringify(unito));
+    await db.runAsync('DELETE FROM giocatori WHERE id = ?', via);
+  }));
 }
 
 export async function eliminaGiocatore(id: string): Promise<void> {

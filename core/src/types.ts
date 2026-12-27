@@ -40,6 +40,11 @@ export interface Giocatore {
     /** «Inizia Francesco!». */
     inizia?: AudioLocale;
   };
+  /**
+   * Un amico con l'account online: nome, colori, maglia e sponsor li decide lui
+   * e arrivano dal server. Chi non ce l'ha si modifica su questo telefono.
+   */
+  amico?: { utente: string; colSoprannome?: boolean };
   /** C'è solo nel giocatore di chi usa questo telefono: uno al massimo. */
   mio?: ProfiloPersonale;
 }
@@ -49,7 +54,12 @@ export interface ProfiloPersonale {
   /** In partita e online compare il soprannome al posto del nome. */
   colSoprannome?: boolean;
   /** L'account online collegato e l'ultimo nome mandato al server. */
-  online?: { utente: string; nome: string };
+  online?: {
+    utente: string;
+    nome: string;
+    /** Com'era il Profilo l'ultima volta che telefono e server erano uguali. */
+    aspetto?: string;
+  };
 }
 
 /** Un file audio scelto dall'utente e copiato nella memoria dell'app. */

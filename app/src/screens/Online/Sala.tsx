@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Share, StyleSheet, View } from 'react-native';
 import { client, operazione, type Amico } from '@/online/client';
 import { fermaPresenze, presentaMio, seguiPresenze, usePresenze } from '@/online/presenza';
-import { mandaNome, tieniNomeOnline, usaNomeDelProfilo } from '@/online/nome';
+import { riprendiProfilo, tieniNomeOnline, usaNomeDelProfilo } from '@/online/nome';
+import { useGruppo } from '@/online/useGruppo';
 import { useAzioni } from '@/online/useAzioni';
 import { useSincronizzazione } from '@/online/useSincronizzazione';
 import { allineamento, nomeOnline, soprannomeAccanto } from '@/profilo';
@@ -34,8 +35,14 @@ export function Sala({ utente }: { utente: string }) {
   const [scheda, mostraScheda] = useState<Scheda>('Gioca');
   const [storico, mostraStorico] = useState(false);
   const locale = useArchivio(elencoGiocatori);
+  const { controlla } = useGruppo(locale.aggiorna);
   const io = locale.dati?.find((g) => g.mio);
   const elenco = dati?.amici;
+  // Un amico nuovo, o tolto, si vede subito tra i giocatori.
+  const gruppo = elenco?.filter((a) => a.accettata).map((a) => a.id).sort().join();
+  useEffect(() => {
+    if (gruppo !== undefined) void controlla(true);
+  }, [gruppo, controlla]);
   useEffect(() => {
     if (io) presentaMio(io);
   }, [io]);
@@ -72,7 +79,7 @@ export function Sala({ utente }: { utente: string }) {
       {!!avviso && <Testo accessibilityRole="alert" colore="pericolo">{avviso}</Testo>}
       {errore && <Testo>Connessione interrotta. I dati potrebbero essere incompleti.</Testo>}
       {!dati && !errore && <ActivityIndicator color={colori.primarioVivo} />}
-      {dati && locale.dati && <Collegamenti io={io} utente={utente} sulServer={profilo?.nome} occupato={occupato} esegui={esegui} fatto={locale.aggiorna} />}
+      {dati && locale.dati && <Collegamenti io={io} utente={utente} sulServer={profilo?.nome} occupato={occupato} esegui={esegui} fatto={async () => { await locale.aggiorna(); await controlla(true); }} />}
       {profilo && (storico ? (
         <Archivio utente={utente} chiudi={() => mostraStorico(false)}
           azioneRivincita={(fine) => <AzioneRivincita {...comune} fine={fine} attive={attive} />} />
@@ -121,13 +128,18 @@ function Collegamenti({ io, utente, sulServer, occupato, esegui, fatto }: Pick<C
 }) {
   const passo = !io ? undefined : sulServer === undefined ? 'crea' : allineamento(io, utente, sulServer);
   useEffect(() => {
-    if (!io || (passo !== 'collega' && passo !== 'manda')) return;
-    const azione = passo === 'collega' ? tieniNomeOnline(io, sulServer!, utente) : mandaNome(io, utente);
-    // Se manca la rete si riprova alla prossima apertura.
-    azione.then(fatto, () => {});
+    // Un nome cambiato in Profilo lo manda `sincronizza`; qui si collega solo chi ha già lo stesso nome.
+    if (io && passo === 'collega') tieniNomeOnline(io, sulServer!, utente).then(fatto, () => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [passo]);
 
+  const scegli = async (azione: () => Promise<void>) => { if (await esegui(azione)) await fatto(); };
+  if (!io && sulServer) return <Card>
+    <Testo variante="sottotitolo">Bentornato, {sulServer}</Testo>
+    <Testo>Il tuo profilo c’è già: lo riprendo qui senza rifarlo.</Testo>
+    <Bottone testo="Usa il mio profilo" icona="check" disabled={occupato} onPress={() => scegli(() => riprendiProfilo(utente))} />
+    <Link href="/profilo" asChild><Bottone testo="Scegli un altro giocatore" variante="neutro" /></Link>
+  </Card>;
   if (!io) return <Card>
     <Testo variante="sottotitolo">Prima dimmi chi sei</Testo>
     <Testo>Il nome online è quello del tuo Profilo.</Testo>
@@ -136,11 +148,10 @@ function Collegamenti({ io, utente, sulServer, occupato, esegui, fatto }: Pick<C
   if (passo !== 'crea' && passo !== 'chiedi') return null;
 
   const nome = nomeOnline(io);
-  const scegli = async (azione: () => Promise<void>) => { if (await esegui(azione)) await fatto(); };
   const usa = () => scegli(() => usaNomeDelProfilo(io, utente));
   if (passo === 'chiedi') return <Card>
     <Testo variante="sottotitolo">Un nome solo per tutto</Testo>
-    <Testo>In Profilo ti chiami {nome}, gli amici online ti conoscono come {sulServer}. Quale teniamo?</Testo>
+    <Testo>In Profilo ti chiami {nome}, gli amici online ti conoscono come {sulServer}. Quale teniamo? Con il nome arrivano anche la maglia e gli sponsor.</Testo>
     <Fila>
       <Bottone testo={nome} variante="neutro" affiancato disabled={occupato} onPress={usa} />
       <Bottone testo={sulServer!} variante="neutro" affiancato disabled={occupato} onPress={() => scegli(() => tieniNomeOnline(io, sulServer!, utente))} />

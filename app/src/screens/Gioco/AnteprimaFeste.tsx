@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import type { Freccetta, Giocatore } from '@dartcave/core';
-import { nomeInPartita } from '@/profilo';
+import { nomeInPartita, soprannomeAccanto } from '@/profilo';
 import { sponsorValidi } from '@/sponsor';
 import { mioGiocatore } from '@/storage';
 import { CardAzione } from '@/ui/Card';
@@ -69,7 +69,7 @@ export default function AnteprimaFeste() {
             coda={<Testo variante="sottotitolo" colore="testoTenue">40</Testo>} />
         </Gruppo>
       </Schermata>
-      {vince && <Vittoria aSchermoPieno nome={io ? nomeInPartita(io) : 'Francesco'} colore={colore} maglia={magliaValida(io?.maglia)} sponsor={sponsorValidi(io?.sponsor)} dettaglio="Vince 3 - 1 · Chiusura 40" chiusura={{ punteggio: 40, freccette: [D(20)], numeroFreccette: 1 }} onFine={() => setVince(false)} />}
+      {vince && <Vittoria aSchermoPieno nome={io ? nomeInPartita(io) : 'Francesco'} soprannome={io && soprannomeAccanto(nomeInPartita(io), io.soprannome)} colore={colore} maglia={magliaValida(io?.maglia)} sponsor={sponsorValidi(io?.sponsor)} dettaglio="Vince 3 - 1 · Chiusura 40" chiusura={{ punteggio: 40, freccette: [D(20)], numeroFreccette: 1 }} onFine={() => setVince(false)} />}
       {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={colore} freccette={festa.freccette} onFine={() => setFesta(null)} />}
     </View>
   );

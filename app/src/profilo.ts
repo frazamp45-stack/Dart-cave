@@ -1,11 +1,12 @@
-import type { Giocatore } from '@dartcave/core';
+import { nuovoId, type Giocatore } from '@dartcave/core';
+import { coloriGiocatori } from './ui/tema';
 
 /** Lo stesso limite del server per il nome online. */
 export const MASSIMO_NOME = 28;
 
 /** Il nome con cui un giocatore compare in partita, in classifica e online. */
-export function nomeInPartita(g: Pick<Giocatore, 'nome' | 'soprannome' | 'mio'>): string {
-  return (g.mio?.colSoprannome && g.soprannome) || g.nome;
+export function nomeInPartita(g: Pick<Giocatore, 'nome' | 'soprannome' | 'mio' | 'amico'>): string {
+  return ((g.mio ?? g.amico)?.colSoprannome && g.soprannome) || g.nome;
 }
 
 /** Il soprannome da mostrare accanto al nome, se non è già quello che fa da nome. */
@@ -41,4 +42,12 @@ export function adotta(g: Giocatore, nome: string, utente: string): Giocatore {
     ? { ...g, soprannome: nome, mio: { ...g.mio, colSoprannome: true } }
     : { ...g, nome, mio: { ...g.mio, colSoprannome: undefined } };
   return collega(nuovo, utente);
+}
+
+/** Una scheda vuota, con un colore che nessuno ha ancora. */
+export function giocatoreNuovo(altri: Giocatore[]): Giocatore {
+  return {
+    id: nuovoId(), nome: '', creatoIl: new Date().toISOString(),
+    colore: coloriGiocatori.find((c) => !altri.some((g) => g.colore === c)) ?? coloriGiocatori[altri.length % coloriGiocatori.length],
+  };
 }

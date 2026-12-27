@@ -42,7 +42,7 @@ if (client && Platform.OS !== 'web') {
   });
 }
 
-export type Profilo = { id: string; nome: string; codice: string };
+export type Profilo = { id: string; nome: string; codice: string; /** Manca se il server è prima della 1.6.2. */ dati?: unknown };
 export type Amico = { id: string; da: string; a: string; accettata: boolean; nome: string };
 export type Dati = { profilo: Profilo | null; amici: Amico[]; stanze: Stanza[] };
 

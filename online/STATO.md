@@ -23,6 +23,8 @@ Responsabile · Amico di Fra
 - **Home** (1.6.0): inviti ricevuti e sfide aperte compaiono anche lì, finché l'app è aperta. Ad app chiusa non arriva nessuna notifica.
 - **Sfide del gruppo**: `dc_sfide_gruppo(dopo)` restituisce, 50 alla volta, le sfide concluse tra me, i miei amici e gli amici dei miei amici. Serve a statistiche e classifica condivise.
 
+- **Profili condivisi** (1.6.2): `dc_profili.dati` tiene nome vero, soprannome, colori, maglia e sponsor. Li scrive solo il proprietario con `dc_aspetto`; `dc_persone` dà quelli del gruppo (amici e amici degli amici), senza e-mail né codici. `sincronizza` in `app/src/online/nome.ts` li allinea all'apertura di Home, Profilo, Online e scelta dei giocatori. Senza queste funzioni usa `dc_contatti` e gli ultimi aspetti visti dalle presenze.
+
 - Nessun conto alla rovescia e nessuna chiusura automatica: una sfida resta aperta finché non si gioca o si abbandona. È una scelta di Fra.
 
 ## Collegare una nuova copia
@@ -42,11 +44,11 @@ SMTP configurato. In Supabase, Site URL è dartcave://online e il modello Confir
 
 Su due telefoni con account distinti aprire Home → Sfida online. Creare i profili, scambiare un codice, accettare l’amicizia e avviare una 170. Provare 60, 45, 110. Controllare che entrambi vedano il primo giocatore vincere anche dopo il rientro dall’offline. Verificare riepilogo, statistiche e uscita dall’account.
 
-## Da pubblicare sul server per la 1.6.0
+## Da pubblicare sul server per la 1.6.0 e la 1.6.2
 
-L'app funziona anche prima, senza la scelta di chi inizia, la correzione del tiro e le statistiche del gruppo.
+Un passaggio solo. L'app funziona anche prima: mancano la scelta di chi inizia, la correzione del tiro, le statistiche del gruppo, e le maglie degli amici si aggiornano solo quando si è in Online insieme.
 
-1. In Supabase → SQL Editor eseguire tutto `supabase/migrations/20261227140000_dart_cave_statistiche_gruppo.sql`. Si può rieseguire.
+1. In Supabase → SQL Editor eseguire tutto `supabase/migrations/20261227140000_dart_cave_statistiche_gruppo.sql`, poi tutto `supabase/migrations/20261227190000_dart_cave_profili_condivisi.sql`. Si possono rieseguire.
 2. Da `main` aggiornato: `npm ci`, `node online/build.mjs`, poi `supabase functions deploy partita --project-ref fbvmtmkxvwccykoyzveu`.
 
 ## Manutenzione

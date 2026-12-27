@@ -4,29 +4,31 @@ import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { client } from '@/online/client';
-import { mandaNome } from '@/online/nome';
 import { presentaMio } from '@/online/presenza';
+import { useGruppo } from '@/online/useGruppo';
 import { useSessione } from '@/online/useSessione';
-import { nomeInPartita, soprannomeAccanto } from '@/profilo';
-import { elencoGiocatori, eliminaGiocatore, salvaGiocatore } from '@/storage';
+import { giocatoreNuovo, nomeInPartita, soprannomeAccanto } from '@/profilo';
+import { elencoGiocatori, eliminaGiocatore, salvaGiocatore, unisciGiocatori } from '@/storage';
 import { Bottone, Collegamento } from '@/ui/Bottone';
 import { Card, CardAzione } from '@/ui/Card';
 import { MagliaSponsor } from '@/ui/Sponsor';
 import { Scelta } from '@/ui/Scelta';
 import { SceltaGiocatore } from '@/ui/SceltaGiocatore';
 import { Gruppo, Schermata } from '@/ui/Schermata';
+import { StessaPersona } from '@/ui/StessaPersona';
 import { Testo } from '@/ui/Testo';
 import { colori, coloriGiocatori, spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
 import { sponsorValidi } from '@/sponsor';
 import { ChiSei } from './ChiSei';
 import { Contratto, ElencoSponsor } from './Contratto';
+import { AmicoOnline } from './AmicoOnline';
 import { ModuloGiocatore } from './ModuloGiocatore';
-import { giocatoreNuovo } from './profilo';
 
 /** Chi usa il telefono, e sotto gli altri giocatori. */
 export default function ProfiloSchermata() {
   const { dati, aggiorna, stato } = useArchivio(elencoGiocatori);
+  const gruppo = useGruppo(aggiorna);
   const [bozza, modifica] = useState<Giocatore>();
   const [cambia, cambiaGiocatore] = useState(false);
   const [errore, segnala] = useState(false);
@@ -47,28 +49,35 @@ export default function ProfiloSchermata() {
 
   async function salva(g: Giocatore) {
     await salvaGiocatore(g);
+    await aggiorna();
     if (g.mio) {
       presentaMio(g);
-      // Senza rete si riprova da soli la prossima volta che si apre Online.
-      if (sessione) void mandaNome(g, sessione.user.id).catch(() => {});
+      void gruppo.controlla(true);
     }
-    await aggiorna();
   }
   const subito = (g: Giocatore) => {
     segnala(false);
     salva(g).catch(() => segnala(true));
   };
 
+  if (bozza?.amico) return <AmicoOnline g={bozza} chiudi={() => modifica(undefined)} />;
   if (bozza) {
     const esiste = dati.some((g) => g.id === bozza.id);
     return (
       <ModuloGiocatore key={bozza.id} titolo={bozza.mio ? 'Il tuo profilo' : esiste ? 'Modifica giocatore' : 'Nuovo giocatore'} iniziale={bozza}
         chiudi={() => modifica(undefined)} salva={async (g) => { await salva(g); modifica(undefined); }}
-        elimina={esiste && !bozza.mio ? async () => { await eliminaGiocatore(bozza.id); await aggiorna(); modifica(undefined); } : undefined} />
+        elimina={esiste && !bozza.mio ? async () => { await eliminaGiocatore(bozza.id); await aggiorna(); modifica(undefined); } : undefined}
+        amici={esiste && !bozza.mio ? dati.filter((g) => g.amico) : []}
+        unisci={async (amico) => { await unisciGiocatori(bozza.id, amico.id); await aggiorna(); modifica(undefined); }} />
     );
   }
 
-  const altri = dati.filter((g) => !g.mio);
+  const amici = dati.filter((g) => g.amico);
+  const altri = dati.filter((g) => !g.mio && !g.amico);
+  const riga = (g: Giocatore) => (
+    <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} maglia={g.maglia} accessibilityRole="button" accessibilityLabel={`${g.amico ? 'Apri' : 'Modifica'} ${g.nome}`}
+      onPress={() => modifica(g)} coda={<Feather name={g.amico ? 'chevron-right' : 'edit-2'} size={18} color={colori.testoTenue} />} />
+  );
   const nome = nomeInPartita(io);
   const collegato = !!sessione && io.mio?.online?.utente === sessione.user.id;
   return (
@@ -98,11 +107,13 @@ export default function ProfiloSchermata() {
         </Link>}
       </Gruppo>
 
-      <Gruppo titolo="Altri giocatori su questo telefono" azione={<Collegamento testo="Aggiungi" accessibilityLabel="Aggiungi giocatore" onPress={() => modifica(giocatoreNuovo(dati))} />}>
-        {altri.length ? altri.map((g) => (
-          <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} maglia={g.maglia} accessibilityRole="button" accessibilityLabel={`Modifica ${g.nome}`}
-            onPress={() => modifica(g)} coda={<Feather name="edit-2" size={18} color={colori.testoTenue} />} />
-        )) : <Testo variante="nota" colore="testoTenue">Aggiungi chi gioca con te su questo telefono.</Testo>}
+      <StessaPersona {...gruppo} />
+      {amici.length > 0 && <Gruppo titolo="Amici con l’account">
+        {amici.map(riga)}
+        <Testo variante="nota" colore="testoTenue">Il loro profilo arriva da solo: lo cambiano dal loro telefono.</Testo>
+      </Gruppo>}
+      <Gruppo titolo={amici.length ? 'Solo su questo telefono' : 'Altri giocatori su questo telefono'} azione={<Collegamento testo="Aggiungi" accessibilityLabel="Aggiungi giocatore" onPress={() => modifica(giocatoreNuovo(dati))} />}>
+        {altri.length ? altri.map(riga) : <Testo variante="nota" colore="testoTenue">Aggiungi chi gioca con te e non ha l’account.</Testo>}
       </Gruppo>
     </Schermata>
   );

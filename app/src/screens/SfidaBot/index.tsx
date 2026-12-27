@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { creaGemello, type Gemello } from '@/bot/gemello';
 import { LIVELLI, NOME_GEMELLO, PERSONAGGI, inFrase, nomeBreve, type LivelloBot, type Personaggio } from '@/bot/livelli';
 import { preparaControBot } from '@/bot/partita';
+import { useGruppo } from '@/online/useGruppo';
 import { elencoGiocatori, elencoPartite, salvaPartita } from '@/storage';
 import { Bottone, Collegamento } from '@/ui/Bottone';
 import { Card } from '@/ui/Card';
@@ -27,7 +28,8 @@ async function leggi() {
 
 /** Allenamento: si sceglie chi gioca, il bot e il formato. */
 export default function SfidaBotSchermata() {
-  const { dati, stato } = useArchivio(leggi);
+  const { dati, stato, aggiorna } = useArchivio(leggi);
+  useGruppo(aggiorna);
   const [scelto, scegli] = useState('');
   const [altri, mostraAltri] = useState(false);
   const [personaggio, cambiaPersonaggio] = useState<Personaggio>('turista');

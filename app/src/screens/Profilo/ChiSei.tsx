@@ -2,6 +2,8 @@ import Feather from '@expo/vector-icons/Feather';
 import type { Giocatore } from '@dartcave/core';
 import { Link } from 'expo-router';
 import { useRef, useState } from 'react';
+import { client } from '@/online/client';
+import { giocatoreNuovo } from '@/profilo';
 import { scegliMio } from '@/storage';
 import { Bottone } from '@/ui/Bottone';
 import { SceltaGiocatore } from '@/ui/SceltaGiocatore';
@@ -10,7 +12,6 @@ import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
 import { colori } from '@/ui/tema';
 import { ModuloGiocatore } from './ModuloGiocatore';
-import { giocatoreNuovo } from './profilo';
 
 /** «Chi sei?»: la prima volta ci si arriva dalla Home, poi con «Non sei tu?» si cambia giocatore. */
 export function ChiSei({ giocatori, fatto, annulla }: { giocatori: Giocatore[]; fatto: () => Promise<void>; annulla?: () => void }) {
@@ -56,6 +57,7 @@ export function ChiSei({ giocatori, fatto, annulla }: { giocatori: Giocatore[]; 
               accessibilityRole="radio" accessibilityLabel={g.nome} accessibilityState={{ checked: g.id === scelto }} onPress={() => scegli(g.id)} />
           ))}
         </Gruppo>}
+        {!annulla && !!client && <Link href="/online" asChild><Bottone testo="Ho già un account online" icona="wifi" variante="neutro" /></Link>}
         {!annulla && !giocatori.length && <Link href="/copie" asChild><Bottone testo="Recupera da una copia" icona="rotate-ccw" variante="neutro" /></Link>}
       </Schermata>
     </>

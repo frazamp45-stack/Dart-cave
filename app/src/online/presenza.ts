@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 import type { Giocatore } from '@dartcave/core';
 import { VERSIONE } from '@/versione';
 import { client, type Amico } from './client';
-import { leggiVisto, type Visto } from './profili';
+import { aspettoDi, leggiVisto, type Aspetto, type Visto } from './profili';
 
 /**
  * Chi degli amici ha l'app aperta, con quale versione, e con che maglia e
@@ -19,7 +19,7 @@ const CHIAVE = 'amiciVisti';
 const CHIAVE_VECCHIA = 'versioniAmici';
 let presenze: Presenze = {};
 let caricate = false;
-let mio: Pick<Visto, 'colore' | 'soprannome' | 'maglia' | 'sponsor'> = {};
+let mio: Aspetto = {};
 const canali = new Map<string, RealtimeChannel>();
 const ascoltatori = new Set<() => void>();
 
@@ -50,10 +50,16 @@ const presentati = (canale: RealtimeChannel) => void canale.track({ versione: VE
 
 /** Maglia e soprannome miei, da far vedere agli amici: se cambiano arrivano subito a chi è collegato. */
 export function presentaMio(g?: Giocatore) {
-  const nuovo = { colore: g?.colore, soprannome: g?.soprannome, maglia: g?.maglia, sponsor: g?.sponsor };
+  const nuovo = g ? aspettoDi(g) : {};
   if (JSON.stringify(nuovo) === JSON.stringify(mio)) return;
   mio = nuovo;
   for (const canale of canali.values()) if (canale.state === 'joined') presentati(canale);
+}
+
+/** L'ultimo aspetto visto di ogni amico: serve finché il server non lo tiene lui. */
+export async function ultimiVisti(): Promise<Record<string, Visto>> {
+  await caricaVisti();
+  return presenze;
 }
 
 /** Si può richiamare a ogni aggiornamento degli amici: apre e chiude solo i canali cambiati. */
@@ -73,7 +79,7 @@ export function seguiPresenze(utente: string, amici: Amico[]) {
     canale
       .on('presence', { event: 'sync' }, () => {
         const suo = canale.presenceState()[amico]?.at(-1);
-        cambia(amico, suo ? { online: true, soprannome: undefined, maglia: undefined, ...leggiVisto(suo) } : { online: false });
+        cambia(amico, suo ? { online: true, colSoprannome: undefined, soprannome: undefined, maglia: undefined, ...leggiVisto(suo) } : { online: false });
         if (suo) void caricaVisti().then(salvaVisti);
       })
       .subscribe((stato) => {
