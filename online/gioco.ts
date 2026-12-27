@@ -1,4 +1,4 @@
-import { creaPartita, registraTurno, statoPartita, type Freccetta, type Partita, type PunteggioIniziale } from '@dartcave/core';
+import { annullaUltimoTurno, creaPartita, registraTurno, statoPartita, type Freccetta, type Partita, type PunteggioIniziale } from '@dartcave/core';
 
 export type Stanza = {
   id: string; host: string; ospite: string; punti: PunteggioIniziale;
@@ -7,7 +7,7 @@ export type Stanza = {
 };
 
 export type Comando = {
-  id: string; revisione: number; azione: 'accetta' | 'lascia' | 'turno';
+  id: string; revisione: number; azione: 'accetta' | 'lascia' | 'turno' | 'annulla';
   punteggio?: number; lanciate?: 1 | 2 | 3; doppi?: number;
   /** Le freccette una per una. Se ci sono valgono loro; il totale resta per i server che non le conoscono. */
   freccette?: Freccetta[];
@@ -16,6 +16,14 @@ export type Comando = {
 export function transizione(s: Stanza, utente: string, c: Comando, nomi: Record<string, string> = {}) {
   if (utente !== s.host && utente !== s.ospite) throw new Error('Accesso negato');
   if (s.id !== c.id || s.revisione !== c.revisione) throw new Error('Partita aggiornata. Controlla il tabellone.');
+  if (c.azione === 'annulla') {
+    // Anche a partita finita: una chiusura segnata per sbaglio si può togliere.
+    if (!s.partita || (s.fase !== 'in_corso' && s.fase !== 'finita')) throw new Error('Non c’è un tiro da correggere');
+    const ultimo = s.partita.set.flatMap((x) => x.legs.flatMap((l) => l.turni)).at(-1);
+    if (ultimo?.giocatoreId !== utente) throw new Error('Puoi correggere solo il tuo ultimo tiro, finché l’altro non invia il suo.');
+    const partita = annullaUltimoTurno(s.partita);
+    return { revisione: s.revisione + 1, aggiornata: new Date().toISOString(), fase: partita.stato, partita };
+  }
   if (s.fase !== 'invito' && s.fase !== 'in_corso') throw new Error('Stanza conclusa');
   const aggiornata = new Date().toISOString();
   const base = { revisione: s.revisione + 1, aggiornata };

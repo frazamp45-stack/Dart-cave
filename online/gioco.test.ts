@@ -58,3 +58,31 @@ it('registra le freccette una per una e respinge quelle impossibili', () => {
   expect(() => transizione(s, 'ale', { ...turno, freccette: [{ settore: 25, moltiplicatore: 3 }, t20, t20] })).toThrow();
   expect(() => transizione(s, 'ale', { ...turno, freccette: [{ settore: 99, moltiplicatore: 1 } as never, t20, t20] })).toThrow();
 });
+
+it('chi ha tirato può correggere finché l’altro non invia', () => {
+  const s = partita();
+  const annulla = { id: s.id, azione: 'annulla' } as const;
+  expect(() => transizione(s, 'ale', { ...annulla, revisione: 1 })).toThrow();
+  const dopo = { ...s, ...transizione(s, 'ale', turno) } as Stanza;
+  expect(() => transizione(dopo, 'fra', { ...annulla, revisione: 2 })).toThrow();
+  expect(() => transizione(dopo, 'ale', { ...annulla, revisione: 1 })).toThrow();
+  const prima = transizione(dopo, 'ale', { ...annulla, revisione: 2 });
+  expect(prima).toMatchObject({ fase: 'in_corso', revisione: 3 });
+  expect(statoPartita(prima.partita!)).toEqual(statoPartita(s.partita!));
+  const risposto = { ...dopo, ...transizione(dopo, 'fra', { ...turno, revisione: 2 }) } as Stanza;
+  expect(() => transizione(risposto, 'ale', { ...annulla, revisione: 3 })).toThrow();
+});
+
+it('una chiusura sbagliata riapre la partita, un abbandono no', () => {
+  const s = partita();
+  const annulla = { id: s.id, azione: 'annulla', revisione: 2 } as const;
+  const vinta = { ...s, ...transizione(s, 'ale', { ...turno, punteggio: 170 }) } as Stanza;
+  expect(vinta.fase).toBe('finita');
+  expect(() => transizione(vinta, 'fra', annulla)).toThrow();
+  const riaperta = transizione(vinta, 'ale', annulla);
+  expect(riaperta.fase).toBe('in_corso');
+  expect(riaperta.partita!.vincitoreId).toBeUndefined();
+  expect(statoPartita(riaperta.partita!).giocatoreDiTurnoId).toBe('ale');
+  const lasciata = { ...s, ...transizione(s, 'ale', { ...turno, azione: 'lascia' }) } as Stanza;
+  expect(() => transizione(lasciata, 'ale', annulla)).toThrow();
+});

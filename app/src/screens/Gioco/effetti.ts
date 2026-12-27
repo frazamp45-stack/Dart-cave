@@ -5,7 +5,8 @@ import { caricaImpostazioniSuoni, preparaSuonoTasto, suona, type EventoSuono, ty
 import type { LivelloFesta } from './Festa';
 
 /** Quale suono personale (scelto dal telefono) va con ogni festa. */
-const EVENTO: Record<LivelloFesta, EventoSuono | null> = {
+const EVENTO: Record<LivelloFesta | 'vittoria', EventoSuono | null> = {
+  vittoria: null,
   '90': null,
   '120': null,
   '140': 'alti',
@@ -36,7 +37,7 @@ export function useEffetti() {
     void caricaImpostazioniSuoni().then((s) => (personali.current = s));
   }, []);
 
-  return (livello: LivelloFesta | null) => {
+  return (livello: LivelloFesta | 'vittoria' | null) => {
     if (!livello) return;
     const evento = EVENTO[livello];
     const proprio = evento ? personali.current[evento] : undefined;
@@ -44,6 +45,7 @@ export function useEffetti() {
       suona(proprio, { massimoMs: MASSIMO_MS });
     } else {
       const suono = {
+        vittoria: fanfara,
         '90': null,
         '120': null,
         '140': scintilla,
@@ -61,7 +63,7 @@ export function useEffetti() {
       }
     }
     const vibra =
-      livello === '180' || livello === 'bigfish'
+      livello === '180' || livello === 'bigfish' || livello === 'vittoria'
         ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
         : Haptics.impactAsync(livello === '90' || livello === '120' ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Heavy);
     void vibra.catch(() => {});

@@ -13,6 +13,8 @@ interface Props {
   chi: GiocatorePartita;
   colore: string;
   freccette: Freccetta[];
+  /** Il suo punteggio prima del turno. */
+  rimanente: number;
   /** Dove sono cadute. Online, o riprendendo una partita a metà turno, si sa solo la zona. */
   punti?: Punto[];
   /** Come i tasti di cui prende il posto. */
@@ -26,10 +28,10 @@ const MEZZO = 112;
 const SEGNO = 16;
 
 /** Mentre tira il bot, o l'avversario online: il bersaglio con le freccette che arrivano e quanto valgono. */
-export function TiriBot({ chi, colore, freccette, punti = [], massima, onSvelto }: Props) {
+export function TiriBot({ chi, colore, freccette, rimanente, punti = [], massima, onSvelto }: Props) {
   const [spazio, misura] = useState({ width: 0, height: 0 });
   const lato = Math.min(spazio.width, spazio.height);
-  const centri = puntiDi(freccette);
+  const centri = puntiDi(freccette, rimanente);
   return (
     <Pressable accessibilityRole={onSvelto ? 'button' : undefined} accessibilityLabel={`${chi.nome} sta tirando`} accessibilityHint={onSvelto && 'Tocca per finire subito il suo turno'}
       disabled={!onSvelto} onPress={onSvelto} style={[stili.scheda, { maxHeight: massima }]}>

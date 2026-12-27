@@ -7,6 +7,7 @@ import { Gruppo, Schermata } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
 import { colori, coloriGiocatori } from '@/ui/tema';
 import { Festa, type LivelloFesta } from './Festa';
+import { Vittoria } from './Vittoria';
 import { useEffetti } from './effetti';
 
 const T = (settore: Freccetta['settore']): Freccetta => ({ settore, moltiplicatore: 3 });
@@ -30,6 +31,7 @@ const ESEMPI: { livello: LivelloFesta; punteggio: number; nome: string; freccett
 export default function AnteprimaFeste() {
   const { livello } = useLocalSearchParams<{ livello?: string }>();
   const [festa, setFesta] = useState<{ livello: LivelloFesta; punteggio: number; freccette?: Freccetta[]; n: number } | null>(null);
+  const [vince, setVince] = useState(false);
   const effetti = useEffetti();
   const colore = coloriGiocatori[0];
 
@@ -56,8 +58,11 @@ export default function AnteprimaFeste() {
             <CardAzione key={e.livello} titolo={e.nome} accessibilityLabel={e.livello} onPress={() => avvia(e.livello)}
               coda={<Testo variante="sottotitolo" colore="testoTenue">{e.punteggio}</Testo>} />
           ))}
+          <CardAzione titolo="11 · Partita vinta" accessibilityLabel="vittoria" onPress={() => { setVince(true); effetti('vittoria'); }}
+            coda={<Testo variante="sottotitolo" colore="testoTenue">40</Testo>} />
         </Gruppo>
       </Schermata>
+      {vince && <Vittoria nome="Francesco" colore={colore} dettaglio="3 - 1 · Chiusura 40" chiusura={{ punteggio: 40, freccette: [D(20)], numeroFreccette: 1 }} onFine={() => setVince(false)} />}
       {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={colore} freccette={festa.freccette} onFine={() => setFesta(null)} />}
     </View>
   );

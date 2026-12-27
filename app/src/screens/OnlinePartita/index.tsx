@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { statoPartita, type Freccetta, type Giocatore, type InputTurno, type Partita } from '@dartcave/core';
 import { turniPartita } from '@dartcave/stats';
 import type { Stanza } from '../../../../online/gioco';
-import { client, invia } from '@/online/client';
+import { client, correggi, invia } from '@/online/client';
 import { sfideFinite } from '@/online/finite';
 import { seguiPresenze } from '@/online/presenza';
 import { useAzioni } from '@/online/useAzioni';
@@ -15,7 +15,7 @@ import { useTiriInDiretta } from '@/online/useTiriInDiretta';
 import { elencoGiocatori } from '@/storage';
 import { caricaImpostazioniSuoni, voceDi, type ImpostazioniSuoni } from '@/suoni';
 import { chiaveNome } from '@/suoni/abbina';
-import { Bottone } from '@/ui/Bottone';
+import { Bottone, Fila } from '@/ui/Bottone';
 import { Schermata } from '@/ui/Schermata';
 import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
@@ -126,13 +126,32 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
     segna({ revisione, freccette: input.tipo === 'freccette' ? input.freccette : [] });
   }
 
+  // Il mio ultimo tiro si riprende finché l'altro non ha inviato il suo. Si guarda quello confermato dal server.
+  const ultimo = turniPartita(server).at(-1);
+  const correggibile = ultimo?.giocatoreId === utente && stanza.fase !== 'abbandonata' && !(valida && mia.revisione === stanza.revisione);
+
+  // L'altro ha ripreso la sua chiusura: si torna a giocare, e la prossima volta si festeggia di nuovo.
+  if (finita && partita.stato === 'in_corso') concludi(false);
+
+  async function riprendiTiro() {
+    const { revisione } = stanza;
+    const tirate = (valida ? turniPartita(mia.partita).at(-1) : ultimo)?.freccette ?? [];
+    if (!(await esegui(() => correggi(stanza.id, revisione)))) return;
+    anticipa(null);
+    // Le freccette tornano sul tavolo: si toglie quella sbagliata e si reinvia.
+    segna({ revisione: revisione + 1, freccette: tirate });
+  }
+
   async function abbandona() {
     if (!(await esegui(() => invia({ id: stanza.id, revisione: stanza.revisione, azione: 'lascia' })))) throw new Error('Abbandono non riuscito');
     chiediUscita(false);
   }
 
   if (finita && partita.stato !== 'in_corso') return (
-    <Schermata azioni={<Bottone testo="Torna agli amici" icona="users" variante="neutro" onPress={tornaAOnline} />}>
+    <Schermata azioni={<Fila>
+      {correggibile && <Bottone testo="Correggi tiro" icona="corner-up-left" variante="neutro" affiancato disabled={errore} onPress={() => void riprendiTiro()} />}
+      <Bottone testo="Torna agli amici" icona="users" variante="neutro" affiancato onPress={tornaAOnline} />
+    </Fila>}>
       <Intestazione titolo="Fine partita" onIndietro={tornaAOnline} />
       <Riepilogo partita={partita} />
       {!!avviso && <Testo accessibilityRole="alert" colore="pericolo">{avviso}</Testo>}
@@ -153,11 +172,12 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
         freccette={freccette}
         onFreccette={(f) => segna({ revisione: stanza.revisione, freccette: f })}
         onTurno={(input, dopo) => void gioca(input, dopo)}
+        onAnnullaTurno={correggibile ? () => void riprendiTiro() : undefined}
         onFinita={() => concludi(true)}
         onEsci={() => chiediUscita(true)}
         mostraIntestazione={!mostraPrematch}
         mioId={utente}
-        attesa={altro && sue.length > 0 ? (massima) => <TiriBot chi={altro} colore={suScuro(coloreDi(altro.id))} freccette={sue} massima={massima} /> : undefined}
+        attesa={altro && sue.length > 0 ? (massima) => <TiriBot chi={altro} colore={suScuro(coloreDi(altro.id))} freccette={sue} rimanente={statoPartita(partita).punteggi.find((p) => p.giocatoreId === altro.id)!.rimanente} massima={massima} /> : undefined}
         conferma
         bloccato={errore ? 'Connessione persa. Potrai inviare appena torna la rete' : undefined}
         nota={avviso || undefined}

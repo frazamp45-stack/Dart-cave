@@ -14,8 +14,8 @@ import { Testo } from '@/ui/Testo';
 import { colori, misure, raggio, spazi } from '@/ui/tema';
 import { statoVersione, VERSIONE } from '@/versione';
 import { Archivio } from './Archivio';
-import { Bilancio } from './Bilancio';
 import { AzioneRivincita, SchedaStanza } from './SchedaStanza';
+import { StatisticheOnline } from './Statistiche';
 
 type Scheda = 'amici' | 'profilo';
 
@@ -24,7 +24,7 @@ export function Sala({ utente }: { utente: string }) {
   const { dati, live, errore, aggiorna } = useSincronizzazione('');
   const { attesa, avviso, segnala, esegui } = useAzioni(aggiorna);
   const [scheda, mostraScheda] = useState<Scheda>('amici');
-  const [storico, mostraStorico] = useState(false);
+  const [pagina, apri] = useState<'storico' | 'statistiche' | null>(null);
   const elenco = dati?.amici;
   useEffect(() => {
     if (elenco) seguiPresenze(utente, elenco);
@@ -43,7 +43,7 @@ export function Sala({ utente }: { utente: string }) {
 
   function cambia(nuova: Scheda) {
     segnala('');
-    mostraStorico(false);
+    apri(null);
     mostraScheda(nuova);
   }
 
@@ -68,14 +68,17 @@ export function Sala({ utente }: { utente: string }) {
         <Testo variante="sottotitolo">Profilo online</Testo>
         <Nome testo="Crea profilo" occupato={occupato} esegui={esegui} />
       </Card>}
-      {profilo && (storico ? (
-        <Archivio utente={utente} chiudi={() => mostraStorico(false)}
+      {profilo && (pagina === 'statistiche' ? (
+        <StatisticheOnline utente={utente} nome={profilo.nome} chiudi={() => apri(null)} />
+      ) : pagina === 'storico' ? (
+        <Archivio utente={utente} chiudi={() => apri(null)}
           azioneRivincita={(fine) => <AzioneRivincita {...comune} fine={fine} attive={attive} />} />
       ) : scheda === 'amici' ? <>
         {attive.length > 0 && <Gruppo titolo="Sfide aperte">
           {attive.map((s) => <SchedaStanza key={s.id} {...comune} stanza={s} />)}
         </Gruppo>}
         <ListaAmici {...comune} vaiAlProfilo={() => cambia('profilo')} />
+        <Bottone variante="neutro" icona="award" testo="Statistiche e classifica" onPress={() => apri('statistiche')} />
       </> : <>
         <Card>
           <Testo variante="sottotitolo">{profilo.nome}</Testo>
@@ -84,8 +87,8 @@ export function Sala({ utente }: { utente: string }) {
         </Card>
         <Inviti {...comune} />
         <Gruppo titolo="Le tue sfide">
-          <Bilancio utente={utente} />
-          <Bottone variante="neutro" testo="Storico online" onPress={() => mostraStorico(true)} />
+          <Bottone variante="neutro" testo="Statistiche e classifica" onPress={() => apri('statistiche')} />
+          <Bottone variante="neutro" testo="Storico online" onPress={() => apri('storico')} />
         </Gruppo>
         <Gruppo titolo="Impostazioni">
           <Card>
@@ -94,7 +97,7 @@ export function Sala({ utente }: { utente: string }) {
           <Rimozioni {...comune} />
         </Gruppo>
       </>)}
-      {(!profilo || (scheda === 'profilo' && !storico)) && (
+      {(!profilo || (scheda === 'profilo' && !pagina)) && (
         <Bottone testo="Esci dall’account" variante="neutro" disabled={attesa} onPress={async () => {
           const { error } = await client!.auth.signOut({ scope: 'local' });
           if (error) segnala('Uscita non riuscita.');
