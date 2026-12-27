@@ -26,12 +26,12 @@ Le schermate «In costruzione» viste nell'anteprima del 23 dicembre (Nuova part
 |---|---|---|---|
 | 1.1 | 🤖 🔨 | APK di prova per i Samsung: installato e si apre, resta una partita intera con gli audio | si installa su S26 e S26 Ultra e una partita arriva alla fine con gli audio |
 | 1.2 | 🧑‍💻 | Secret `EXPO_TOKEN` su GitHub ([guida](BUILD-E-OTA.md)) | un'unione su `main` arriva sul telefono senza una nuova build |
-| 1.3 | 🧑‍💻 | Firma dell'APK con la chiave del gruppo | gli APK successivi si installano sopra senza perdere i dati |
+| 1.3 | ✅ | Firma dell'APK: **si tiene quella attuale**, non serve la chiave del gruppo. [Perché](BUILD-E-OTA.md#firma-dellapk-si-tiene-quella-attuale) | gli APK successivi si installano sopra senza perdere i dati |
 | 1.4 | 🧑‍💻 | IPA firmata e provata su iPhone 15 | una partita arriva alla fine con gli audio |
 | 1.5 | 🧑‍💻 | Sfida online vera tra due telefoni: provata da Fra, funziona. Resta la prova senza rete | partita finita, vista uguale da entrambi, anche dopo aver perso la rete |
 | 1.6 | 🤖 ✅ | Numero di versione che cambia a ogni aggiornamento, visibile nell'app | tutti leggono lo stesso numero sull'ultima versione |
 
-La 1.3 va fatta prima di giocare partite che si vogliono tenere: cambiando firma l'app si disinstalla e i dati sul telefono si perdono.
+**Attenzione alla firma (1.3):** non firmare gli APK con una chiave nuova. Android rifiuterebbe l'aggiornamento, l'app andrebbe disinstallata e le partite sul telefono si perderebbero.
 
 ## Tappa 2: partita locale completa
 
@@ -134,7 +134,7 @@ La 5.5 è una proposta: nessuno l'ha ancora chiesta. Se serve un modulo nativo n
 | 6.6 | 🤖 | Prova completa di ogni funzione da giocatore, in locale e online | nessun errore aperto |
 | 6.7 | 🧑‍💻 | Versione 1.0 sul canale `stable` | installata da tutto il gruppo |
 
-L'icona richiede una build nuova: conviene farla insieme alla 1.3 se il disegno è pronto.
+L'icona richiede una build nuova. L'APK esce con la firma di sempre, quindi si installa sopra.
 
 ## Da decidere
 
