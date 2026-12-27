@@ -39,7 +39,7 @@ Colori, caratteri, spazi e misure stanno solo in [`app/src/ui/tema.ts`](../app/s
 | `bot` | acciaio: il giocatore tirato dal telefono | `#5F6B78` |
 
 - Sopra `primario` e `secondario` si scrive in bianco (`suPrimario`, `suSecondario`).
-- **Giocatori** (`coloriGiocatori`): arancio `#E0480B`, blu `#2F6BFF`, oro `#F2B705`, turchese `#0B8A94`, viola `#7A35E8`, verde `#0E8A45`, fucsia `#D6248A`. In una partita non ce ne sono mai due uguali. Sullo sfondo scuro si schiariscono con `suScuro`, sopra il loro colore si scrive con `testoSu`. I profili creati prima della 1.2.0 passano da soli alla stessa tinta, più intensa (`coloreAttuale`).
+- **Giocatori** (`coloriGiocatori`, nomi in `nomiColori`): 30 colori, dall'arancio al ghiaccio. I primi sette sono quelli che si danno da soli a chi non sceglie, quindi l'ordine conta. Quelli quasi neri hanno un bordo sottile (`contorno`). In una partita non ce ne sono mai due uguali. Sullo sfondo scuro si schiariscono con `suScuro`, sopra il loro colore si scrive con `testoSu`. I profili creati prima della 1.2.0 passano da soli alla stessa tinta, più intensa (`coloreAttuale`).
 - **Il bersaglio** ha sempre i colori veri (`bersaglio`): nero `#17171A`, crema `#EFE3C6`, rosso `#D3122F`, verde `#0B8A43`.
 - I disegni possono avere colori propri: volti dei bot, canna da pesca del Big Fish, rilievo dei tasti. Restano dentro il loro file e non passano a tasti, testi o sfondi.
 
@@ -76,16 +76,23 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 - **Schede dei giocatori**: piena del suo colore quella di chi tira, scura con il nome e i punti colorati le altre. I dati (Med, Ult, Chk%) sono grandi, da leggere da lontano.
 - **I tasti non si allungano**: sugli schermi alti lo spazio che avanza va alle schede dei giocatori.
+- **Maglia**: chi ha scelto un disegno ce l'ha dietro ai punti (`FondoMaglia`), a luci spente quando non tira. Le scritte sono bianche o nere, senza bordo, e il secondo colore si avvicina al primo quanto serve per leggerle (`magliaInScheda`, scelta di Fra). Lo stesso nel prematch.
 - **Tasti dei numeri** (`TastoRilievo`): in rilievo, crema e nero alternati partendo dall'1 crema. Con Doppio o Triplo prendono il colore degli anelli: verde i crema, rosso i neri. Si abbassano quando si premono.
 - **La pagina principale** è l'inserimento freccetta per freccetta; il totale è dietro il tasto 123.
 - **Animazioni** (`Gioco/Festa.tsx`): colore di chi tira e crema, niente oro, stessi caratteri dell'app. Tempi, scala e movimenti sono approvati da Fra: non si cambiano. A partita vinta segue `Gioco/Vittoria.tsx`: complimenti, nome del vincitore nel suo colore, risultato e chiusura.
 - **Turni del leg** (`Gioco/TurniDelLeg.tsx`): si aprono dall'icona in alto a destra. I turni che si possono correggere hanno il riquadro, quelli del bot no. In correzione il punteggio nuovo è petrolio chiaro, accanto a quello segnato.
 - **Suono dei tasti**: quello scelto in Suoni. Senza un file non suona niente.
 
+## Profilo
+
+- Tutto quello che si personalizza sta qui: maglia, nome, soprannome, suoni, account online.
+- La maglia ha primo colore, secondo colore e un disegno (`ui/disegni.ts`), in tre famiglie: Classici, Fantasie, Figure. Un disegno nuovo è un quadrato 100 × 100 con forme nel secondo colore. Niente marchi o stemmi veri.
+- Dove il giocatore del telefono compare con altri è sempre il primo e ha l'etichetta «Tu» (`Tu`).
+
 ## Statistiche
 
 - La stessa schermata per telefono e online. In alto le schede (`Linguette`), sotto i filtri su una riga (`Tendina`), poi i dati.
-- **Classifica**: chi è in testa nel riquadro petrolio, gli altri in una card sola, una riga ciascuno. Il pallino è il colore del giocatore.
+- **Classifica**: chi è in testa nel riquadro petrolio, gli altri in una card sola, una riga ciascuno. Il pallino è il colore del giocatore. La riga di chi usa il telefono ha lo sfondo più chiaro, una barra del suo colore e «Tu».
 - **Un giocatore**: il dato che conta di più è grande e petrolio chiaro, gli altri in `Riquadri` o in un `Elenco`. Niente griglie di card tutte uguali.
 - **Confronto**: chi usa l'app sta a sinistra. Il valore più alto è in bianco e la barra si divide con i colori dei due.
 
@@ -98,7 +105,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 ## Pezzi pronti in `app/src/ui/`
 
-`Schermata` e `Gruppo`, `Testata` e `Intestazione`, `Testo`, `Bottone`, `BottoneIcona`, `Collegamento`, `Fila`, `Card`, `CardAzione`, `Scelta`, `Tendina`, `Linguette`, `Campo`, `SceltaGiocatore`, `Pallino`, `Dialogo`, `TastoRilievo`, `FacciaBot`.
+`Schermata` e `Gruppo`, `Testata` e `Intestazione`, `Testo`, `Bottone`, `BottoneIcona`, `Collegamento`, `Fila`, `Card`, `CardAzione`, `Scelta`, `Tendina`, `Linguette`, `Campo`, `SceltaGiocatore`, `Pallino`, `Tu`, `Maglia` e `FondoMaglia`, `Dialogo`, `TastoRilievo`, `FacciaBot`.
 
 ## Da decidere con Fra
 

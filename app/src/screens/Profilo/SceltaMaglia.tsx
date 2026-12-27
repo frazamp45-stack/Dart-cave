@@ -1,12 +1,11 @@
 import type { Giocatore } from '@dartcave/core';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { FondoMaglia, Maglia } from '@/ui/Maglia';
-import { disegni, elencoDisegni } from '@/ui/disegni';
-import { magliaInScheda, magliaValida, secondoPer } from '@/ui/maglie';
+import { disegni, famiglieDisegni } from '@/ui/disegni';
+import { magliaInScheda, magliaValida } from '@/ui/maglie';
 import { Gruppo } from '@/ui/Schermata';
 import { Testo } from '@/ui/Testo';
-import { TestoBordato } from '@/ui/TestoBordato';
-import { colori, coloriGiocatori, nomiSecondi, raggio, spazi, testoSu } from '@/ui/tema';
+import { colori, coloriGiocatori, contorno, raggio, secondoPer, spazi, testoSu } from '@/ui/tema';
 import { SceltaColore } from './SceltaColore';
 
 /** Primo colore, secondo colore e disegno, con la maglia e la scheda di gioco che cambiano subito. */
@@ -15,27 +14,27 @@ export function SceltaMaglia({ g, cambia, disabled }: { g: Giocatore; cambia: (g
   const maglia = magliaValida(g.maglia);
   // Il secondo colore si ricorda anche con la tinta unita.
   const secondo = g.maglia?.secondo ?? secondoPer(colore);
-  const scheda = maglia && magliaInScheda(colore, maglia);
-  const testo = { color: scheda ? '#FFFFFF' : testoSu(colore) };
+  const scheda = maglia && magliaInScheda(colore, maglia, true);
+  const testo = { color: scheda?.testo ?? testoSu(colore) };
   return (
     <>
       <View style={s.prova}>
         <Maglia colore={colore} disegno={maglia?.disegno} secondo={secondo} lato={132} />
-        <View accessibilityLabel="Come si vede in partita" style={[s.scheda, { backgroundColor: colore }]}>
-          {scheda && <FondoMaglia {...scheda} />}
-          <TestoBordato bordo={scheda ? 1.5 : 0} variante="sottotitolo" numberOfLines={1} style={testo}>{g.nome.trim() || 'In partita'}</TestoBordato>
-          <TestoBordato bordo={scheda ? 2.5 : 0} variante="enorme" style={testo}>501</TestoBordato>
+        <View accessibilityLabel="Come si vede in partita" style={[s.scheda, { backgroundColor: colore }, contorno(colore)]}>
+          {scheda && <FondoMaglia colore={scheda.colore} secondo={scheda.secondo} disegno={maglia!.disegno} />}
+          <Testo variante="sottotitolo" numberOfLines={1} style={testo}>{g.nome.trim() || 'In partita'}</Testo>
+          <Testo variante="enorme" style={testo}>501</Testo>
         </View>
       </View>
       <Gruppo titolo="Primo colore">
         <SceltaColore valore={colore} disabled={disabled} scegli={(c) => cambia({ ...g, colore: c })} />
       </Gruppo>
       <Gruppo titolo="Secondo colore">
-        <SceltaColore nomi={nomiSecondi} valore={secondo} disabled={disabled} scegli={(c) => cambia({ ...g, maglia: { disegno: g.maglia?.disegno ?? 'unita', secondo: c } })} />
+        <SceltaColore valore={secondo} disabled={disabled} scegli={(c) => cambia({ ...g, maglia: { disegno: g.maglia?.disegno ?? 'unita', secondo: c } })} />
       </Gruppo>
-      <Gruppo titolo="Disegno">
-        <View accessibilityRole="radiogroup" style={s.disegni}>
-          {elencoDisegni.map((d) => {
+      {famiglieDisegni.map((famiglia) => <Gruppo key={famiglia.nome} titolo={famiglia.nome}>
+        <View accessibilityRole="radiogroup" accessibilityLabel={famiglia.nome} style={s.disegni}>
+          {famiglia.disegni.map((d) => {
             const scelto = d === (maglia?.disegno ?? 'unita');
             return (
               <Pressable key={d} accessibilityRole="radio" accessibilityLabel={disegni[d].nome} accessibilityState={{ checked: scelto }} disabled={disabled}
@@ -46,7 +45,7 @@ export function SceltaMaglia({ g, cambia, disabled }: { g: Giocatore; cambia: (g
             );
           })}
         </View>
-      </Gruppo>
+      </Gruppo>)}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { memo, useId } from 'react';
 import { StyleSheet } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
-import { colori } from './tema';
+import { colori, secondoPer } from './tema';
 import { disegni, type Disegno } from './disegni';
 
 export interface AspettoMaglia {
@@ -32,7 +32,8 @@ export const FondoMaglia = memo(function FondoMaglia({ colore, disegno, secondo,
 const SAGOMA = 'M34 8 L10 18 L-2 42 L16 50 L20 42 V96 H80 V42 L84 50 L102 42 L90 18 L66 8 Q50 22 34 8 Z';
 
 /** Una maglietta intera, per scegliere e riconoscere un giocatore. */
-export const Maglia = memo(function Maglia({ colore, disegno, secondo, lato }: AspettoMaglia & { lato: number }) {
+export const Maglia = memo(function Maglia({ colore, disegno, secondo: scelto, lato }: AspettoMaglia & { lato: number }) {
+  const secondo = scelto && secondoPer(colore, scelto);
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
     <Svg width={lato} height={lato} viewBox="-4 0 108 104">

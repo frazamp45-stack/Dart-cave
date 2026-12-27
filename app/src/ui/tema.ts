@@ -40,12 +40,10 @@ export const nomiColori: Record<string, string> = {
   '#7A35E8': 'Viola', '#0E8A45': 'Verde', '#D6248A': 'Fucsia',
   '#D3122F': 'Rosso', '#8A1538': 'Bordeaux', '#FF7A66': 'Corallo', '#FFD93B': 'Giallo', '#9CCB19': 'Lime', '#2FC79A': 'Menta', '#1F5B3A': 'Bosco',
   '#45B5F5': 'Celeste', '#23307A': 'Blu notte', '#4A3FC4': 'Indaco', '#B48CF2': 'Lilla', '#F58BB5': 'Rosa', '#7A4A24': 'Cuoio', '#CDB487': 'Sabbia',
+  '#F7F3EC': 'Bianco', '#17171A': 'Nero',
+  '#3DFF3A': 'Verde fluo', '#E4FF1A': 'Giallo fluo', '#00E5FF': 'Elettrico', '#FF1F8F': 'Rosa shock', '#A100FF': 'Ultravioletto', '#B4BEC9': 'Argento', '#CDEFFF': 'Ghiaccio',
 };
 export const coloriGiocatori = Object.keys(nomiColori);
-
-/** Nel disegno della maglia ci sono anche il bianco e il nero: da soli non distinguerebbero un giocatore. */
-export const nomiSecondi: Record<string, string> = { '#F7F3EC': 'Bianco', '#17171A': 'Nero', ...nomiColori };
-export const coloriSecondi = Object.keys(nomiSecondi);
 
 /** I colori dei profili salvati prima della 1.2.0: stessa tinta, più intensa. */
 const DI_PRIMA: Record<string, string> = {
@@ -61,11 +59,25 @@ export function testoSu(colore: string): string {
   return luce(canali(colore)) > 150 ? '#17171A' : '#FFFFFF';
 }
 
+/** Il secondo colore della maglia. Se manca o è uguale al primo, il disegno sparirebbe: allora bianco o nero. */
+export const secondoPer = (colore: string, secondo?: string) => (secondo && secondo !== colore ? secondo : testoSu(colore) === '#FFFFFF' ? '#F7F3EC' : '#17171A');
+
+const lineare = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+const luminanza = (colore: string) => canali(colore).map(lineare).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+/** Contrasto tra due colori, da 1 a 21: da 4,5 in su si legge anche il testo piccolo. */
+export function contrasto(a: string, b: string): number {
+  const [x, y] = [luminanza(a), luminanza(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
 /** `quanto` va da 0 (tutto `a`) a 1 (tutto `b`). */
 export function mescola(a: string, b: string, quanto: number): string {
   const [x, y] = [canali(a), canali(b)];
   return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * quanto).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
+
+/** Un bordo solo per i colori quasi neri, che sullo sfondo dell'app sparirebbero. */
+export const contorno = (colore: string) => (luce(canali(colore)) < 40 ? { borderWidth: 1.5, borderColor: colori.bordoMaglia } : undefined);
 
 /** Il colore di un giocatore schiarito quanto basta per leggerlo sullo sfondo scuro. */
 export function suScuro(colore: string): string {

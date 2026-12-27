@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 import { Maglia } from './Maglia';
 import { Testo } from './Testo';
 import { Tu } from './Tu';
-import { colori, misure, raggio, spazi } from './tema';
+import { colori, contorno, misure, raggio, spazi } from './tema';
 
 type Props = Omit<PressableProps, 'children' | 'style'> & {
   nome: string;
@@ -35,7 +35,7 @@ export function SceltaGiocatore({ nome, soprannome, colore, maglia, posto, tu, c
 
 /** Il colore di un giocatore, accanto al nome. */
 export function Pallino({ colore = colori.linea }: { colore?: string }) {
-  return <View style={[stili.pallino, { backgroundColor: colore }]} />;
+  return <View style={[stili.pallino, { backgroundColor: colore }, contorno(colore)]} />;
 }
 
 const stili = StyleSheet.create({

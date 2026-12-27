@@ -34,6 +34,7 @@ export function Bottone({ testo, variante = 'primario', icona, disabled, affianc
       style={({ pressed }) => [
         stili.base,
         { backgroundColor: sfondo },
+        variante === 'pieno' && stili.contornato,
         affiancato && stili.affiancato,
         disabled ? stili.disabilitato : pressed && stili.premuto,
       ]}
@@ -76,6 +77,8 @@ export function Fila({ style, ...props }: ViewProps) {
 }
 
 const stili = StyleSheet.create({
+  /** Si vede anche sopra una maglia nera. */
+  contornato: { borderWidth: 1, borderColor: colori.bordoMaglia },
   base: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spazi.s,
     minHeight: misure.bottone, borderRadius: raggio.bottone,

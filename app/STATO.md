@@ -9,7 +9,7 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 |---|---|---|---|---|
 | Home | `/` | `src/screens/Home` | M3 | Amico |
 | Copia di sicurezza | `/copie` | `src/screens/Copie` | 4.8 | Claude |
-| Giocatori | `/giocatori` | `src/screens/Giocatori` | M4 | Amico |
+| Profilo | `/profilo` | `src/screens/Profilo` | M4, 4.1 | Claude |
 | Sfida locale | `/sfida-locale` | `src/screens/SfidaLocale` | 2.8 | Claude |
 | Contro uno sfidante | `/nuova-partita` | `src/screens/NuovaPartita` | M5 | Amico |
 | Contro un bot | `/sfida-bot` | `src/screens/SfidaBot` | 2.8 | Claude |
@@ -59,6 +59,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.0** Animazione di fine partita con i complimenti al vincitore (`Gioco/Vittoria.tsx`), in locale e online. Online: scelta di chi inizia, intro sempre, correzione dell'ultimo tiro, tiri fuori disegnati accanto al doppio di chiusura, inviti in Home (`Home/SfideOnline.tsx`).
 
 - **1.6.1** Turni del leg con correzione di uno vecchio (`Gioco/TurniDelLeg.tsx`, `correggiTurno` in core): quelli dopo tengono i loro punti, cambia solo il rimanente. Copia di sicurezza (vedi sotto). Nel Wrapped chi non ha un colore nel profilo ne ha uno solo suo.
+- **1.6.2** Scheda Profilo e maglie (vedi sotto).
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
@@ -101,6 +102,15 @@ Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate 
 - iPhone: il permesso su una cartella finisce chiudendo l'app, quindi la copia si salva a mano dalla condivisione.
 - Il recupero aggiunge solo quello che manca (`recupera` in `storage`): le partite già sul telefono non cambiano. Se nella cartella scelta c'è già una copia con partite che mancano, viene proposta prima di scriverne una nuova.
 - Usa moduli già presenti nelle build: non serve un APK nuovo. Da provare su un Samsung e un iPhone veri.
+
+## Profilo e maglie (Claude)
+
+- `/profilo` ha preso il posto di Giocatori. Chi usa il telefono è il giocatore con `mio` (`mioGiocatore`, `scegliMio` in `storage`); gli altri stanno sotto. Senza `mio` la Home apre «Chi sei?»: si sceglie un giocatore che c'è già, con le sue partite, o se ne crea uno.
+- `elencoGiocatori` lo mette per primo. In Sfida locale e contro i bot è già scelto e si può togliere, se giocano altri due. Nelle statistiche c'è «Le mie statistiche» e la sua riga è evidenziata.
+- Regole del nome e del collegamento online in `src/profilo.ts`. Il nome in partita è il nome o il soprannome, a scelta; le partite salvate tengono quello di quel giorno.
+- Maglie: `ui/disegni.ts` (forme), `ui/maglie.ts` (colori leggibili dietro ai punti), `ui/Maglia.tsx` (come si disegnano). Un disegno o un colore che non si conosce, per esempio da una versione più nuova, si ignora.
+- Online il nome segue il Profilo; colore, maglia e soprannome arrivano agli amici dal canale delle presenze ([dettagli](../online/STATO.md)).
+- Provato nel browser. Da provare sui telefoni e con due account veri.
 
 ## Partite contro i bot (Claude)
 

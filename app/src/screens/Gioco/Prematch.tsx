@@ -8,8 +8,7 @@ import { decimali, percentuale } from '@/ui/numeri';
 import { FondoMaglia } from '@/ui/Maglia';
 import { magliaInScheda, type DatiMaglia } from '@/ui/maglie';
 import { Testo } from '@/ui/Testo';
-import { TestoBordato } from '@/ui/TestoBordato';
-import { colori, raggio, spazi, suScuro, testoSu, tipografia } from '@/ui/tema';
+import { colori, contorno, raggio, spazi, suScuro, testoSu, tipografia } from '@/ui/tema';
 import { ferma, suona, suonaInFila, type ImpostazioniSuoni } from '@/suoni';
 
 export interface GiocatorePrematch {
@@ -143,8 +142,9 @@ function useEntrata(ritardo = 0) {
 
 /** Lo schermo pieno con la maglia del giocatore. */
 function vestito({ colore, maglia }: GiocatorePrematch) {
-  if (!maglia) return { testo: testoSu(colore), disegno: null, bordo: 0 };
-  return { testo: '#FFFFFF', disegno: <FondoMaglia {...magliaInScheda(colore, maglia)} />, bordo: 1.5 };
+  if (!maglia) return { testo: testoSu(colore), disegno: null };
+  const m = magliaInScheda(colore, maglia, true);
+  return { testo: m.testo, disegno: <FondoMaglia colore={m.colore} secondo={m.secondo} disegno={maglia.disegno} /> };
 }
 
 function Benvenuto({ giocatori }: { giocatori: GiocatorePrematch[] }) {
@@ -181,26 +181,33 @@ function righeStatistiche(s: StatisticheGiocatore): [string, string][] {
 
 function SchedaGiocatore({ giocatore, numero, storico, nota }: { giocatore: GiocatorePrematch; numero: number; storico: Partita[]; nota?: string }) {
   const v = useEntrata();
-  const { testo, disegno, bordo } = vestito(giocatore);
+  const { testo, disegno } = vestito(giocatore);
   const s = statisticheGiocatore(storico, giocatore.id);
   const nome = giocatore.nome;
   return (
     <View style={[stili.pieno, { backgroundColor: giocatore.colore, justifyContent: 'flex-start', paddingTop: 110 }]}>
       {disegno}
-      <TestoBordato bordo={bordo} variante="sottotitolo" style={{ color: testo }}>{numero === 1 ? 'Il primo sfidante' : 'Lo sfidante'}</TestoBordato>
-      <Animated.View style={{ opacity: v, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-400, 0] }) }] }}>
-        <TestoBordato bordo={bordo * 2} numberOfLines={1} style={[stili.nome, { color: testo, fontSize: Math.min(78, Math.floor(340 / (nome.length * 0.5))) }]}>{nome}</TestoBordato>
-      </Animated.View>
-      {giocatore.soprannome && <Soprannome testo={giocatore.soprannome} colore={testo} bordo={bordo} />}
+      <Testo variante="sottotitolo" style={{ color: testo }}>{numero === 1 ? 'Il primo sfidante' : 'Lo sfidante'}</Testo>
+      <Animated.Text
+        numberOfLines={1}
+        style={[
+          stili.nome,
+          { color: testo, fontSize: Math.min(78, Math.floor(340 / (nome.length * 0.5))) },
+          { opacity: v, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-400, 0] }) }] },
+        ]}
+      >
+        {nome}
+      </Animated.Text>
+      {giocatore.soprannome && <Soprannome testo={giocatore.soprannome} colore={testo} />}
       {giocatore.canzone && (
-        <TestoBordato bordo={bordo} variante="nota" style={{ color: testo }} numberOfLines={1}>♪ {giocatore.canzone.nome.replace(/\.[^.]+$/, '')}</TestoBordato>
+        <Testo variante="nota" style={{ color: testo }} numberOfLines={1}>♪ {giocatore.canzone.nome.replace(/\.[^.]+$/, '')}</Testo>
       )}
-      {nota && s.partiteGiocate > 0 && <TestoBordato bordo={bordo} variante="etichetta" style={{ color: testo }}>{nota}</TestoBordato>}
+      {nota && s.partiteGiocate > 0 && <Testo variante="etichetta" style={{ color: testo, marginTop: spazi.m }}>{nota}</Testo>}
       <View style={stili.righe}>
         {s.partiteGiocate === 0 ? (
-          <RigaStatistica etichetta={nota ? 'Prima sfida online tra voi!' : 'Prima partita nella Dart Cave!'} valore="" colore={testo} bordo={bordo} ritardo={600} />
+          <RigaStatistica etichetta={nota ? 'Prima sfida online tra voi!' : 'Prima partita nella Dart Cave!'} valore="" colore={testo} ritardo={600} />
         ) : (
-          righeStatistiche(s).map(([etichetta, valore], i) => <RigaStatistica key={etichetta} etichetta={etichetta} valore={valore} colore={testo} bordo={bordo} ritardo={600 + i * 380} />)
+          righeStatistiche(s).map(([etichetta, valore], i) => <RigaStatistica key={etichetta} etichetta={etichetta} valore={valore} colore={testo} ritardo={600 + i * 380} />)
         )}
       </View>
     </View>
@@ -208,22 +215,25 @@ function SchedaGiocatore({ giocatore, numero, storico, nota }: { giocatore: Gioc
 }
 
 /** Il soprannome tra virgolette, che arriva subito dopo il nome. */
-function Soprannome({ testo, colore, bordo }: { testo: string; colore: string; bordo: number }) {
+function Soprannome({ testo, colore }: { testo: string; colore: string }) {
   const v = useEntrata(350);
   return (
-    <Animated.View style={{ opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1.6, 1] }) }] }}>
-      <TestoBordato bordo={bordo} numberOfLines={1} style={[stili.soprannome, { color: colore }]}>“{testo}”</TestoBordato>
-    </Animated.View>
+    <Animated.Text
+      numberOfLines={1}
+      style={[stili.soprannome, { color: colore, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1.6, 1] }) }] }]}
+    >
+      “{testo}”
+    </Animated.Text>
   );
 }
 
 /** Una statistica che entra da destra, una dopo l'altra. */
-function RigaStatistica({ etichetta, valore, colore, bordo, ritardo }: { etichetta: string; valore: string; colore: string; bordo: number; ritardo: number }) {
+function RigaStatistica({ etichetta, valore, colore, ritardo }: { etichetta: string; valore: string; colore: string; ritardo: number }) {
   const v = useEntrata(ritardo);
   return (
     <Animated.View style={[stili.riga, { borderBottomColor: colore + '33', opacity: v, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [200, 0] }) }] }]}>
-      <TestoBordato bordo={bordo} style={{ color: colore }}>{etichetta}</TestoBordato>
-      <TestoBordato bordo={bordo} variante="titolo" accessibilityRole="none" style={{ color: colore }}>{valore}</TestoBordato>
+      <Testo style={{ color: colore }}>{etichetta}</Testo>
+      <Testo variante="titolo" accessibilityRole="none" style={{ color: colore }}>{valore}</Testo>
     </Animated.View>
   );
 }
@@ -276,22 +286,22 @@ function Confronto({ etichetta, a, b, ca, cb, ritardo }: { etichetta: string; a:
 
 function Pallino({ colore, ritardo }: { colore: string; ritardo: number }) {
   const v = useEntrata(ritardo);
-  return <Animated.View style={[stili.pallino, { backgroundColor: colore, transform: [{ scale: v }] }]} />;
+  return <Animated.View style={[stili.pallino, contorno(colore), { backgroundColor: colore, transform: [{ scale: v }] }]} />;
 }
 
 function Inizia({ giocatore }: { giocatore: GiocatorePrematch }) {
   const v = useEntrata();
-  const { testo, disegno, bordo } = vestito(giocatore);
+  const { testo, disegno } = vestito(giocatore);
   const nome = giocatore.nome;
   return (
     <View style={[stili.pieno, { backgroundColor: giocatore.colore }]}>
       {disegno}
-      <TestoBordato bordo={bordo} variante="sottotitolo" style={{ color: testo }}>Inizia</TestoBordato>
-      <Animated.View style={{ transform: [{ scale: v }] }}>
-        <TestoBordato bordo={bordo * 2} numberOfLines={1} style={[stili.nome, { color: testo, fontSize: Math.min(78, Math.floor(340 / (nome.length * 0.5))) }]}>{nome}</TestoBordato>
-      </Animated.View>
-      {giocatore.soprannome && <Soprannome testo={giocatore.soprannome} colore={testo} bordo={bordo} />}
-      <TestoBordato bordo={bordo * 2} variante="enorme" style={{ color: testo }}>Game on!</TestoBordato>
+      <Testo variante="sottotitolo" style={{ color: testo }}>Inizia</Testo>
+      <Animated.Text numberOfLines={1} style={[stili.nome, { color: testo, fontSize: Math.min(78, Math.floor(340 / (nome.length * 0.5))) }, { transform: [{ scale: v }] }]}>
+        {nome}
+      </Animated.Text>
+      {giocatore.soprannome && <Soprannome testo={giocatore.soprannome} colore={testo} />}
+      <Testo variante="enorme" style={{ color: testo, marginTop: spazi.l }}>Game on!</Testo>
     </View>
   );
 }

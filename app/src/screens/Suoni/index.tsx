@@ -181,7 +181,7 @@ export default function SuoniSchermata() {
           {nomi.map(({ chiave, nome, profilo }) => {
             const scelto = sfidanti.includes(chiave);
             return (
-              <SceltaGiocatore key={chiave} nome={nome} soprannome={profilo?.soprannome} colore={coloreNome(chiave)} posto={sfidanti.indexOf(chiave) + 1}
+              <SceltaGiocatore key={chiave} nome={nome} soprannome={profilo?.soprannome} colore={coloreNome(chiave)} maglia={profilo?.maglia} posto={sfidanti.indexOf(chiave) + 1}
                 accessibilityRole="checkbox" accessibilityLabel={`Sfidante ${nome}`} accessibilityState={{ checked: scelto }}
                 onPress={() => setSfidanti((l) => (scelto ? l.filter((x) => x !== chiave) : [...l, chiave]))} />
             );
