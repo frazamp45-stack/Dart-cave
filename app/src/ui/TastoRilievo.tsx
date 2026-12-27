@@ -40,7 +40,8 @@ export function TastoRilievo({ testo, etichetta, onPress, aspetto = 'scuro', num
       {({ pressed }) => (
         <View style={[stili.spazio, { paddingTop: pressed ? SPESSORE - 1 : 0 }]}>
           <View style={[stili.spessore, { backgroundColor: a.spessore, paddingBottom: pressed ? 1 : SPESSORE }]}>
-            <LinearGradient colors={a.faccia} style={[stili.faccia, { borderTopColor: a.luce }]}>
+            <View style={[stili.luce, { backgroundColor: a.luce }]} />
+            <LinearGradient colors={a.faccia} style={stili.faccia}>
               <View style={[stili.contenuto, disabilitato && { opacity: 0.35 }]}>
                 {icona && <Feather name={icona} size={numero ? 28 : 20} color={a.inchiostro} />}
                 {!!testo && (
@@ -63,7 +64,9 @@ const SPESSORE = 5;
 const stili = StyleSheet.create({
   spazio: { flex: 1 },
   spessore: { flex: 1, borderRadius: raggio.tasto },
-  faccia: { flex: 1, borderRadius: raggio.tasto, borderTopWidth: 1.5 },
+  // Il filo di luce spunta da sotto la faccia, che sta poco più in basso: un bordo solo in alto, su Android, non segue gli angoli.
+  luce: { position: 'absolute', top: 0, left: 0, right: 0, height: '50%', borderTopLeftRadius: raggio.tasto, borderTopRightRadius: raggio.tasto },
+  faccia: { flex: 1, borderRadius: raggio.tasto, marginTop: 1.5 },
   contenuto: { flex: 1, flexDirection: 'row', gap: spazi.s, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spazi.xs },
   numero: { fontFamily: caratteri.punteggio, fontSize: 33, lineHeight: 40 },
   numeroPiccolo: { fontSize: 25, lineHeight: 32 },

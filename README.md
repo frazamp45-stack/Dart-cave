@@ -61,7 +61,7 @@ _Ultimo aggiornamento: 27 dicembre 2026_
 - **1.6.2** [Scheda Profilo](app/STATO.md#profilo-e-maglie-claude): un profilo solo per tutto, con la maglia che si vede in partita
 
 ### 🔨 In corso
-- 🤖 Prova della 1.6.1 e della 1.6.2 sui telefoni
+- 🤖 Prova della 1.6.1, della 1.6.2 e della 1.6.3 sui telefoni
 
 ### 📋 Da fare
 Scaletta completa, con chi fa cosa: [`docs/PIANO-DI-LAVORO.md`](docs/PIANO-DI-LAVORO.md).

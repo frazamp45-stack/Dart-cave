@@ -1,5 +1,5 @@
 import { memo, useId } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { magliaInScheda, type DatiMaglia } from './maglie';
 import { colori, secondoPer, testoSu } from './tema';
@@ -19,14 +19,23 @@ function Forme({ disegno, secondo }: Pick<AspettoMaglia, 'disegno' | 'secondo'>)
   ));
 }
 
-/** Il disegno della maglia che riempie tutto il riquadro in cui sta, dietro al resto. */
-export const FondoMaglia = memo(function FondoMaglia({ colore, disegno, secondo, opacita = 1 }: AspettoMaglia & { opacita?: number }) {
+/** Una banda sola: in un riquadro molto alto o molto basso sparirebbe o coprirebbe tutto, quindi segue le proporzioni. */
+const ELASTICI = ['fascia', 'colonna', 'fianchi'];
+
+/**
+ * Il disegno della maglia che riempie tutto il riquadro in cui sta, dietro al resto.
+ * Sui telefoni il 100% di un elemento assoluto non conta i margini interni del
+ * riquadro (sul web sì): per questo a riempirlo è una View con i soli bordi, e l'Svg sta dentro.
+ */
+export const FondoMaglia = memo(function FondoMaglia({ colore, disegno, secondo }: AspettoMaglia) {
   if (!formeDi(disegno).length) return null;
   return (
-    <Svg style={[StyleSheet.absoluteFill, { opacity: opacita }]} width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" pointerEvents="none">
-      <Rect x={-100} y={-100} width={300} height={300} fill={colore} />
-      <Forme disegno={disegno} secondo={secondo} />
-    </Svg>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio={ELASTICI.includes(disegno!) ? 'none' : 'xMidYMid slice'}>
+        <Rect x={-100} y={-100} width={300} height={300} fill={colore} />
+        <Forme disegno={disegno} secondo={secondo} />
+      </Svg>
+    </View>
   );
 });
 
