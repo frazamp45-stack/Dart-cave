@@ -18,7 +18,7 @@ export function Schermata({ children, azioni, barra }: Props) {
   const sotto = azioni || barra;
   return (
     <View style={stili.sfondo}>
-      <ScrollView style={stili.sfondo} keyboardShouldPersistTaps="handled"
+      <ScrollView style={stili.sfondo} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
         contentContainerStyle={[lati, { paddingBottom: sotto ? 0 : margini.bottom }]}>
         <View style={[stili.colonna, stili.contenuto]}>{children}</View>
       </ScrollView>
