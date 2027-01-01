@@ -24,8 +24,9 @@ interface Props {
   /** false quando non c'è ancora niente da annullare. */
   puoAnnullare: boolean;
   errore?: string;
-  /** Turno completo da confermare: al posto della somma compare Invia. */
+  /** Turno completo da confermare: al posto della somma compare Invia, o il testo dato. */
   onConferma?: () => void;
+  testoConferma?: string;
   /** true quando non si può inviare (es. senza rete). */
   bloccata?: boolean;
   /** true quando chi tira è sui doppi: compare il tasto Mancato ×3. */
@@ -56,7 +57,7 @@ export function Tastiera(p: Props) {
   );
 }
 
-function Barra({ modo, onCambiaModo, freccette, valore, onInvia, errore, onConferma, bloccata }: Props) {
+function Barra({ modo, onCambiaModo, freccette, valore, onInvia, errore, onConferma, testoConferma = 'Invia', bloccata }: Props) {
   const somma = freccette.reduce((n, f) => n + valoreFreccetta(f), 0);
   const invia = (testo: string, etichetta: string, spento: boolean | undefined, premi: () => void) => (
     <Pressable accessibilityRole="button" accessibilityLabel={etichetta} disabled={spento} onPress={premi}
@@ -84,7 +85,7 @@ function Barra({ modo, onCambiaModo, freccette, valore, onInvia, errore, onConfe
         <Numero testo={valore} />
       )}
       {modo === 'totale' ? invia('Invia', 'OK', !valore || bloccata, onInvia)
-        : onConferma ? invia(`Invia ${somma}`, `Invia ${somma}`, bloccata, onConferma)
+        : onConferma ? invia(`${testoConferma} ${somma}`, `${testoConferma} ${somma}`, bloccata, onConferma)
           : <View style={stili.somma}><Testo variante="titolo" accessibilityRole="none" maxFontSizeMultiplier={1.15}>{somma}</Testo></View>}
     </View>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ComponentRef } from 'react';
+import Feather from '@expo/vector-icons/Feather';
 import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { Leg, Turno } from '@dartcave/core';
 import { Testo } from '@/ui/Testo';
@@ -19,10 +20,12 @@ interface Props {
   onTurno?: (indice: number) => void;
   /** I turni che non si possono toccare, es. quelli di un bot. */
   fissi?: string[];
+  /** Si tocca solo il turno in questa posizione di `leg.turni`, e ha una matita. */
+  solo?: number;
 }
 
 /** I turni del leg, mentre tira l'avversario o per correggerne uno: punti segnati, rimanente e puntini per chi deve ancora tirare. */
-export function StoricoTurni({ leg, giocatori, attivoId, chiusura, massima, onTurno, fissi = [] }: Props) {
+export function StoricoTurni({ leg, giocatori, attivoId, chiusura, massima, onTurno, fissi = [], solo }: Props) {
   const elenco = useRef<ComponentRef<typeof ScrollView>>(null);
   const attivo = giocatori.find((g) => g.id === attivoId);
   const giri = turniDelLeg(leg, giocatori.map((g) => g.id));
@@ -44,8 +47,8 @@ export function StoricoTurni({ leg, giocatori, attivoId, chiusura, massima, onTu
           <View key={giro.numero} style={[stili.riga, stili.giro, r === giri.length - 1 && stili.corrente]}>
             {giocatori.map((g, i) => [
               conNumero(i) && <Testo key={'n' + g.id} variante="etichetta" colore="testoTenue" style={stili.numero}>{giro.numero}</Testo>,
-              <Cella key={g.id} nome={g.nome} colore={g.colore} turno={giro.turni[i]} tira={g.id === attivoId} inPiedi={tanti}
-                onPress={onTurno && giro.turni[i] !== 'attesa' && !fissi.includes(g.id) ? () => onTurno(leg.turni.indexOf(giro.turni[i] as Turno)) : undefined} />,
+              <Cella key={g.id} nome={g.nome} colore={g.colore} turno={giro.turni[i]} tira={g.id === attivoId} inPiedi={tanti} matita={solo !== undefined}
+                onPress={onTurno && giro.turni[i] !== 'attesa' && !fissi.includes(g.id) && (solo === undefined || leg.turni[solo] === giro.turni[i]) ? () => onTurno(leg.turni.indexOf(giro.turni[i] as Turno)) : undefined} />,
             ])}
           </View>
         ))}
@@ -60,7 +63,7 @@ export function StoricoTurni({ leg, giocatori, attivoId, chiusura, massima, onTu
   );
 }
 
-function Cella({ nome, colore, turno, tira, inPiedi, onPress }: { nome: string; colore: string; turno: Turno | 'attesa'; tira: boolean; inPiedi: boolean; onPress?: () => void }) {
+function Cella({ nome, colore, turno, tira, inPiedi, matita, onPress }: { nome: string; colore: string; turno: Turno | 'attesa'; tira: boolean; inPiedi: boolean; matita: boolean; onPress?: () => void }) {
   if (turno === 'attesa') return (
     <View style={[stili.colonna, stili.cella]} accessible accessibilityLabel={tira ? `${nome} sta tirando` : `${nome} deve ancora tirare`}>
       <Puntini colore={tira ? colore : colori.testoTenue} vivi={tira} />
@@ -72,6 +75,7 @@ function Cella({ nome, colore, turno, tira, inPiedi, onPress }: { nome: string; 
     <View style={[stili.cella, inPiedi && stili.inPiedi]}>
       <Testo variante="titolo" accessibilityRole="none" colore={turno.bust ? 'pericolo' : 'testo'} maxFontSizeMultiplier={1.15}>{turno.bust ? 'Bust' : turno.punteggio}</Testo>
       <Testo variante="nota" colore="testoTenue" maxFontSizeMultiplier={1.15}>{resta}</Testo>
+      {matita && onPress && <Feather name="edit-2" size={16} color={colori.testo} />}
     </View>
   );
   if (!onPress) return <View style={stili.colonna} accessible accessibilityLabel={etichetta}>{dentro}</View>;
