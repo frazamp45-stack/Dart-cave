@@ -65,8 +65,12 @@ interface Props {
   mioId?: string;
   /** Il bersaglio al posto della tastiera mentre tira il bot, o l'avversario online che segna le freccette. Alto al massimo così. */
   attesa?: (massima: number) => ReactNode;
-  /** Online: l'ultima freccetta si conferma con Invia. Dopo si può correggere solo finché l'altro non ha inviato. */
+  /** Online, con un server che non sa correggere: l'ultima freccetta si conferma con Invia. Altrimenti il turno parte da solo. */
   conferma?: boolean;
+  /** Online: cambia il mio ultimo tiro mentre aspetto l'altro. */
+  onCorreggi?: () => void;
+  /** Sto cambiando un tiro già inviato: finché non è completo vale quello di prima. */
+  correzione?: { onLascia: () => void };
   /** Online: perché ora non si può inviare (es. senza rete). */
   bloccato?: string;
   /** Riga sotto le schede, es. l'esito di un invio non riuscito. */
@@ -79,7 +83,7 @@ interface Props {
  * turno nuovo, di chiunque sia: così online si vedono anche i tiri dell'altro.
  */
 export function Tavolo(props: Props) {
-  const { partita, coloreDi, magliaDi, soprannomeDi, sponsorDi, freccette, onFreccette, onTurno, onAnnullaTurno, onCorretta, onFinita, onEsci, mostraIntestazione = true, mioId, attesa, conferma = false, bloccato, nota } = props;
+  const { partita, coloreDi, magliaDi, soprannomeDi, sponsorDi, freccette, onFreccette, onTurno, onAnnullaTurno, onCorretta, onFinita, onEsci, mostraIntestazione = true, mioId, attesa, conferma = false, onCorreggi, correzione, bloccato, nota } = props;
   const [modo, setModo] = useState<Modo>('freccette');
   const [valore, setValore] = useState('');
   const [domanda, setDomanda] = useState<{ prima: number; punteggio: number; minimo: 1 | 2 | 3 } | null>(null);
@@ -117,9 +121,9 @@ export function Tavolo(props: Props) {
   const coloreAttivo = coloreDi(attivoId);
   const turni = turniPartita(partita);
   const sommaFreccette = freccette.reduce((n, f) => n + valoreFreccetta(f), 0);
-  // Con la conferma le freccette restano sul tavolo finché non si tocca Invia.
+  // Con la conferma, o se l'invio non è riuscito, le freccette restano sul tavolo finché non si tocca il tasto.
   const dopoFreccette = attivo.rimanente - sommaFreccette;
-  const daConfermare = conferma && !finita && !inAttesa && modo === 'freccette' && freccette.length > 0 && turnoCompleto(freccette, attivo.rimanente);
+  const daConfermare = mioId !== undefined && !finita && !inAttesa && modo === 'freccette' && freccette.length > 0 && turnoCompleto(freccette, attivo.rimanente);
   // Le freccette dell'altro arrivano una alla volta, comunque sia messa la tastiera.
   const unaPerUna = modo === 'freccette' || (inAttesa && !!attesa);
   const sballo = (daConfermare || (inAttesa && freccette.length > 0)) && (dopoFreccette < 0 || dopoFreccette === 1 || (dopoFreccette === 0 && !eDoppio(freccette[freccette.length - 1])));
@@ -212,9 +216,9 @@ export function Tavolo(props: Props) {
   // Online: due vibrazioni quando torna il mio turno, per chi ha posato il telefono.
   const aspettavo = useRef(inAttesa);
   useEffect(() => {
-    if (aspettavo.current && !inAttesa && !finita && !attesa) Vibration.vibrate([0, 400, 200, 400]);
+    if (aspettavo.current && !inAttesa && !finita && !attesa && !correzione) Vibration.vibrate([0, 400, 200, 400]);
     aspettavo.current = inAttesa;
-  }, [inAttesa, finita, attesa]);
+  }, [inAttesa, finita, attesa, correzione]);
 
   const appenaInviato = () => Date.now() - ultimoInvio.current < PAUSA_DOPO_TURNO_MS;
   const fermo = () => finita || inAttesa || appenaInviato();
@@ -256,7 +260,7 @@ export function Tavolo(props: Props) {
 
   /** Freccette del turno: se è completo parte subito, oppure aspetta la conferma. */
   function segna(nuove: Freccetta[]) {
-    if (!conferma && turnoCompleto(nuove, attivo.rimanente)) invia({ tipo: 'freccette', freccette: nuove });
+    if (!conferma && !bloccato && turnoCompleto(nuove, attivo.rimanente)) invia({ tipo: 'freccette', freccette: nuove });
     else onFreccette(nuove);
   }
 
@@ -279,7 +283,8 @@ export function Tavolo(props: Props) {
   }
 
   const testoTurno = finita ? (partita.vincitoreId ? `Vince ${nomeAttivo}!` : 'Partita abbandonata')
-    : daConfermare ? (sballo ? 'Bust: confermi?' : 'Controlla e invia')
+    : daConfermare ? (sballo ? 'Bust: confermi?' : conferma ? 'Controlla e invia' : 'Tiro non inviato')
+      : correzione ? 'Cambia il tuo tiro'
       : attivoId === mioId ? 'Tocca a te!' : alTiro.bot ? `Tira ${inFrase(nomeAttivo)}` : `Tocca a ${nomeAttivo}!`;
   // La scritta si stringe quanto basta per non tagliare il nome accanto al suggerimento.
   const spazioChiusura = chiusura ? chiusura.map(etichettaFreccetta).join(' ').length * 9 + 40 : 0;
@@ -312,10 +317,11 @@ export function Tavolo(props: Props) {
 
         {inAttesa ? (
           <View style={[stili.attesa, { maxHeight: altezzaTasti }]}>
-            {attesa ? attesa(altezzaTasti) : <StoricoTurni massima={altezzaTasti} leg={leg} attivoId={attivoId} chiusura={suaChiusura?.map(etichettaFreccetta).join(' ')} giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.id === mioId ? 'Tu' : g.nome, colore: suScuro(coloreDi(g.id)) }))} />}
-            {conferma && onAnnullaTurno && <Bottone testo="Correggi il mio tiro" icona="corner-up-left" variante="neutro" disabled={!!bloccato} onPress={() => onAnnullaTurno(modo)} />}
+            {attesa ? attesa(altezzaTasti) : <StoricoTurni massima={altezzaTasti} leg={leg} attivoId={attivoId} chiusura={suaChiusura?.map(etichettaFreccetta).join(' ')} onTurno={onCorreggi && !bloccato ? () => onCorreggi() : undefined} solo={leg.turni.length - 1} giocatori={partita.giocatori.map((g) => ({ id: g.id, nome: g.id === mioId ? 'Tu' : g.nome, colore: suScuro(coloreDi(g.id)) }))} />}
+            {onCorreggi && <Bottone testo="Cambia il mio tiro" icona="edit-2" variante="neutro" disabled={!!bloccato} onPress={onCorreggi} />}
           </View>
-        ) : (
+        ) : (<>
+          {correzione && <Bottone testo="Lascia com'era" icona="x" variante="neutro" onPress={correzione.onLascia} />}
           <Tastiera
             modo={modo}
             onCambiaModo={(m) => {
@@ -342,6 +348,7 @@ export function Tavolo(props: Props) {
               onAnnullaTurno?.(modo);
             }}
             puoAnnullare={freccette.length > 0 || (!!onAnnullaTurno && turni.length > 0)}
+            testoConferma={conferma ? 'Invia' : 'Riprova'}
             onConferma={daConfermare ? () => invia({ tipo: 'freccette', freccette }) : undefined}
             bloccata={!!bloccato}
             errore={errore}
@@ -350,7 +357,7 @@ export function Tavolo(props: Props) {
             piccola={densita === 'minima'}
             massima={altezzaTasti}
           />
-        )}
+        </>)}
       </View>
       {festa && <Festa key={festa.n} livello={festa.livello} punteggio={festa.punteggio} colore={suScuro(festa.colore)} freccette={festa.freccette} numeroFreccette={festa.numeroFreccette} onFine={() => setFesta(null)} />}
       {avviso && <Avviso key={avviso.n} {...avviso} onFine={() => setAvviso(null)} />}
