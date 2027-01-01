@@ -67,7 +67,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 ## Home
 
-- In alto il marchio e il bersaglio con i colori veri, poi l'eventuale partita in corso.
+- In alto il marchio e il bersaglio con i colori veri. Il bersaglio toccato cinque volte di fila è l'ingresso dell'allenamento (scelta di Fra: nessun tasto in Home). Poi l'eventuale partita in corso.
 - Due riquadri grandi affiancati: **Sfida locale** in arancio e **Sfida online** in petrolio.
 - Sotto, le altre voci su righe tutte uguali, con l'icona su fondo arancio. Statistiche e Classifica sono le prime, Copia di sicurezza l'ultima.
 - La richiesta della cartella per le copie sta in alto solo la prima volta.
@@ -116,6 +116,13 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 - Il Gemello è un fantasma su petrolio, con l'anello intero.
 - In partita la scheda è color acciaio per tutti i bot. Il bersaglio con le sue freccette prende il posto dei tasti, alto uguale.
 - Dove c'è poco spazio si scrive solo il personaggio («Il Turista»), altrove anche l'aggettivo («Il Turista Smarrito»).
+
+## Allenamento
+
+- Si entra dal logo in Home (`Home/Ingresso.tsx`). Regia di Fra: la freccetta sparisce, ne arriva una dal lato vista da dietro, con la croce delle alette, e si pianta dritta nel bull. Il bersaglio gira sempre più forte e si avvicina con i bordi sfocati (`Home/velocita.webp`), poi dal centro si apre il buio. Con le animazioni ridotte o lo schermo letto a voce si entra subito.
+- In cima c'è «Riscaldamento», l'unico riquadro arancio, che sorteggia un minigioco. Sotto i minigiochi e poi le routine, tutti `CardAzione`. Dove c'è già un record, prende il posto della descrizione.
+- Mentre si gioca l'obiettivo è la scritta più grande, nel colore di chi tira, e sul bersaglio la zona da colpire è petrolio chiaro.
+- Se si tira a una cosa sola bastano pochi tasti grandi (`Allenamento/Tasti.tsx`), con i colori veri di quello spicchio. Altrimenti c'è la tastiera della partita.
 
 ## Icona dell'app
 

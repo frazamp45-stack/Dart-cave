@@ -1,4 +1,4 @@
-import type { Giocatore, Partita } from '@dartcave/core';
+import { creaAllenamento, type Giocatore, type Partita } from '@dartcave/core';
 import { randomUUID } from 'node:crypto';
 import { unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -227,4 +227,28 @@ it('non unisce due che si sono sfidati', async () => {
   await expect(unisciGiocatori(fra.id, altro.id)).rejects.toThrow('uno contro l’altro');
   expect(await elencoGiocatori()).toHaveLength(2);
   expect(await elencoPartite()).toEqual([sfida]);
+});
+
+it('gli allenamenti si salvano anche in un database di prima, e seguono il giocatore', async () => {
+  const s = await import('./index');
+  await s.salvaPartita(partita);
+  // Com'era prima della 1.6.15: stessa versione, senza la tabella.
+  sqlite.exec('DROP TABLE allenamenti');
+  sqlite.close();
+  vi.resetModules();
+  const r = await import('./index');
+  const al = creaAllenamento({ id: 'al', gioco: 'doppi', variante: 'corto', giocatori: [{ id: fra.id, nome: fra.nome }] });
+  await r.salvaAllenamento(al);
+  expect(await r.caricaAllenamento('al')).toEqual(al);
+  expect(await r.elencoPartite()).toEqual([partita]);
+  const amico: Giocatore = { ...fra, id: randomUUID(), amico: { utente: 'u' } };
+  await r.salvaGiocatore(fra);
+  await r.salvaGiocatore(amico);
+  await r.unisciGiocatori(fra.id, amico.id);
+  expect((await r.elencoAllenamenti())[0].giocatori[0].id).toBe(amico.id);
+  // Una copia aggiunge solo quelli che mancano.
+  await r.recupera([], [], [{ ...al, stato: 'finita' }, { ...al, id: 'altro' }]);
+  expect((await r.elencoAllenamenti()).map((x) => [x.id, x.stato]).sort()).toEqual([['al', 'in_corso'], ['altro', 'in_corso']]);
+  await r.eliminaAllenamento('al');
+  expect(await r.elencoAllenamenti()).toHaveLength(1);
 });

@@ -10,7 +10,8 @@ export type Modo = 'totale' | 'freccette';
 
 interface Props {
   modo: Modo;
-  onCambiaModo: (m: Modo) => void;
+  /** Se manca si segna solo freccetta per freccetta. */
+  onCambiaModo?: (m: Modo) => void;
   /** Colore di chi tira. */
   colore: string;
   freccette: Freccetta[];
@@ -67,14 +68,14 @@ function Barra({ modo, onCambiaModo, freccette, valore, onInvia, errore, onConfe
   );
   return (
     <View style={stili.barra}>
-      <Pressable
+      {onCambiaModo && <Pressable
         accessibilityRole="button"
         accessibilityLabel={modo === 'freccette' ? 'Passa al totale' : 'Passa alle freccette'}
         onPress={() => onCambiaModo(modo === 'freccette' ? 'totale' : 'freccette')}
         style={({ pressed }) => [stili.cambio, pressed && { opacity: 0.5 }]}
       >
         {modo === 'freccette' ? <Testo variante="bottone" maxFontSizeMultiplier={1.15}>123</Testo> : <Feather name="target" size={22} color={colori.testo} />}
-      </Pressable>
+      </Pressable>}
       {errore ? (
         <Testo variante="etichetta" colore="pericolo" style={stili.errore} numberOfLines={2} maxFontSizeMultiplier={1.15}>{errore}</Testo>
       ) : modo === 'freccette' ? (

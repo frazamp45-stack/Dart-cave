@@ -17,12 +17,12 @@ import { TogliTrofei } from './TogliTrofei';
 
 /** A fine partita, in locale e online: i trofei vinti qui per la prima volta. */
 export function NuoviTrofei({ partita }: { partita: Partita }) {
-  const { giocatori, partite, aggiorna } = usePartiteDiTutti(partita);
+  const { giocatori, partite, allenamenti, aggiorna } = usePartiteDiTutti(partita);
   if (!giocatori) return null;
-  const gruppi = trofeiNuovi(partita, giocatori, partite);
+  const gruppi = trofeiNuovi(partita, giocatori, partite, allenamenti);
   const quando = momento(partita);
   // Chi ha tolto questa partita dai trofei può ripensarci.
-  const tolti = giocatori.filter((g) => partita.giocatori.some((x) => idDi(g).includes(x.id)) && trofeiDelGiocatore(g, partite).esclusi.has(quando) && puoTogliere(g, quando, partite));
+  const tolti = giocatori.filter((g) => partita.giocatori.some((x) => idDi(g).includes(x.id)) && trofeiDelGiocatore(g, partite, allenamenti).esclusi.has(quando) && puoTogliere(g, quando, partite));
   // Niente di nuovo, ma un tiro sbagliato può aver dato una gemma o una volta in più.
   const io = giocatori.find((g) => g.mio && !gruppi.some((x) => x.g === g) && !tolti.includes(g) && Object.keys(calcolaTrofei([partita], idDi(g)).vinti).length);
   return <>{io && <TogliTrofei g={io} quando={quando} vinti={{}} onFatto={aggiorna} />}{gruppi.map(({ g, vinti, nuovi }) => (

@@ -1,9 +1,9 @@
-import type { Partita } from '@dartcave/core';
+import type { Allenamento, Partita } from '@dartcave/core';
 import { useSyncExternalStore } from 'react';
 import { client } from '@/online/client';
 import { sfideRecenti } from '@/online/gruppo';
-import { elencoGiocatori, elencoPartite } from '@/storage';
-import { annunciDi, trofeiNuovi, type Annuncio } from './nuovi';
+import { elencoAllenamenti, elencoGiocatori, elencoPartite } from '@/storage';
+import { annunciDi, trofeiNuovi, trofeiNuoviAllenamento, type Annuncio, type NuoviDi } from './nuovi';
 
 let coda: Annuncio[] = [];
 let numero = 0;
@@ -28,11 +28,25 @@ export async function annunciaTrofei(partita: Partita, soloId?: string): Promise
     const [giocatori, partite, sfide] = await Promise.all([elencoGiocatori(), elencoPartite(), online().catch(() => [])]);
     const gruppi = trofeiNuovi(partita, giocatori, [...partite, ...sfide])
       .filter(({ g }) => !soloId || g.id === soloId || g.mio?.online?.utente === soloId);
-    const nuovi = annunciDi(gruppi, partita.id, visti).map((a): Annuncio => ({ ...a, id: ++numero }));
-    if (nuovi.length) cambia([...coda, ...nuovi]);
+    accoda(gruppi, partita.id);
   } catch {
     // Senza avviso i trofei restano comunque nel riepilogo e nel Profilo.
   }
+}
+
+/** Ad allenamento appena finito. Gli altri trofei non servono, quindi non si aspetta la rete. */
+export async function annunciaTrofeiAllenamento(al: Allenamento): Promise<void> {
+  try {
+    const [giocatori, partite, allenamenti] = await Promise.all([elencoGiocatori(), elencoPartite(), elencoAllenamenti()]);
+    accoda(trofeiNuoviAllenamento(al, giocatori, partite, allenamenti), al.id);
+  } catch {
+    // Come sopra.
+  }
+}
+
+function accoda(gruppi: NuoviDi[], id: string) {
+  const nuovi = annunciDi(gruppi, id, visti).map((a): Annuncio => ({ ...a, id: ++numero }));
+  if (nuovi.length) cambia([...coda, ...nuovi]);
 }
 
 /** Questo è passato: avanti il prossimo. */

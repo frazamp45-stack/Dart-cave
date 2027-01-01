@@ -30,3 +30,7 @@ Calcola le statistiche a partire dalle freccette salvate, **totali** e **per ann
 
 ## 📋 Da fare
 - Unire partite locali e online (4.2 del piano)
+
+## Allenamento (Claude)
+
+`src/allenamento.ts`: prove finite, record per minigioco e versione, e i sei trofei che si vincono allenandosi. Non entra in medie, classifica e Wrapped.

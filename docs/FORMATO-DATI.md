@@ -17,6 +17,8 @@ L'idea di base: **si salva ogni turno** (e, se inserite una per una, ogni frecce
 - **Giocatore della partita**: `id`, `nome` e, solo se tira il telefono, `bot` con personaggio, grado e precisione di quel momento. Campo facoltativo: le partite vecchie restano valide.
 - **Partita**: `id`, data di inizio e fine, impostazioni, giocatori in ordine di lancio (con il nome di quel momento), i set, lo stato (`in_corso`, `finita`, `abbandonata`), il vincitore, e se è `locale` o `online`.
 
+- **Allenamento** ([`core/src/allenamento.ts`](../core/src/allenamento.ts)): minigioco, variante, giocatori, eventuali punteggi sorteggiati, i turni con le singole freccette e, se fa parte di una routine, quale e a che passo. Punti e fine non si salvano: si ricavano rigiocando le freccette. Sta in una tabella sua, separata dalle partite.
+
 ## Regole
 
 - Le date sono testo ISO, es. `"2026-12-19T11:30:00.000Z"`. L'anno per le statistiche si ricava da `creataIl`.

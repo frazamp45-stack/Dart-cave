@@ -14,7 +14,7 @@ vi.mock('expo-sqlite/kv-store', () => ({ default: {
   getItemAsync: async (k: string) => finto.memoria.get(k) ?? null,
   setItemAsync: async (k: string, v: string) => { finto.memoria.set(k, v); },
 } }));
-vi.mock('@/storage', () => ({ elencoGiocatori: async () => [], elencoPartite: async () => finto.partite }));
+vi.mock('@/storage', () => ({ elencoGiocatori: async () => [], elencoAllenamenti: async () => [], elencoPartite: async () => finto.partite }));
 vi.mock('expo-file-system', () => {
   const controlla = () => { if (!finto.permesso) throw new Error('Permesso perso'); };
   class File {

@@ -1,5 +1,5 @@
 import type { Giocatore } from '@dartcave/core';
-import { conGemma, OBIETTIVI, type Traguardo, type Trofeo } from '@dartcave/stats';
+import { conGemma, DA_ALLENAMENTO, OBIETTIVI, type Traguardo, type Trofeo } from '@dartcave/stats';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { nomeBreve, PERSONAGGI } from '@/bot/livelli';
@@ -24,9 +24,9 @@ type Togli = { onTolto: () => void };
 /** Una coppa o un traguardo: cosa serve e chi del gruppo ce l'ha, con quando e come. */
 export default function TrofeoSchermata() {
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
-  const { giocatori, partite, stato, aggiorna } = usePartiteDiTutti();
+  const { giocatori, partite, allenamenti, stato, aggiorna } = usePartiteDiTutti();
   if (!giocatori) return <Schermata>{stato}</Schermata>;
-  const persone = giocatori.map((g): Persona => ({ g, ...trofeiDelGiocatore(g, partite) }));
+  const persone = giocatori.map((g): Persona => ({ g, ...trofeiDelGiocatore(g, partite, allenamenti) }));
   const io = persone.find((p) => p.g.mio);
 
   if ((COPPE as string[]).includes(id)) return <PaginaCoppa personaggio={id} persone={persone} io={io} onTolto={aggiorna} />;
@@ -41,7 +41,7 @@ export default function TrofeoSchermata() {
         <Stemma chiave={chiave} vinto={!!io?.vinti[chiave]} conGemma={conGemma(io?.vinti[chiave])} lato={160} />
         <Testo style={s.centrato}>{t.come}</Testo>
         {punto ? <Testo variante="etichetta" colore="secondarioVivo">Sei a {punto}</Testo> : null}
-        {!OBIETTIVI[chiave] && !conGemma(io?.vinti[chiave]) && (
+        {!OBIETTIVI[chiave] && !DA_ALLENAMENTO.includes(chiave) && !conGemma(io?.vinti[chiave]) && (
           <View style={s.nome}><Gemma lato={20} /><Testo variante="nota" colore="testoTenue" style={s.stringi}>La gemma si vince facendolo contro una persona, in locale o online.</Testo></View>
         )}
       </Card>
@@ -107,7 +107,7 @@ function ChiCeLHa({ chiave, persone, nessuno, onTolto }: { chiave: string; perso
                 {!!contro && <View style={s.nome}>{conGemma(t) && <Gemma lato={18} />}<Testo variante="nota" style={s.stringi}>{contro}</Testo></View>}
               </View>
             </Pressable>
-            {g.mio && <TogliTrofei g={g} quando={t.quando} vinti={persone.find((p) => p.g === g)!.vinti} onFatto={onTolto} />}
+            {g.mio && !DA_ALLENAMENTO.includes(chiave) && <TogliTrofei g={g} quando={t.quando} vinti={persone.find((p) => p.g === g)!.vinti} onFatto={onTolto} />}
           </View>
         );
       })}

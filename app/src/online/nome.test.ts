@@ -22,7 +22,7 @@ vi.mock('./client', () => ({
 vi.mock('./presenza', () => ({ presentaMio: () => {}, ultimiVisti: async () => ({}) }));
 vi.mock('./gruppo', () => ({ sfideRecenti: async () => { throw new Error('senza rete'); } }));
 vi.mock('@/storage', () => ({
-  elencoGiocatori: async () => s.giocatori, elencoPartite: async () => [], unisciGiocatori: async () => {},
+  elencoGiocatori: async () => s.giocatori, elencoAllenamenti: async () => [], elencoPartite: async () => [], unisciGiocatori: async () => {},
   aggiornaGiocatori: async (cambia: (t: Giocatore[]) => Giocatore[]) => {
     const nuovi = cambia(s.giocatori as Giocatore[]);
     for (const n of nuovi) s.giocatori = [...(s.giocatori as Giocatore[]).filter((g) => g.id !== n.id), n];

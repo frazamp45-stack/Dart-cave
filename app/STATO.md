@@ -17,6 +17,7 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 | Contro un bot | `/sfida-bot` | `src/screens/SfidaBot` | 2.8 | Claude |
 | Partita | `/gioco` | `src/screens/Gioco` | C3 | Claude |
 | Fine partita | `/fine-partita` | `src/screens/FinePartita` | C4 | Claude |
+| Allenamento | `/allenamento`, `/allenamento-prepara`, `-gioco`, `-fine` | `src/screens/Allenamento` | – | Claude |
 | Storico | `/storico` | `src/screens/Storico` | M6 | Amico |
 | Partita già giocata | `/partita` | `src/screens/Storico/Partita.tsx` | M6 | Claude |
 | Statistiche | `/statistiche` | `src/screens/Statistiche` | M7 | Amico |
@@ -76,6 +77,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.12** In Home «Ultima partita» conta anche le sfide online (`ultimaSfida`).
 - **1.6.13** Un trofeo appena vinto si annuncia con una tendina che scende dall'alto.
 - **1.6.14** Un punteggio scritto male non lascia trofei: se ne può togliere la partita anche dopo. Una gemma sui traguardi fatti contro una persona, e contro chi.
+- **1.6.15** Allenamento: otto minigiochi e quattro routine, con record e trofei. Si entra toccando cinque volte il logo in Home (vedi sotto).
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
@@ -140,6 +142,15 @@ Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate 
 - Errore visto a partita chiusa: «Punteggio scritto male?» nella partita o nella pagina del proprio trofeo (`TogliTrofei`). Quella partita non conta più per i trofei di quella persona; storico e statistiche restano, e dalla partita si può rimettere. Nel testo dei trofei resta un segno `x` (`segnaPartita`), così un altro telefono non li riporta. Vale anche per una partita riaperta e poi cancellata. Dei trofei di un amico con account si tolgono solo quelli di partite giocate su questo telefono.
 - Finita la partita, dopo la festa di chi vince, `annunciaTrofei` (`trofei/annunci.ts`) mette in coda gli avvisi e `AvvisoTrofeo`, che sta nel layout, li fa scendere uno alla volta. Online solo i propri.
 - A fine partita, in locale e online, `NuoviTrofei` mostra quelli vinti per la prima volta.
+
+## Allenamento (Claude)
+
+- Regole in `core/src/allenamento.ts`, nomi, testi, durate e routine in `src/allenamento/catalogo.ts`. Le durate vengono da prove simulate con la mano dei bot da media 30, 40 e 50.
+- In Home non c'è un tasto: si entra con cinque tocchi di fila sul logo (`screens/Home/Ingresso.tsx`), scelta di Fra. «Riscaldamento» sorteggia un minigioco (`aSorte`); la routine con id `riscaldamento` si chiama «Prima della partita».
+- Si gioca da soli o a turno, fino a sei. Si salva a ogni freccetta nella tabella `allenamenti`, creata se manca senza alzare la versione del database: un'app più vecchia apre ancora lo stesso file.
+- Solo sul telefono: niente online. Ai compagni arrivano i trofei, con quelli delle partite. Non entra in statistiche, classifica e Wrapped. «Azzera statistiche» non li tocca.
+- Le regole che cambiano rispetto a quelle classiche: nel 27 facile non si scende sotto zero, e da soli lo Shanghai non finisce il gioco.
+- La copia di sicurezza li comprende. Una copia di prima si legge lo stesso.
 
 ## Partite contro i bot (Claude)
 

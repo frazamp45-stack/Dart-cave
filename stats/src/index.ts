@@ -6,3 +6,4 @@ export * from './wrapped';
 export * from './torneo';
 export * from './curiosita';
 export * from './trofei';
+export * from './allenamento';

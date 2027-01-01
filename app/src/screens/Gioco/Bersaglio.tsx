@@ -10,6 +10,9 @@ function spicchio(r1: number, r2: number, a1: number, a2: number): string {
   return `M ${p(r1, a1)} L ${p(r2, a1)} A ${r2} ${r2} 0 0 1 ${p(r2, a2)} L ${p(r1, a2)} A ${r1} ${r1} 0 0 0 ${p(r1, a1)} Z`;
 }
 
+/** Gli spicchi neri hanno gli anelli rossi, quelli crema verdi. */
+export const eSpicchioNero = (settore: number) => NUMERI.indexOf(settore) % 2 === 0;
+
 const PASSO = (Math.PI * 2) / 20;
 
 /** Dove cade una freccetta sul disegno (unità del viewBox, centro = 0,0). Null se mancata. */

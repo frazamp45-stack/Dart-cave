@@ -10,8 +10,8 @@ import { Coppe, Stemmi } from './Griglia';
 
 /** I trofei nel profilo di un giocatore: le coppe dei bot e gli ultimi traguardi. Il resto è in `/trofei`. */
 export function Bacheca({ g }: { g: Giocatore }) {
-  const { partite } = usePartiteDiTutti();
-  const { vinti } = trofeiDelGiocatore(g, partite);
+  const { partite, allenamenti } = usePartiteDiTutti();
+  const { vinti } = trofeiDelGiocatore(g, partite, allenamenti);
   const ultimi = CHIAVI_TRAGUARDI.filter((k) => vinti[k]).sort((a, b) => vinti[b].quando - vinti[a].quando).slice(0, 3);
   const tutti = () => router.push({ pathname: '/trofei', params: { id: g.id } });
   return (

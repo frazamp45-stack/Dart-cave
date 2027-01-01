@@ -29,6 +29,14 @@ async function apriDatabase(): Promise<SQLiteDatabase> {
         `);
       });
     }
+    // Aggiunta dopo: senza alzare la versione, così un'app più vecchia apre ancora lo stesso file.
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS allenamenti (
+        id TEXT PRIMARY KEY NOT NULL,
+        creataIl TEXT NOT NULL,
+        dati TEXT NOT NULL
+      );
+    `);
     return db;
   } catch (errore) {
     await db.closeAsync();

@@ -2,7 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import Storage from 'expo-sqlite/kv-store';
 import { Platform, Share } from 'react-native';
-import { elencoGiocatori, elencoPartite } from '@/storage';
+import { elencoAllenamenti, elencoGiocatori, elencoPartite } from '@/storage';
 import { componi, copieInOrdine, DA_TENERE, eOra, leggi, nomeCopia, type Copia } from './formato';
 
 /**
@@ -79,7 +79,7 @@ async function scrivi(): Promise<StatoCopie> {
   if (!cartella) throw new Error('Scegli prima la cartella.');
   try {
     const adesso = new Date();
-    const testo = componi(await elencoGiocatori(), await elencoPartite(), adesso);
+    const testo = componi(await elencoGiocatori(), await elencoPartite(), adesso, await elencoAllenamenti());
     const file = new Directory(cartella).createFile(nomeCopia(adesso), 'application/json');
     try {
       await file.write(testo);
@@ -107,7 +107,7 @@ export async function copiaSettimanale(quantePartite: number): Promise<StatoCopi
 /** Senza cartella: su iPhone apre la condivisione («Salva su File»), sul web scarica il file. */
 export async function esportaCopia(): Promise<void> {
   const adesso = new Date();
-  const testo = componi(await elencoGiocatori(), await elencoPartite(), adesso);
+  const testo = componi(await elencoGiocatori(), await elencoPartite(), adesso, await elencoAllenamenti());
   if (Platform.OS === 'web') {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([testo], { type: 'application/json' }));

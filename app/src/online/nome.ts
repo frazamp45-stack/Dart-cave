@@ -1,7 +1,7 @@
 import type { Giocatore } from '@dartcave/core';
 import { scriviTrofei, trofeiDi } from '@dartcave/stats';
 import { adotta, allineamento, collega, idDi, nomeOnline } from '@/profilo';
-import { aggiornaGiocatori, elencoGiocatori, elencoPartite, salvaGiocatore, scegliMio, unisciGiocatori } from '@/storage';
+import { aggiornaGiocatori, elencoAllenamenti, elencoGiocatori, elencoPartite, salvaGiocatore, scegliMio, unisciGiocatori } from '@/storage';
 import { chiaveNome } from '@/suoni/abbina';
 import { client, operazione, type Amico, type Profilo } from './client';
 import { sfideRecenti } from './gruppo';
@@ -47,12 +47,12 @@ export async function riprendiProfilo(utente: string): Promise<void> {
 
 /** Segna nel mio giocatore i trofei vinti qui, online e sugli altri miei telefoni. */
 async function raccogliTrofei(utente: string, sulServer?: string): Promise<void> {
-  const [partite, online] = await Promise.all([elencoPartite(), sfideRecenti(utente).then((s) => s.partite, () => [])]);
+  const [partite, allenamenti, online] = await Promise.all([elencoPartite(), elencoAllenamenti(), sfideRecenti(utente).then((s) => s.partite, () => [])]);
   let nuovo: Giocatore | undefined;
   await aggiornaGiocatori((tutti) => {
     const io = tutti.find((g) => g.mio?.online?.utente === utente);
     if (!io) return [];
-    const trofei = scriviTrofei(trofeiDi([...partite, ...online], idDi(io), sommaTrofei(io.trofei, sulServer)).daSalvare) || undefined;
+    const trofei = scriviTrofei(trofeiDi([...partite, ...online], idDi(io), sommaTrofei(io.trofei, sulServer), allenamenti).daSalvare) || undefined;
     if (trofei === io.trofei) return [];
     nuovo = { ...io, trofei };
     return [nuovo];

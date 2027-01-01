@@ -1,4 +1,5 @@
-import { finitaPerResa, type GiocatorePartita, type Partita, type Turno } from '@dartcave/core';
+import { finitaPerResa, type Allenamento, type GiocatorePartita, type Partita, type Turno } from '@dartcave/core';
+import { traguardiAllenamento } from './allenamento';
 import { mediaTreFreccette } from './partita';
 
 /** Un trofeo vinto. */
@@ -36,14 +37,19 @@ export const TRAGUARDI = [
   'f60', 'd100', 'p140', 'co70', 'uno', 'd1', 'rim', 'cap', 'v3', 'm40', 'g50', 'dd6',
   't100', 'co100', 'bull', 'm50', 'l24', 'v5', 'g200', 'dd12',
   'p180', 'bf', 'l15', 'l9',
+  // Allenamento.
+  'al5', 'al30', 'gdd', 'cc5', 'sh', 'v27',
 ] as const;
 export type Traguardo = (typeof TRAGUARDI)[number];
 
 /** Quelli che si riempiono un po' alla volta, e quanto serve. */
-export const OBIETTIVI: Partial<Record<Traguardo, number>> = { g10: 10, g50: 50, g200: 200, dd3: 3, dd6: 6, dd12: 12, v3: 3, v5: 5 };
+export const OBIETTIVI: Partial<Record<Traguardo, number>> = { g10: 10, g50: 50, g200: 200, dd3: 3, dd6: 6, dd12: 12, v3: 3, v5: 5, al5: 5, al30: 30 };
+
+/** Quelli che si vincono allenandosi: niente gemma, e non vengono da una partita. */
+export const DA_ALLENAMENTO: readonly string[] = ['al5', 'al30', 'gdd', 'cc5', 'sh', 'v27'] satisfies Traguardo[];
 
 /** Il momento con cui si riconosce la partita di un trofeo. */
-export const momento = (p: Pick<Partita, 'creataIl'>) => Math.floor(Date.parse(p.creataIl) / 1000);
+export const momento = (p: { creataIl: string }) => Math.floor(Date.parse(p.creataIl) / 1000);
 
 const chiaveBot = (id: string) => (id === 'bot-gemello' ? 'b0' : `b${id.slice(4)}`);
 
@@ -186,20 +192,22 @@ export function unisciTrofei(a: Trofei, b: Trofei): Trofei {
 }
 
 /**
- * I trofei di una persona: quelli di queste partite e quelli salvati, che
- * vengono da partite non più qui o da un altro telefono. Se la partita di uno
- * salvato è qui ma non lo dà più, per un tiro corretto dopo, non vale.
+ * I trofei di una persona: quelli di queste partite, quelli dei suoi
+ * allenamenti e quelli salvati, che vengono da partite non più qui o da un altro
+ * telefono. Se la partita di uno salvato è qui ma non lo dà più, per un tiro
+ * corretto dopo, non vale.
  * `esclusi`: le partite che per questa persona non contano. `daSalvare` sono i
  * vinti con i segni di quelle partite, da scrivere con `scriviTrofei`.
  */
-export function trofeiDi(partite: Partita[], ids: readonly string[], salvati?: string) {
+export function trofeiDi(partite: Partita[], ids: readonly string[], salvati?: string, allenamenti: Allenamento[] = []) {
   const letti = leggiTrofei(salvati);
   const esclusi = esclusiIn(letti);
-  const { vinti, progressi } = calcolaTrofei(partite.filter((p) => !esclusi.has(momento(p))), ids);
-  const qui = new Set(partite.filter((p) => p.giocatori.some((g) => ids.includes(g.id))).map(momento));
+  const [gare, prove] = [calcolaTrofei(partite.filter((p) => !esclusi.has(momento(p))), ids), traguardiAllenamento(allenamenti, ids)];
+  const vinti: Trofei = { ...gare.vinti, ...prove.vinti };
+  const qui = new Set([...partite, ...allenamenti].filter((p) => p.giocatori.some((g) => ids.includes(g.id))).map(momento));
   const validi = Object.fromEntries(Object.entries(senza(letti, esclusi)).filter(([k, t]) => !eSegno(k) && (!qui.has(t.quando) || vinti[k]?.quando === t.quando)));
   const tutti = unisciTrofei(vinti, validi);
-  return { vinti: tutti, progressi, esclusi, daSalvare: { ...tutti, ...segniDi(letti) } };
+  return { vinti: tutti, progressi: { ...gare.progressi, ...prove.progressi }, esclusi, daSalvare: { ...tutti, ...segniDi(letti) } };
 }
 
 /**
