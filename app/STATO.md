@@ -68,7 +68,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.6** Le maglie in tutto il prepartita, in locale e online: moneta con una faccia per giocatore (disegno e colori veri), righe di chi inizia, schermata «Inizia» e presentazione, con soprannome e sponsor. Se gli sponsor non ci stanno sotto le statistiche passano su una riga (`Cartellone basso`).
 - **1.6.7** Statistiche e Classifica separate; schede Online, Locale e Bot; il periodo scelto resta memorizzato.
 
-- **1.6.8** Trofei e profili degli amici da visitare (vedi sotto).
+- **1.6.9** Trofei e profili degli amici da visitare (vedi sotto).
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
