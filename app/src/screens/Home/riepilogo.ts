@@ -1,5 +1,8 @@
 import { statoPartita, type Partita } from '@dartcave/core';
 
+/** La più recente tra quella del telefono e quella online, come nello Storico. */
+export const piuRecente = (a?: Partita, b?: Partita) => (a && b ? (a.creataIl > b.creataIl ? a : b) : a ?? b);
+
 /**
  * elencoPartite restituisce già le partite in ordine di creazione decrescente.
  * `ultimaAperta` è l'ID della partita giocata per ultima: se è in corso va in cima.
