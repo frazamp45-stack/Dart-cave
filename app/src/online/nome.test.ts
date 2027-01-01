@@ -30,7 +30,7 @@ vi.mock('@/storage', () => ({
   },
 }));
 import { sincronizza } from './nome';
-import { aspettoDi, firma } from './profili';
+import { aspettoDi, collegaAmico, firma } from './profili';
 
 const base: Giocatore = { id: 'g1', nome: 'Francesco', creatoIl: '', colore: '#2F6BFF' };
 const io = (aspetto = firma(aspettoDi(base)), trofei = 'c100.tqpri0.3.121'): Giocatore => ({ ...base, trofei, mio: { online: { utente: 'u1', nome: 'Francesco', aspetto } } });
@@ -64,4 +64,19 @@ it('se il server rifiuta i trofei, gli amici si allineano lo stesso', async () =
   s.rifiuta = true;
   await sincronizza(true);
   expect((s.giocatori as Giocatore[]).some((g) => g.amico)).toBe(true);
+});
+
+it('un trofeo tolto qui sparisce anche dal server, e non torna', async () => {
+  s.giocatori = [io(undefined, 'xtqpri0.tqpri0.1')];
+  s.profilo = { ...s.profilo, dati: { nome: 'Francesco', colore: '#2F6BFF', trofei: 'p180.tqpri0.1' } };
+  await sincronizza(true);
+  expect(s.inviati.at(-1)?.aspetto.trofei).toBe('xtqpri0.tqpri0.1');
+  expect(mio().trofei).toBe('xtqpri0.tqpri0.1');
+  await sincronizza(true);
+  expect(s.inviati).toHaveLength(1);
+});
+
+it('se l’amico non ha più trofei, qui non restano', () => {
+  const amico: Giocatore = { ...base, id: 'u2', trofei: 'p180.tqpri0.1;xtqpri1.tqpri1.1', amico: { utente: 'u2' } };
+  expect(collegaAmico(amico, { id: 'u2', nome: 'Alessio', aspetto: { nome: 'Alessio' } }).trofei).toBe('xtqpri1.tqpri1.1');
 });

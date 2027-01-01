@@ -52,7 +52,7 @@ async function raccogliTrofei(utente: string, sulServer?: string): Promise<void>
   await aggiornaGiocatori((tutti) => {
     const io = tutti.find((g) => g.mio?.online?.utente === utente);
     if (!io) return [];
-    const trofei = scriviTrofei(trofeiDi([...partite, ...online], idDi(io), sommaTrofei(io.trofei, sulServer)).vinti) || undefined;
+    const trofei = scriviTrofei(trofeiDi([...partite, ...online], idDi(io), sommaTrofei(io.trofei, sulServer)).daSalvare) || undefined;
     if (trofei === io.trofei) return [];
     nuovo = { ...io, trofei };
     return [nuovo];
@@ -72,7 +72,7 @@ async function allineaMio(utente: string): Promise<boolean> {
   const vista = firma(aspettoDi(io));
   /** Scrive solo se nel frattempo il Profilo non è cambiato: altrimenti si rifà al prossimo giro. */
   const salva = async (nuovo: Giocatore) => !!(await aggiornaGiocatori((tutti) =>
-    tutti.some((g) => g.id === io.id && g.mio && firma(aspettoDi(g)) === vista) ? [nuovo] : []));
+    tutti.some((g) => g.id === io.id && g.mio && firma(aspettoDi(g)) === vista && g.trofei === io.trofei) ? [nuovo] : []));
 
   // Server prima della 1.6.2: c'è solo il nome.
   if (!('dati' in profilo)) {
@@ -82,13 +82,13 @@ async function allineaMio(utente: string): Promise<boolean> {
   }
   const sulServer = profilo.dati ? leggiVisto(profilo.dati) : undefined;
   const passo = confrontaMio(io, sulServer);
-  // I trofei si aggiungono a quello che c'è già, senza toccare il resto.
-  if (passo !== 'manda' && io.trofei && io.trofei !== sulServer?.trofei) {
+  // Si mandano i trofei e basta, anche quando ne è sparito uno. Il resto non si tocca.
+  if (passo !== 'manda' && io.trofei !== sulServer?.trofei) {
     await operazione('dc_aspetto', { nickname: profilo.nome, aspetto: { ...(profilo.dati as object), trofei: io.trofei } })
       .catch(() => {}); // Si riprova al prossimo giro: nomi e maglie si allineano comunque.
   }
   if (passo === 'niente') return false;
-  if (passo === 'prendi') return salva(prendiMio(io, utente, profilo.nome, sulServer));
+  if (passo === 'prendi') return salva(prendiMio(io, utente, profilo.nome, sulServer && { ...sulServer, trofei: io.trofei }));
   // Gli sponsor sorteggiati per primi restano, anche se questa versione non li conosce.
   const sponsor = (profilo.dati as { sponsor?: unknown } | null)?.sponsor ?? io.sponsor;
   await operazione('dc_aspetto', { nickname: nomeOnline(io), aspetto: { ...aspettoDi(io), sponsor } });

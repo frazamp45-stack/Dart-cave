@@ -1,5 +1,8 @@
-import { OBIETTIVI, type Traguardo, type Trofei, type Trofeo } from '@dartcave/stats';
+import type { Giocatore } from '@dartcave/core';
+import { CONTRO_BOT, OBIETTIVI, type Traguardo, type Trofei, type Trofeo } from '@dartcave/stats';
 import { LIVELLI, NOME_GEMELLO, PERSONAGGI, type Personaggio } from '../bot/livelli';
+import { nomeInPartita } from '../profilo';
+import { chiaveNome } from '../suoni/abbina';
 import type { Icona } from '../ui/Bottone';
 import { decimali } from '../ui/numeri';
 
@@ -95,6 +98,17 @@ export function dettaglio(chiave: string, t: Trofeo): string {
   const unita = TRAGUARDI_APP[chiave as Traguardo]?.unita;
   const fatto = t.valore === undefined || !unita ? '' : unita === 'media' ? `media ${decimali(t.valore / 10)}` : `${t.valore} ${unita}`;
   return [fatto, volte(t.volte)].filter(Boolean).join(' · ');
+}
+
+/** «Contro Michele, Alessio e i bot». Un avversario segnato col soprannome o col nome online resta uno solo. */
+export function controChi(t: Trofeo, giocatori: Giocatore[]): string | undefined {
+  if (!t.contro?.length) return undefined;
+  const nomi = new Set(t.contro.filter((n) => n !== CONTRO_BOT).map((n) => {
+    const g = giocatori.find((x) => [x.nome, x.soprannome].some((y) => y && chiaveNome(y) === chiaveNome(n)));
+    return g?.mio ? 'te' : g ? nomeInPartita(g) : n;
+  }));
+  const tutti = [...nomi, ...(t.contro.includes(CONTRO_BOT) ? ['i bot'] : [])];
+  return `Contro ${tutti.length > 1 ? `${tutti.slice(0, -1).join(', ')} e ${tutti.at(-1)}` : tutti[0]}`;
 }
 
 /** «4 su 10», per quelli che si riempiono un po' alla volta. */
