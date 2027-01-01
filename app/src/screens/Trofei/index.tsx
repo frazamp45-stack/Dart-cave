@@ -11,10 +11,10 @@ import { Coppe, Stemmi } from './Griglia';
 /** Tutti i trofei di un giocatore, anche quelli che mancano. */
 export default function TrofeiSchermata() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { giocatori, partite, stato } = usePartiteDiTutti();
+  const { giocatori, partite, allenamenti, stato } = usePartiteDiTutti();
   const g = giocatori?.find((x) => (id ? x.id === id : x.mio));
   if (!g) return <Schermata>{giocatori ? <Testo colore="testoTenue">Giocatore non trovato</Testo> : stato}</Schermata>;
-  const { vinti, progressi } = trofeiDelGiocatore(g, partite);
+  const { vinti, progressi } = trofeiDelGiocatore(g, partite, allenamenti);
   return (
     <Schermata>
       <Intestazione titolo={g.mio ? 'I miei trofei' : `Trofei di ${nomeInPartita(g)}`} sotto={`${Object.keys(vinti).length} su ${QUANTI}`} />
@@ -28,7 +28,7 @@ export default function TrofeiSchermata() {
           </Gruppo>
         );
       })}
-      <Testo variante="nota" colore="testoTenue">I tiri contano in tutte le partite finite, anche contro i bot. Le vittorie solo contro persone.</Testo>
+      <Testo variante="nota" colore="testoTenue">I tiri contano in tutte le partite finite, anche contro i bot. Le vittorie solo contro persone. Alcuni si vincono solo in Allenamento.</Testo>
     </Schermata>
   );
 }

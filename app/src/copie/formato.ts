@@ -1,4 +1,4 @@
-import { statoPartita, VERSIONE_FORMATO, type Giocatore, type Partita } from '@dartcave/core';
+import { andamentoDi, statoPartita, VARIANTI, VERSIONE_FORMATO, type Allenamento, type Giocatore, type Partita } from '@dartcave/core';
 
 /** Quanto passa tra una copia automatica e l'altra, e quante se ne tengono. */
 const OGNI_MS = 7 * 24 * 60 * 60 * 1000;
@@ -11,16 +11,19 @@ export interface Copia {
   creataIl: string;
   giocatori: Giocatore[];
   partite: Partita[];
+  /** Nelle copie prima della 1.6.15 non c'è. */
+  allenamenti?: Allenamento[];
 }
 
 /** Gli audio puntano a file di questo telefono: altrove non esistono, quindi non si copiano. */
-export function componi(giocatori: Giocatore[], partite: Partita[], adesso: Date): string {
+export function componi(giocatori: Giocatore[], partite: Partita[], adesso: Date, allenamenti: Allenamento[] = []): string {
   const copia: Copia = {
     app: 'dart-cave',
     versioneCopia: 1,
     creataIl: adesso.toISOString(),
     giocatori: giocatori.map(({ canzoneIngresso: _canzone, voce: _voce, ...g }) => g),
     partite,
+    allenamenti,
   };
   return JSON.stringify(copia);
 }
@@ -42,12 +45,21 @@ export function leggi(testo: string): Copia {
   if (!c.giocatori.every((g) => g?.id && typeof g.nome === 'string') || !c.partite.every(leggibile)) {
     throw new Error('La copia è rovinata: provane un’altra.');
   }
-  return c as Copia;
+  // Un minigioco che questa versione non conosce si salta: il resto della copia vale lo stesso.
+  return { ...(c as Copia), allenamenti: Array.isArray(c.allenamenti) ? c.allenamenti.filter(giocabile) : [] };
 }
 
 function leggibile(p: Partita): boolean {
   try {
     return !!p.id && !Number.isNaN(Date.parse(p.creataIl)) && statoPartita(p).punteggi.every((x) => Number.isFinite(x.rimanente));
+  } catch {
+    return false;
+  }
+}
+
+function giocabile(al: Allenamento): boolean {
+  try {
+    return !!al.id && !Number.isNaN(Date.parse(al.creataIl)) && (VARIANTI[al.gioco] as readonly string[]).includes(al.variante) && andamentoDi(al).giocatori.length > 0;
   } catch {
     return false;
   }

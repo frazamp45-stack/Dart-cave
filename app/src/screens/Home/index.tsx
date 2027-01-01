@@ -107,6 +107,7 @@ export default function HomeSchermata() {
 }
 
 const altre = [
+  { href: '/allenamento', titolo: 'Allenamento', descrizione: 'Minigiochi e routine, con i tuoi record', icona: 'crosshair' },
   { href: '/statistiche', titolo: 'Statistiche', descrizione: 'Online, locale e contro i bot', icona: 'bar-chart-2' },
   { href: '/classifica', titolo: 'Classifica', descrizione: 'Chi è in testa tra gli amici online', icona: 'award' },
   { href: '/wrapped', titolo: 'Wrapped', descrizione: 'Il tuo anno nella Dart Cave', icona: 'gift' },

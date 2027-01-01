@@ -33,3 +33,7 @@ p = registraTurno(p, { tipo: 'freccette', freccette: [{ settore: 20, moltiplicat
 statoPartita(p); // chi tira, punti rimasti, leg e set vinti
 suggerisciChiusura(170); // T20 T20 BULL
 ```
+
+## Minigiochi (Claude)
+
+`src/allenamento.ts`: regole degli otto minigiochi di allenamento. Si salvano solo le freccette; `andamentoDi` le rigioca e dice chi tira, a cosa e com'è andata. `VARIANTI` elenca le versioni: le chiavi sono salvate e non si cambiano.

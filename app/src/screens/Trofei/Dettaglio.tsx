@@ -22,9 +22,9 @@ type Persona = Vinti & { g: Giocatore };
 /** Una coppa o un traguardo: cosa serve e chi del gruppo ce l'ha, con quando e come. */
 export default function TrofeoSchermata() {
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
-  const { giocatori, partite, stato } = usePartiteDiTutti();
+  const { giocatori, partite, allenamenti, stato } = usePartiteDiTutti();
   if (!giocatori) return <Schermata>{stato}</Schermata>;
-  const persone = giocatori.map((g): Persona => ({ g, ...trofeiDelGiocatore(g, partite) }));
+  const persone = giocatori.map((g): Persona => ({ g, ...trofeiDelGiocatore(g, partite, allenamenti) }));
   const io = persone.find((p) => p.g.mio);
 
   if ((COPPE as string[]).includes(id)) return <PaginaCoppa personaggio={id} persone={persone} io={io} />;

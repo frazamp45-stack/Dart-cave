@@ -1,4 +1,4 @@
-import type { Giocatore, Partita } from '@dartcave/core';
+import type { Allenamento, Giocatore, Partita } from '@dartcave/core';
 import { momento, trofeiDi, type Traguardo, type Trofei } from '@dartcave/stats';
 import { idDi } from '../profilo';
 import { TRAGUARDI_APP } from './catalogo';
@@ -9,13 +9,21 @@ export interface NuoviDi { g: Giocatore; vinti: Trofei; nuovi: string[] }
 const peso = (chiave: string) => TRAGUARDI_APP[chiave as Traguardo]?.difficolta ?? 9;
 
 /** Chi ha vinto in questa partita dei trofei per la prima volta, e quali. */
-export function trofeiNuovi(partita: Partita, giocatori: Giocatore[], partite: Partita[]): NuoviDi[] {
-  if (partita.stato !== 'finita') return [];
-  const tutte = [...partite.filter((p) => p.id !== partita.id), partita];
-  const quando = momento(partita);
-  return partita.giocatori.filter((x) => !x.bot).flatMap((x) => {
+export function trofeiNuovi(partita: Partita, giocatori: Giocatore[], partite: Partita[], allenamenti: Allenamento[] = []): NuoviDi[] {
+  return nuoviIn(partita, giocatori, [...partite.filter((p) => p.id !== partita.id), partita], allenamenti);
+}
+
+/** Lo stesso per un allenamento appena finito. */
+export function trofeiNuoviAllenamento(al: Allenamento, giocatori: Giocatore[], partite: Partita[], allenamenti: Allenamento[]): NuoviDi[] {
+  return nuoviIn(al, giocatori, partite, [...allenamenti.filter((x) => x.id !== al.id), al]);
+}
+
+function nuoviIn(finita: Partita | Allenamento, giocatori: Giocatore[], partite: Partita[], allenamenti: Allenamento[]): NuoviDi[] {
+  if (finita.stato !== 'finita') return [];
+  const quando = momento(finita);
+  return finita.giocatori.filter((x) => !x.bot).flatMap((x) => {
     const g = giocatori.find((y) => idDi(y).includes(x.id)) ?? { id: x.id, nome: x.nome, creatoIl: '' };
-    const { vinti } = trofeiDi(tutte, idDi(g), g.trofei);
+    const { vinti } = trofeiDi(partite, idDi(g), g.trofei, allenamenti);
     const nuovi = Object.keys(vinti).filter((k) => vinti[k].quando === quando).sort((a, b) => peso(b) - peso(a));
     return nuovi.length ? [{ g, vinti, nuovi }] : [];
   });

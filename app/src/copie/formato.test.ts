@@ -1,4 +1,4 @@
-import { creaPartita, registraTurno, type Giocatore } from '@dartcave/core';
+import { creaAllenamento, creaPartita, registraTurno, type Giocatore } from '@dartcave/core';
 import { expect, it } from 'vitest';
 import { componi, copieInOrdine, eOra, leggi, nomeCartella, nomeCopia } from './formato';
 
@@ -13,6 +13,14 @@ it('rilegge quello che ha scritto, senza gli audio del telefono', () => {
   const c = leggi(componi([fra], [partita], adesso));
   expect(c.partite).toEqual([partita]);
   expect(c.giocatori).toEqual([{ id: 'f', nome: 'Francesco', creatoIl: fra.creatoIl, colore: '#2F6BFF' }]);
+});
+
+it('porta anche gli allenamenti: una copia vecchia non li ha, uno sconosciuto si salta', () => {
+  const al = creaAllenamento({ id: 'al', gioco: 'caso', variante: 'facile', giocatori: [{ id: 'f', nome: 'Francesco' }] });
+  const nuovo = { ...al, id: 'x', gioco: 'futuro' as never };
+  expect(leggi(componi([fra], [partita], adesso, [al, nuovo])).allenamenti).toEqual([al]);
+  const { allenamenti: _via, ...vecchia } = JSON.parse(componi([fra], [partita], adesso));
+  expect(leggi(JSON.stringify(vecchia))).toMatchObject({ partite: [{ id: 'p' }], allenamenti: [] });
 });
 
 it('rifiuta file estranei, tagliati, rovinati o più nuovi', () => {

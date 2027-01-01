@@ -75,8 +75,8 @@ export function Barra({ nome, valore, parte }: { nome: string; valore: string; p
 
 const ALTEZZA = 120;
 
-/** La media nel tempo: una linea, con scritti solo il primo e l'ultimo valore. */
-export function Andamento({ punti }: { punti: { nome: string; valore: number }[] }) {
+/** Un valore nel tempo: una linea, con scritti solo il primo e l'ultimo. */
+export function Andamento({ punti, cosa = 'della media', cifre = 1 }: { punti: { nome: string; valore: number }[]; cosa?: string; cifre?: number }) {
   const { width } = useWindowDimensions();
   if (punti.length < 2) return null;
   // Larghezza della card: schermo (o colonna) meno i margini fuori e dentro.
@@ -89,13 +89,13 @@ export function Andamento({ punti }: { punti: { nome: string; valore: number }[]
   const y = (v: number) => ALTEZZA - 34 - ((v - minimo) / campo) * (ALTEZZA - 62);
   const ultimo = punti.length - 1;
   return (
-    <View accessible accessibilityLabel={`Andamento della media: ${punti.map((p) => `${p.nome} ${decimali(p.valore)}`).join(', ')}`}>
+    <View accessible accessibilityLabel={`Andamento ${cosa}: ${punti.map((p) => `${p.nome} ${decimali(p.valore, cifre)}`).join(', ')}`}>
       <Svg width={larga} height={ALTEZZA}>
         <Line x1={0} x2={larga} y1={ALTEZZA - 22} y2={ALTEZZA - 22} stroke={colori.linea} />
         <Polyline points={punti.map((p, i) => `${x(i)},${y(p.valore)}`).join(' ')} fill="none" stroke={colori.secondarioVivo} strokeWidth={2} strokeLinejoin="round" />
-        {punti.map((p, i) => <Circle key={p.nome} cx={x(i)} cy={y(p.valore)} r={5} fill={colori.secondarioVivo} stroke={colori.superficie} strokeWidth={2} />)}
-        {punti.map((p, i) => <Scritta key={p.nome} x={x(i)} y={ALTEZZA - 5} fill={colori.testoTenue} fontSize={13} fontFamily={caratteri.testo} textAnchor="middle">{p.nome}</Scritta>)}
-        {[0, ultimo].map((i) => <Scritta key={i} x={x(i)} y={y(punti[i].valore) - 11} fill={colori.testo} fontSize={14} fontFamily={caratteri.tasto} textAnchor="middle">{decimali(punti[i].valore)}</Scritta>)}
+        {punti.map((p, i) => <Circle key={i} cx={x(i)} cy={y(p.valore)} r={5} fill={colori.secondarioVivo} stroke={colori.superficie} strokeWidth={2} />)}
+        {punti.map((p, i) => <Scritta key={i} x={x(i)} y={ALTEZZA - 5} fill={colori.testoTenue} fontSize={13} fontFamily={caratteri.testo} textAnchor="middle">{p.nome}</Scritta>)}
+        {[0, ultimo].map((i) => <Scritta key={i} x={x(i)} y={y(punti[i].valore) - 11} fill={colori.testo} fontSize={14} fontFamily={caratteri.tasto} textAnchor="middle">{decimali(punti[i].valore, cifre)}</Scritta>)}
       </Svg>
     </View>
   );

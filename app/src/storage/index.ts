@@ -1,4 +1,4 @@
-import type { Giocatore, Partita } from '@dartcave/core';
+import type { Allenamento, Giocatore, Partita } from '@dartcave/core';
 import { leggiTrofei, scriviTrofei, trofeiDi, unisciTrofei } from '@dartcave/stats';
 import { sorteggiaSponsor, sponsorValidi, type Sponsor } from '../sponsor';
 import { coloreAttuale } from '../ui/tema';
@@ -80,14 +80,14 @@ export async function unisciGiocatori(via: string, resta: string): Promise<void>
     const giocatori = (await db.getAllAsync<Riga>('SELECT dati FROM giocatori')).map((r): Giocatore => JSON.parse(r.dati));
     const [a, b] = [via, resta].map((id) => giocatori.find((g) => g.id === id));
     if (!a || !b || a === b) throw new Error('Giocatore assente');
-    const partite = (await db.getAllAsync<Riga>('SELECT dati FROM partite')).map((r): Partita => JSON.parse(r.dati))
-      .filter((p) => p.giocatori.some((g) => g.id === via));
-    if (partite.some((p) => p.giocatori.some((g) => g.id === resta))) throw new PartitaInComune('Hanno giocato una partita uno contro l’altro: non sono la stessa persona.');
-    for (const p of partite) {
-      // L'id compare in giocatori, turni, chi inizia e vincitori: è unico, quindi si cambia in tutto il testo.
-      const dati = JSON.stringify(p).split(JSON.stringify(via)).join(JSON.stringify(resta));
-      await db.runAsync('UPDATE partite SET dati = ? WHERE id = ?', dati, p.id);
-    }
+    const sue = async <T extends Partita | Allenamento>(tabella: string) => (await db.getAllAsync<Riga>(`SELECT dati FROM ${tabella}`))
+      .map((r): T => JSON.parse(r.dati)).filter((p) => p.giocatori.some((g) => g.id === via));
+    const [partite, allenamenti] = [await sue<Partita>('partite'), await sue<Allenamento>('allenamenti')];
+    if ([...partite, ...allenamenti].some((p) => p.giocatori.some((g) => g.id === resta))) throw new PartitaInComune('Hanno giocato una partita uno contro l’altro: non sono la stessa persona.');
+    // L'id compare in giocatori, turni, chi inizia e vincitori: è unico, quindi si cambia in tutto il testo.
+    const conResta = (p: object) => JSON.stringify(p).split(JSON.stringify(via)).join(JSON.stringify(resta));
+    for (const p of partite) await db.runAsync('UPDATE partite SET dati = ? WHERE id = ?', conResta(p), p.id);
+    for (const al of allenamenti) await db.runAsync('UPDATE allenamenti SET dati = ? WHERE id = ?', conResta(al), al.id);
     const unito: Giocatore = { ...b, canzoneIngresso: b.canzoneIngresso ?? a.canzoneIngresso, voce: { ...a.voce, ...b.voce },
       ...(a.trofei && { trofei: scriviTrofei(unisciTrofei(leggiTrofei(a.trofei), leggiTrofei(b.trofei))) }) };
     await db.runAsync(SALVA_GIOCATORE, unito.id, JSON.stringify(unito));
@@ -115,7 +115,7 @@ export async function eliminaPartita(id: string): Promise<void> {
   await esegui((db) => db.runAsync('DELETE FROM partite WHERE id = ?', id));
 }
 
-/** Cancella per sempre tutte le partite del telefono. I giocatori restano, con i trofei già vinti. */
+/** Cancella per sempre tutte le partite del telefono. I giocatori restano, con i trofei già vinti, e anche gli allenamenti. */
 export async function eliminaTutteLePartite(): Promise<void> {
   await esegui((db) => db.withTransactionAsync(async () => {
     const leggi = async <T>(tabella: string) => (await db.getAllAsync<Riga>(`SELECT dati FROM ${tabella}`)).map((r): T => JSON.parse(r.dati));
@@ -134,11 +134,11 @@ export async function caricaPartita(id: string): Promise<Partita | undefined> {
 }
 
 /**
- * Aggiunge giocatori e partite di una copia di sicurezza. Quello che c'è già
+ * Aggiunge giocatori, partite e allenamenti di una copia di sicurezza. Quello che c'è già
  * sul telefono non cambia: la copia può essere più vecchia. O entra tutto o niente.
  * Se qui si è già detto chi si è, resta quello.
  */
-export async function recupera(giocatori: Giocatore[], partite: Partita[]): Promise<void> {
+export async function recupera(giocatori: Giocatore[], partite: Partita[], allenamenti: Allenamento[] = []): Promise<void> {
   const conMio = !!(await mioGiocatore());
   await esegui((db) => db.withTransactionAsync(async () => {
     for (const { mio, ...altro } of giocatori) {
@@ -146,11 +146,37 @@ export async function recupera(giocatori: Giocatore[], partite: Partita[]): Prom
       await db.runAsync('INSERT INTO giocatori (id, dati) VALUES (?, ?) ON CONFLICT(id) DO NOTHING', g.id, JSON.stringify(g));
     }
     for (const p of partite) await db.runAsync('INSERT INTO partite (id, creataIl, dati) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING', p.id, p.creataIl, JSON.stringify(p));
+    for (const al of allenamenti) await db.runAsync('INSERT INTO allenamenti (id, creataIl, dati) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING', al.id, al.creataIl, JSON.stringify(al));
   }));
 }
 
 /** Tutte le partite, dalla più recente. */
 export async function elencoPartite(): Promise<Partita[]> {
   const righe = await esegui((db) => db.getAllAsync<Riga>('SELECT dati FROM partite ORDER BY creataIl DESC'));
+  return righe.map((r) => JSON.parse(r.dati));
+}
+
+/** Salva (o aggiorna) un allenamento, anche a metà. */
+export async function salvaAllenamento(al: Allenamento): Promise<void> {
+  const { id, creataIl } = al;
+  const dati = JSON.stringify(al);
+  await esegui((db) => db.runAsync(
+    'INSERT INTO allenamenti (id, creataIl, dati) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET dati = excluded.dati',
+    id, creataIl, dati,
+  ));
+}
+
+export async function eliminaAllenamento(id: string): Promise<void> {
+  await esegui((db) => db.runAsync('DELETE FROM allenamenti WHERE id = ?', id));
+}
+
+export async function caricaAllenamento(id: string): Promise<Allenamento | undefined> {
+  const riga = await esegui((db) => db.getFirstAsync<Riga>('SELECT dati FROM allenamenti WHERE id = ?', id));
+  return riga ? JSON.parse(riga.dati) : undefined;
+}
+
+/** Tutti gli allenamenti, dal più recente. */
+export async function elencoAllenamenti(): Promise<Allenamento[]> {
+  const righe = await esegui((db) => db.getAllAsync<Riga>('SELECT dati FROM allenamenti ORDER BY creataIl DESC'));
   return righe.map((r) => JSON.parse(r.dati));
 }

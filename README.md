@@ -29,7 +29,7 @@ Idea in studio, punti segnati da una fotocamera: [`docs/AUTOSCORE.md`](docs/AUTO
 
 ## Stato generale
 
-_Ultimo aggiornamento: 27 dicembre 2026_
+_Ultimo aggiornamento: 1 gennaio 2027_
 
 ### ✅ Fatto
 - Repository creato con la struttura delle cartelle
@@ -59,6 +59,7 @@ _Ultimo aggiornamento: 27 dicembre 2026_
 
 - **1.6.1** Correzione di un turno vecchio del leg e [copia di sicurezza](app/STATO.md#copia-di-sicurezza-claude) delle partite
 - **1.6.2** [Scheda Profilo](app/STATO.md#profilo-e-maglie-claude): un profilo solo per tutto, con la maglia che si vede in partita
+- **1.6.15** [Allenamento](app/STATO.md#allenamento-claude): minigiochi e routine con record e trofei
 
 ### 🔨 In corso
 - 🤖 Prova della 1.6.1, della 1.6.2 e della 1.6.3 sui telefoni

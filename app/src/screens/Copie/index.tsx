@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apriCopia, conCartella, copiaInCartella, esportaCopia, scegliCartella, statoCopie, ultimaInCartella, type StatoCopie } from '@/copie';
 import { nomeCartella, type Copia } from '@/copie/formato';
-import { elencoGiocatori, elencoPartite, recupera } from '@/storage';
+import { elencoAllenamenti, elencoGiocatori, elencoPartite, recupera } from '@/storage';
 import { Bottone } from '@/ui/Bottone';
 import { Card } from '@/ui/Card';
 import { Dialogo } from '@/ui/Dialogo';
@@ -39,9 +39,9 @@ export default function CopieSchermata() {
   }
 
   async function confronta(copia: Copia): Promise<Trovata> {
-    const [qui, profili] = [await elencoPartite(), await elencoGiocatori()].map((l) => new Set(l.map((x) => x.id)));
+    const [qui, profili, prove] = [await elencoPartite(), await elencoGiocatori(), await elencoAllenamenti()].map((l) => new Set(l.map((x) => x.id)));
     const mancanti = copia.partite.filter((p) => !qui.has(p.id)).length;
-    return { ...copia, mancanti, giocatori: copia.giocatori.filter((g) => !profili.has(g.id)) };
+    return { ...copia, mancanti, giocatori: copia.giocatori.filter((g) => !profili.has(g.id)), allenamenti: (copia.allenamenti ?? []).filter((al) => !prove.has(al.id)) };
   }
 
   const cartella = () => fai(async () => {
@@ -50,7 +50,7 @@ export default function CopieSchermata() {
     // App reinstallata: prima di scrivere si offre quello che c'è già, così non va perso.
     const vecchia = await ultimaInCartella(nuovo.cartella).catch(() => undefined);
     const confronto = vecchia && (await confronta(vecchia));
-    if (confronto?.mancanti) {
+    if (confronto?.mancanti || confronto?.allenamenti?.length) {
       proponi(confronto);
       return undefined;
     }
@@ -72,16 +72,16 @@ export default function CopieSchermata() {
     const copia = await apriCopia();
     if (!copia) return undefined;
     const confronto = await confronta(copia);
-    if (!confronto.mancanti && !confronto.giocatori.length) return 'Tutto quello che c’è nella copia è già su questo telefono.';
+    if (!confronto.mancanti && !confronto.giocatori.length && !confronto.allenamenti?.length) return 'Tutto quello che c’è nella copia è già su questo telefono.';
     proponi(confronto);
     return undefined;
   });
 
   const conferma = () => fai(async () => {
-    const { giocatori, partite: tutte, mancanti } = trovata!;
+    const { giocatori, partite: tutte, allenamenti, mancanti } = trovata!;
     proponi(undefined);
-    await recupera(giocatori, tutte);
-    return mancanti === 1 ? 'Recuperata 1 partita.' : `Recuperate ${mancanti} partite.`;
+    await recupera(giocatori, tutte, allenamenti);
+    return !mancanti ? 'Copia recuperata.' : mancanti === 1 ? 'Recuperata 1 partita.' : `Recuperate ${mancanti} partite.`;
   });
 
   return (
@@ -109,11 +109,11 @@ export default function CopieSchermata() {
       )}
       <Card>
         <Testo variante="sottotitolo">Cosa c’è dentro</Testo>
-        <Testo>I giocatori e le partite di questo telefono. Gli audio vanno ricaricati da Suoni. Le sfide online sono già sul server.</Testo>
+        <Testo>I giocatori, le partite e gli allenamenti di questo telefono. Gli audio vanno ricaricati da Suoni. Le sfide online sono già sul server.</Testo>
       </Card>
       {esito && <Testo accessibilityRole="alert" colore={esito.errore ? 'pericolo' : 'verde'}>{esito.testo}</Testo>}
       {trovata && (
-        <Dialogo titolo={trovata.mancanti ? `Recuperare ${partite(trovata.mancanti)}?` : 'Recuperare i giocatori?'} onChiudi={() => proponi(undefined)}
+        <Dialogo titolo={trovata.mancanti ? `Recuperare ${partite(trovata.mancanti)}?` : trovata.allenamenti?.length ? 'Recuperare gli allenamenti?' : 'Recuperare i giocatori?'} onChiudi={() => proponi(undefined)}
           testo={`Copia del ${quando(trovata.creataIl)}. Quello che hai già su questo telefono non cambia.`}>
           <Bottone testo="Recupera" onPress={conferma} />
           <Bottone testo="Non ora" variante="neutro" onPress={() => proponi(undefined)} />

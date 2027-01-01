@@ -14,9 +14,9 @@ import { apriTrofeo } from './Griglia';
 
 /** A fine partita, in locale e online: i trofei vinti qui per la prima volta. */
 export function NuoviTrofei({ partita }: { partita: Partita }) {
-  const { giocatori, partite } = usePartiteDiTutti(partita);
+  const { giocatori, partite, allenamenti } = usePartiteDiTutti(partita);
   if (!giocatori) return null;
-  const gruppi = trofeiNuovi(partita, giocatori, partite);
+  const gruppi = trofeiNuovi(partita, giocatori, partite, allenamenti);
   return gruppi.map(({ g, vinti, nuovi }) => (
     <Card key={g.id} style={s.card}>
       <Testo variante="sottotitolo">{nuovi.length === 1 ? 'Nuovo trofeo' : `${nuovi.length} nuovi trofei`}{g.mio ? '' : ` per ${nomeInPartita(g)}`}</Testo>

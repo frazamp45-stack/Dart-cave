@@ -29,6 +29,7 @@ export const TRAGUARDI_APP: Record<Traguardo, SchedaTraguardo> = {
   co40: { nome: 'Chiusura pulita', come: 'Una chiusura da 40 o più', difficolta: 0, segno: '40+', unita: 'punti' },
   g10: { nome: 'Di casa', come: 'Gioca 10 partite', difficolta: 0, segno: { icona: 'home' } },
   dd3: { nome: 'Tre porte', come: 'Chiudi su 3 doppi diversi', difficolta: 0, segno: 'D×3' },
+  al5: { nome: 'In palestra', come: 'Finisci 5 allenamenti', difficolta: 0, segno: { icona: 'activity' } },
 
   f60: { nome: 'Mano bollente', come: 'Tre turni di fila da 60 o più', difficolta: 1, segno: '60×3' },
   d100: { nome: 'Doppia cento', come: 'Due turni di fila da 100 o più', difficolta: 1, segno: '100×2' },
@@ -42,6 +43,9 @@ export const TRAGUARDI_APP: Record<Traguardo, SchedaTraguardo> = {
   m40: { nome: 'Media 40', come: 'Finisci una partita da 501 con media 40 o più', difficolta: 1, segno: 'Ø40', unita: 'media' },
   g50: { nome: 'Abbonato', come: 'Gioca 50 partite', difficolta: 1, segno: { icona: 'calendar' } },
   dd6: { nome: 'Sei porte', come: 'Chiudi su 6 doppi diversi', difficolta: 1, segno: 'D×6' },
+  al30: { nome: 'Costanza', come: 'Finisci 30 allenamenti', difficolta: 1, segno: { icona: 'repeat' } },
+  gdd: { nome: 'Giro completo', come: 'Finisci il Giro dei doppi intero', difficolta: 1, segno: 'D1-20', unita: 'freccette' },
+  cc5: { nome: 'Sangue freddo', come: 'In Chiusure a caso, chiudine 5 su 10 da 41 in su', difficolta: 1, segno: '5/10' },
 
   t100: { nome: 'Tris da cento', come: 'Tre turni di fila da 100 o più', difficolta: 2, segno: '100×3' },
   co100: { nome: 'Chiusura a tre cifre', come: 'Una chiusura da 100 o più', difficolta: 2, segno: '100+', unita: 'punti' },
@@ -51,6 +55,8 @@ export const TRAGUARDI_APP: Record<Traguardo, SchedaTraguardo> = {
   v5: { nome: 'Imbattibile', come: 'Vinci 5 partite di fila contro persone', difficolta: 2, segno: { icona: 'shield' } },
   g200: { nome: 'Padrone della Cave', come: 'Gioca 200 partite', difficolta: 2, segno: { icona: 'key' } },
   dd12: { nome: 'Passepartout', come: 'Chiudi su 12 doppi diversi', difficolta: 2, segno: 'D×12' },
+  sh: { nome: 'Shanghai', come: 'Nel minigioco Shanghai, prendi singolo, doppio e triplo nello stesso turno', difficolta: 2, segno: 'SDT' },
+  v27: { nome: 'Sopravvissuto', come: 'Arriva in fondo al 27 classico', difficolta: 2, segno: '27', unita: 'punti' },
 
   p180: { nome: 'Centottanta', come: 'Tre triplo 20 nello stesso turno', difficolta: 3, segno: '180' },
   bf: { nome: 'Big Fish', come: 'Chiudi 170, la chiusura più alta che c’è', difficolta: 3, segno: '170' },

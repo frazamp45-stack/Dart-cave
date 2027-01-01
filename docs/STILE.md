@@ -69,7 +69,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 - In alto il marchio e il bersaglio con i colori veri, poi l'eventuale partita in corso.
 - Due riquadri grandi affiancati: **Sfida locale** in arancio e **Sfida online** in petrolio.
-- Sotto, le altre voci su righe tutte uguali, con l'icona su fondo arancio. Statistiche e Classifica sono le prime, Copia di sicurezza l'ultima.
+- Sotto, le altre voci su righe tutte uguali, con l'icona su fondo arancio. Allenamento, Statistiche e Classifica sono le prime, Copia di sicurezza l'ultima.
 - La richiesta della cartella per le copie sta in alto solo la prima volta.
 
 ## Partita
@@ -115,6 +115,12 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 - Il Gemello è un fantasma su petrolio, con l'anello intero.
 - In partita la scheda è color acciaio per tutti i bot. Il bersaglio con le sue freccette prende il posto dei tasti, alto uguale.
 - Dove c'è poco spazio si scrive solo il personaggio («Il Turista»), altrove anche l'aggettivo («Il Turista Smarrito»).
+
+## Allenamento
+
+- L'elenco ha prima le routine e poi i minigiochi, tutti `CardAzione`. Dove c'è già un record, prende il posto della descrizione.
+- Mentre si gioca l'obiettivo è la scritta più grande, nel colore di chi tira, e sul bersaglio la zona da colpire è petrolio chiaro.
+- Se si tira a una cosa sola bastano pochi tasti grandi (`Allenamento/Tasti.tsx`), con i colori veri di quello spicchio. Altrimenti c'è la tastiera della partita.
 
 ## Icona dell'app
 
