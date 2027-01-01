@@ -1,6 +1,6 @@
-import { creaPartita, registraTurno } from '@dartcave/core';
+import { creaPartita, registraTurno, type Partita } from '@dartcave/core';
 import { expect, it } from 'vitest';
-import { riepilogo } from './riepilogo';
+import { piuRecente, riepilogo } from './riepilogo';
 
 const base = creaPartita({
   id: 'a',
@@ -35,4 +35,11 @@ it('riporta i punti e il turno dal motore dopo un tiro', () => {
 
 it('gestisce il primo avvio senza inventare partite', () => {
   expect(riepilogo([])).toEqual({ aperte: [], ultima: undefined, quante: 0 });
+});
+
+it('l’ultima partita può essere sul telefono o online', () => {
+  const del = (creataIl: string) => ({ creataIl }) as Partita;
+  const ieri = del('2026-12-31T20:00:00.000Z');
+  const oggi = del('2027-01-01T15:00:00.000Z');
+  expect([piuRecente(ieri, oggi), piuRecente(oggi, ieri), piuRecente(ieri), piuRecente(undefined, oggi), piuRecente()]).toEqual([oggi, oggi, ieri, oggi, undefined]);
 });
