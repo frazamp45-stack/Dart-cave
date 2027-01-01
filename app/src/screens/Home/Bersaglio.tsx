@@ -1,11 +1,15 @@
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { bersaglio as b, colori } from '@/ui/tema';
 
-// Illustrazione decorativa, con i colori di un bersaglio vero. Gli spicchi sono ruotati intorno al bull.
+/** Quanto è grande il disegno con la freccetta e dove sta il bull. `tondo` è il quadrato intorno al bull che lo contiene tutto anche mentre gira. */
+export const LATO = { w: 210, h: 190, tondo: 280 };
+export const CENTRO = { x: 91, y: 101 };
+
+// Illustrazione decorativa, con i colori di un bersaglio vero. Il bull è al centro, così può girare. Gli spicchi sono ruotati intorno al bull.
 export function Bersaglio() {
   return (
-    <Svg width="100%" height="100%" viewBox="0 0 210 190" accessible={false}>
-      <G x={91} y={101}>
+    <Svg width="100%" height="100%" viewBox={`${CENTRO.x - LATO.tondo / 2} ${CENTRO.y - LATO.tondo / 2} ${LATO.tondo} ${LATO.tondo}`} accessible={false}>
+      <G x={CENTRO.x} y={CENTRO.y}>
         <Circle r={88} fill={b.bordo} stroke={colori.linea} strokeWidth={3} />
         <Circle r={82} fill="none" stroke={colori.testoTenue} strokeDasharray="1 5.44" />
         {Array.from({ length: 20 }, (_, i) => (

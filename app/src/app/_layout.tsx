@@ -38,7 +38,7 @@ export default function Layout() {
         <Stack.Screen name="sfida-bot" options={{ title: 'Contro un bot' }} />
         <Stack.Screen name="gioco" options={{ title: 'Partita' }} />
         <Stack.Screen name="fine-partita" options={{ title: 'Fine partita' }} />
-        <Stack.Screen name="allenamento" options={{ title: 'Allenamento' }} />
+        <Stack.Screen name="allenamento" options={{ title: 'Allenamento', animation: 'fade' }} />
         <Stack.Screen name="allenamento-prepara" options={{ title: 'Allenamento' }} />
         <Stack.Screen name="allenamento-gioco" options={{ title: 'Allenamento' }} />
         <Stack.Screen name="allenamento-fine" options={{ title: 'Com’è andata' }} />

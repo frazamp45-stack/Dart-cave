@@ -19,7 +19,7 @@ import { Testo } from '@/ui/Testo';
 import { colori, misure, spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
 import { useColoriPartita } from '../Gioco/useColoriPartita';
-import { Bersaglio } from './Bersaglio';
+import { Ingresso, Logo, useIngresso } from './Ingresso';
 import { piuRecente, riepilogo } from './riepilogo';
 import { SceltaCartella, useCopie, VoceCopie } from './AvvisoCopie';
 import { SfideOnline } from './SfideOnline';
@@ -29,6 +29,10 @@ type Dati = ReturnType<typeof riepilogo>;
 export default function HomeSchermata() {
   const { fontScale } = useWindowDimensions();
   const [dati, setDati] = useState<Dati | 'errore'>();
+  const allenati = () => router.push('/allenamento');
+  const { da, entra } = useIngresso(allenati);
+  // Resta anche con i caratteri molto grandi: è l'unica strada per l'allenamento.
+  const largo = fontScale <= 1.35 ? 156 : 104;
   const copie = useCopie(dati && dati !== 'errore' ? dati.quante : undefined);
   const { dati: profili, aggiorna: rileggi } = useArchivio(elencoGiocatori);
   useGruppo(rileggi);
@@ -70,7 +74,7 @@ export default function HomeSchermata() {
               DART{'\n'}<Testo variante="enorme" colore="primarioVivo" style={stili.titolo}>CAVE</Testo>
             </Testo>
           </View>
-          {fontScale <= 1.35 && <View style={stili.disegno}><Bersaglio /></View>}
+          <Logo largo={largo} nascosto={!!da} entra={entra} />
         </View>
 
         <AggiornamentoPronto />
@@ -102,12 +106,12 @@ export default function HomeSchermata() {
 
         {dati && dati !== 'errore' && <UltimaPartita partita={piuRecente(dati.ultima, online ?? undefined)} />}
       </Schermata>
+      {da && <Ingresso da={da} largo={largo} fine={allenati} />}
     </SafeAreaView>
   );
 }
 
 const altre = [
-  { href: '/allenamento', titolo: 'Allenamento', descrizione: 'Minigiochi e routine, con i tuoi record', icona: 'crosshair' },
   { href: '/statistiche', titolo: 'Statistiche', descrizione: 'Online, locale e contro i bot', icona: 'bar-chart-2' },
   { href: '/classifica', titolo: 'Classifica', descrizione: 'Chi è in testa tra gli amici online', icona: 'award' },
   { href: '/wrapped', titolo: 'Wrapped', descrizione: 'Il tuo anno nella Dart Cave', icona: 'gift' },
@@ -207,7 +211,6 @@ const stili = StyleSheet.create({
   marchio: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   nome: { flexShrink: 1 },
   titolo: { lineHeight: 58 },
-  disegno: { width: 156, aspectRatio: 210 / 190 },
   colonna: { flexDirection: 'column' },
   inCorso: { gap: spazi.m },
   riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.sm },

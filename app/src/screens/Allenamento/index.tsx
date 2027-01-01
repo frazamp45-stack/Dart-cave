@@ -1,8 +1,10 @@
 import type { Allenamento, Minigioco } from '@dartcave/core';
 import { proveDi, recordDi } from '@dartcave/stats';
-import { router } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { GIOCHI, GRUPPI, inParole, minutiDi, nomeCompleto, ROUTINE, variantiDi } from '@/allenamento/catalogo';
+import { aSorte, GIOCHI, GRUPPI, inParole, minutiDi, nomeCompleto, ROUTINE, variantiDi } from '@/allenamento/catalogo';
 import { idDi } from '@/profilo';
 import { elencoAllenamenti, eliminaAllenamento, mioGiocatore } from '@/storage';
 import { Bottone, BottoneIcona, Fila } from '@/ui/Bottone';
@@ -17,7 +19,7 @@ async function leggi() {
   return { allenamenti, io };
 }
 
-/** Routine e minigiochi tra cui scegliere, e quello lasciato a metà. */
+/** Il riscaldamento a sorte, i minigiochi e le routine tra cui scegliere, e quello lasciato a metà. */
 export default function AllenamentoSchermata() {
   const { dati, stato, aggiorna } = useArchivio(leggi);
   const ids = dati?.io ? idDi(dati.io) : [];
@@ -33,12 +35,7 @@ export default function AllenamentoSchermata() {
       {stato}
       {dati && <View style={s.sezioni}>
         {dati.allenamenti.filter((al) => al.stato === 'in_corso').slice(0, 1).map((al) => <AMeta key={al.id} al={al} tolto={aggiorna} />)}
-        <Gruppo titolo="Routine">
-          {ROUTINE.map((r) => (
-            <CardAzione key={r.id} titolo={r.nome} icona={r.icona} descrizione={`${r.breve} · ${minutiDi(r.passi)} min`}
-              onPress={() => router.push({ pathname: '/allenamento-prepara', params: { routine: r.id } })} />
-          ))}
-        </Gruppo>
+        <Riscaldamento ultimo={dati.allenamenti.filter((al) => al.stato === 'finita').sort((a, b) => b.creataIl.localeCompare(a.creataIl))[0]?.gioco} />
         {GRUPPI.map((g) => (
           <Gruppo key={g.titolo} titolo={g.titolo}>
             {g.giochi.map((gioco) => (
@@ -47,9 +44,46 @@ export default function AllenamentoSchermata() {
             ))}
           </Gruppo>
         ))}
+        <Gruppo titolo="Più giochi in fila">
+          {ROUTINE.map((r) => (
+            <CardAzione key={r.id} titolo={r.nome} icona={r.icona} descrizione={`${r.breve} · ${minutiDi(r.passi)} min`}
+              onPress={() => router.push({ pathname: '/allenamento-prepara', params: { routine: r.id } })} />
+          ))}
+        </Gruppo>
         <Testo variante="nota" colore="testoTenue">Gli allenamenti restano a parte: non cambiano la tua media, la classifica o il Wrapped. I trofei che vinci qui li vedono anche gli amici.</Testo>
       </View>}
     </Schermata>
+  );
+}
+
+/** Da quanto resta ogni nome che scorre: sempre di più, come una ruota che si ferma. */
+const SCATTI = [60, 60, 60, 70, 80, 100, 130, 170, 230, 650];
+
+/** Sorteggia un minigioco: i nomi scorrono, l'ultimo è quello uscito. */
+function Riscaldamento({ ultimo }: { ultimo?: Minigioco }) {
+  const [nome, scorri] = useState<string>();
+  const attesa = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Uscendo a metà il sorteggio si ferma, tornando si può rifare.
+  useFocusEffect(useCallback(() => () => { clearTimeout(attesa.current); scorri(undefined); }, []));
+
+  function sorteggia() {
+    if (nome) return;
+    const uscito = aSorte(ultimo);
+    const giri = [uscito.gioco];
+    while (giri.length < SCATTI.length) giri.unshift(aSorte(giri[0]).gioco);
+    const passo = (i: number) => {
+      if (i === giri.length) return router.push({ pathname: '/allenamento-prepara', params: { gioco: uscito.gioco, uscita: uscito.variante } });
+      scorri(GIOCHI[giri[i]].nome);
+      void Haptics.selectionAsync().catch(() => {});
+      attesa.current = setTimeout(() => passo(i + 1), SCATTI[i]);
+    };
+    passo(0);
+  }
+
+  return (
+    <Fila>
+      <CardAzione titolo={nome ?? 'Riscaldamento'} descrizione={nome ? 'Vediamo cosa esce…' : 'Esce un gioco a sorte'} icona="shuffle" accento="primario" onPress={sorteggia} />
+    </Fila>
   );
 }
 

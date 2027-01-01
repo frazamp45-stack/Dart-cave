@@ -80,7 +80,7 @@ export interface Routine { id: string; nome: string; icona: Icona; breve: string
 
 /** Minigiochi messi in fila. Gli id restano salvati: non si cambiano. */
 export const ROUTINE: Routine[] = [
-  { id: 'riscaldamento', nome: 'Riscaldamento', icona: 'sunrise', breve: 'Prima di una partita', passi: [{ gioco: 'giro', variante: 'corto' }, { gioco: 'punti', variante: '5' }] },
+  { id: 'riscaldamento', nome: 'Prima della partita', icona: 'sunrise', breve: 'Il giro corto, poi un po’ di punti', passi: [{ gioco: 'giro', variante: 'corto' }, { gioco: 'punti', variante: '5' }] },
   { id: 'doppi', nome: 'Mano sui doppi', icona: 'target', breve: 'Se arrivi in fondo e non chiudi', passi: [{ gioco: 'doppi', variante: 'corto' }, { gioco: 'ventisette', variante: 'facile' }] },
   { id: 'chiusure', nome: 'Chiusure', icona: 'check-circle', breve: 'Dalle facili in su', passi: [{ gioco: 'caso', variante: 'facile' }, { gioco: 'scala', variante: '41' }] },
   { id: 'completa', nome: 'Allenamento completo', icona: 'list', breve: 'Un po’ di tutto', passi: [{ gioco: 'giro', variante: 'corto' }, { gioco: 'punti', variante: '10' }, { gioco: 'doppi', variante: 'corto' }, { gioco: 'caso', variante: 'media' }] },
@@ -99,6 +99,13 @@ export const giroNuovo = (r: Routine) => ({ id: r.id, passo: 0, giro: nuovoId() 
 export function passoDopo({ routine }: Allenamento): { passo: Passo; routine: NonNullable<Allenamento['routine']> } | undefined {
   const dopo = routine && ROUTINE.find((r) => r.id === routine.id)?.passi[routine.passo + 1];
   return dopo && { passo: dopo, routine: { ...routine, passo: routine.passo + 1 } };
+}
+
+/** Riscaldamento: un minigioco a caso nella sua versione più leggera, mai lo stesso due volte di fila. */
+export function aSorte(escluso?: Minigioco, caso = Math.random): Passo {
+  const tra = GRUPPI.flatMap((g) => g.giochi).filter((g) => g !== escluso);
+  const gioco = tra[Math.floor(caso() * tra.length)];
+  return { gioco, variante: gioco === 'punti' ? '5' : variantiDi(gioco)[0] };
 }
 
 const conta = (n: number, uno: string, tanti: string) => `${n} ${n === 1 ? uno : tanti}`;

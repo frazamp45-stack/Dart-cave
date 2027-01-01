@@ -3,7 +3,7 @@ import { proveDi, recordDi } from '@dartcave/stats';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { GIOCHI, giroNuovo, inParole, minutiDi, nomeVariante, nuovoAllenamento, ROUTINE, variantiDi, type Passo } from '@/allenamento/catalogo';
+import { aSorte, GIOCHI, giroNuovo, inParole, minutiDi, nomeVariante, nuovoAllenamento, ROUTINE, variantiDi, type Passo } from '@/allenamento/catalogo';
 import { idDi, nomeInPartita } from '@/profilo';
 import { elencoAllenamenti, elencoGiocatori, salvaAllenamento } from '@/storage';
 import { Bottone, Collegamento } from '@/ui/Bottone';
@@ -25,9 +25,9 @@ async function leggi() {
 /** In tanti il turno non torna più. */
 const MASSIMO = 6;
 
-/** Come si gioca, la variante e chi gioca. Con `routine` al posto delle regole c'è la fila dei minigiochi. */
+/** Come si gioca, la variante e chi gioca. Con `routine` al posto delle regole c'è la fila dei minigiochi. `uscita` è la variante di un gioco uscito a sorte. */
 export default function PreparaSchermata() {
-  const { gioco: chiesto, routine: idRoutine } = useLocalSearchParams<{ gioco?: string; routine?: string }>();
+  const { gioco: chiesto, routine: idRoutine, uscita } = useLocalSearchParams<{ gioco?: string; routine?: string; uscita?: string }>();
   const { dati, stato } = useArchivio(leggi);
   const [toccata, cambiaVariante] = useState<string>();
   const [ordine, ordina] = useState<string[]>();
@@ -45,7 +45,7 @@ export default function PreparaSchermata() {
   const scelti = (ordine ?? (io ? [io.id] : [])).flatMap((id) => dati.giocatori.find((g) => g.id === id) ?? []);
   const ids = io ? idDi(io) : [];
   const ultima = gioco && proveDi(dati.allenamenti, ids, gioco).at(-1)?.al.variante;
-  const variante = toccata ?? ultima ?? (gioco ? variantiDi(gioco)[0] : '');
+  const variante = toccata ?? uscita ?? ultima ?? (gioco ? variantiDi(gioco)[0] : '');
 
   async function inizia() {
     if (!scelti.length || avvio.current) return;
@@ -68,6 +68,11 @@ export default function PreparaSchermata() {
     <Schermata azioni={<>
       {errore && <Testo accessibilityRole="alert" colore="pericolo">Avvio non riuscito. Riprova.</Testo>}
       <Bottone testo={scelti.length ? 'Inizia' : 'Scegli chi gioca'} icona="play" disabled={!scelti.length || attesa} onPress={inizia} />
+      {uscita && <Bottone testo="Un altro a sorte" icona="shuffle" variante="neutro" disabled={attesa} onPress={() => {
+        const p = aSorte(gioco);
+        cambiaVariante(undefined);
+        router.setParams({ gioco: p.gioco, uscita: p.variante });
+      }} />}
     </>}>
       <Intestazione titolo={routine?.nome ?? GIOCHI[gioco!].nome} sotto={routine ? `Circa ${minutiDi(routine.passi)} minuti` : `Circa ${minutiDi([{ gioco: gioco!, variante }])} minuti`} />
       <View style={s.sezioni}>
