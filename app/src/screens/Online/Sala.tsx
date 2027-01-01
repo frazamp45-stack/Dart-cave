@@ -21,9 +21,8 @@ import { Testo } from '@/ui/Testo';
 import { colori, coloriGiocatori, spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
 import { statoVersione, VERSIONE } from '@/versione';
-import { Archivio } from './Archivio';
 import { ClassificaGruppo } from '../Statistiche/ClassificaGruppo';
-import { AzioneRivincita, SchedaStanza } from './SchedaStanza';
+import { SchedaStanza } from './SchedaStanza';
 
 const schede = ['Gioca', 'Classifica', 'Amici'] as const;
 type Scheda = typeof schede[number];
@@ -33,7 +32,6 @@ export function Sala({ utente }: { utente: string }) {
   const { dati, live, errore, aggiorna } = useSincronizzazione('');
   const { attesa, avviso, segnala, esegui } = useAzioni(aggiorna);
   const [scheda, mostraScheda] = useState<Scheda>('Gioca');
-  const [storico, mostraStorico] = useState(false);
   const locale = useArchivio(elencoGiocatori);
   const { controlla } = useGruppo(locale.aggiorna);
   const io = locale.dati?.find((g) => g.mio);
@@ -63,7 +61,6 @@ export function Sala({ utente }: { utente: string }) {
 
   function cambia(nuova: Scheda) {
     segnala('');
-    mostraStorico(false);
     mostraScheda(nuova);
   }
 
@@ -80,15 +77,12 @@ export function Sala({ utente }: { utente: string }) {
       {errore && <Testo>Connessione interrotta. I dati potrebbero essere incompleti.</Testo>}
       {!dati && !errore && <ActivityIndicator color={colori.primarioVivo} />}
       {dati && locale.dati && <Collegamenti io={io} utente={utente} sulServer={profilo?.nome} occupato={occupato} esegui={esegui} fatto={async () => { await locale.aggiorna(); await controlla(true); }} />}
-      {profilo && (storico ? (
-        <Archivio utente={utente} chiudi={() => mostraStorico(false)}
-          azioneRivincita={(fine) => <AzioneRivincita {...comune} fine={fine} attive={attive} />} />
-      ) : scheda === 'Classifica' ? <ClassificaGruppo utente={utente} /> : scheda === 'Gioca' ? <>
+      {profilo && (scheda === 'Classifica' ? <ClassificaGruppo utente={utente} /> : scheda === 'Gioca' ? <>
         {attive.length > 0 && <Gruppo titolo="Sfide aperte">
           {attive.map((s) => <SchedaStanza key={s.id} {...comune} stanza={s} />)}
         </Gruppo>}
         <ListaAmici {...comune} vaiAlProfilo={() => cambia('Amici')} />
-        <CardAzione titolo="Storico" descrizione="Tutte le sfide giocate" icona="clock" onPress={() => mostraStorico(true)} />
+        <CardAzione titolo="Storico" descrizione="Tutte le sfide giocate" icona="clock" onPress={() => router.push({ pathname: '/storico', params: { dove: 'Online' } })} />
       </> : <>
         <Card>
           <Testo variante="nota" colore="testoTenue">Il tuo codice amico · tieni premuto per copiarlo</Testo>
@@ -101,7 +95,7 @@ export function Sala({ utente }: { utente: string }) {
         <Inviti {...comune} />
         {amici.some((a) => a.accettata) && <Gruppo titolo="I tuoi amici"><Rimozioni {...comune} /></Gruppo>}
       </>)}
-      {(!profilo || (scheda === 'Amici' && !storico)) && (
+      {(!profilo || scheda === 'Amici') && (
         <Bottone testo="Esci dall’account" variante="neutro" disabled={attesa} onPress={async () => {
           const { error } = await client!.auth.signOut({ scope: 'local' });
           if (error) segnala('Uscita non riuscita.');

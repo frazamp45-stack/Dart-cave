@@ -1,4 +1,4 @@
-import type { Leg, Partita } from '@dartcave/core';
+import { finitaPerResa, type Leg, type Partita } from '@dartcave/core';
 import { partiteFiltrate, type FiltroStatistiche } from './giocatore';
 import { mediaTreFreccette, turniPartita } from './partita';
 
@@ -107,7 +107,8 @@ export function statisticheTorneo(partite: Partita[], giocatoreId: string, filtr
   // I record valgono anche per le partite giocate da soli.
   for (const p of partiteFiltrate(partite, giocatoreId, filtro).sort((a, b) => a.creataIl.localeCompare(b.creataIl))) {
     const turni = turniPartita(p).filter((t) => t.giocatoreId === giocatoreId);
-    s.mediaMigliorePartita = migliore(s.mediaMigliorePartita, mediaTreFreccette(turni), p);
+    // Una resa può arrivare dopo pochi tiri: la media non fa record.
+    if (!finitaPerResa(p)) s.mediaMigliorePartita = migliore(s.mediaMigliorePartita, mediaTreFreccette(turni), p);
     s.piu180InPartita = migliore(s.piu180InPartita, turni.filter((t) => t.punteggio === 180).length, p);
     if (p.impostazioni.punteggioIniziale !== 501) continue;
     s.legDa9Freccette += legFiniti(p).filter(

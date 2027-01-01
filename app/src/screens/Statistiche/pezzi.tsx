@@ -120,7 +120,14 @@ export function RigaDoppia({ riga, coloreA, coloreB, prima }: { riga: RigaConfro
   );
 }
 
+/** V o P in un cerchio; un trattino se non c'è un risultato. */
+export function Esito({ esito }: { esito?: 'V' | 'P' }) {
+  return <Testo accessible={false} variante="bottone" colore={esito === 'V' ? 'suSecondario' : esito ? 'testo' : 'testoTenue'} style={[stili.esito, esito === 'V' && stili.vinta]}>{esito ?? '–'}</Testo>;
+}
+
 const stili = StyleSheet.create({
+  esito: { width: 36, lineHeight: 36, borderRadius: 18, overflow: 'hidden', textAlign: 'center', backgroundColor: colori.superficieAlta },
+  vinta: { backgroundColor: colori.secondario },
   elenco: { gap: 0, paddingBottom: spazi.s },
   riga: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spazi.s, paddingVertical: spazi.s + 2 },
   bordo: { borderTopWidth: 1, borderTopColor: colori.linea },

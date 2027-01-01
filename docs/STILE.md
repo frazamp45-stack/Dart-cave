@@ -98,11 +98,15 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 ## Statistiche
 
-- Statistiche e Classifica sono due schermate diverse (scelta di Fra). **Statistiche** si apre sui propri numeri, con le schede Online, Locale e Bot tutte uguali: sotto il giocatore, poi periodo e punteggio (`Tendina`), poi i dati.
-- Il periodo scelto resta per le volte dopo (`usePeriodo`): all'inizio è «Sempre» in Statistiche e il mese in corso in Classifica.
+- Statistiche e Classifica sono due schermate diverse (scelta di Fra). **Statistiche** si apre sui propri numeri, con le schede Online, Locale e Bot tutte uguali. Sotto c'è un tasto solo per i filtri (`TastoFiltri`), che dice cosa si guarda, poi quattro schede: Riepilogo, Sfide, Tiro, Extra.
+- Il periodo scelto resta per le volte dopo (`usePeriodo`): all'inizio è «Sempre» in Statistiche e il mese in corso in Classifica. Finché nel mese non ci sono due giocatori con abbastanza partite, la Classifica si apre su «Sempre» e lo dice. Si parte dalle vittorie.
 - **Classifica** (solo online): chi è in testa nel riquadro petrolio, gli altri in una card sola, una riga ciascuno. Il pallino è il colore del giocatore. La riga di chi usa il telefono ha lo sfondo più chiaro, una barra del suo colore e «Tu».
 - **Un giocatore**: il dato che conta di più è grande e petrolio chiaro, gli altri in `Riquadri` o in un `Elenco`. Niente griglie di card tutte uguali.
-- **Confronto**: chi usa l'app sta a sinistra. Il valore più alto è in bianco e la barra si divide con i colori dei due.
+- **Sfide**: prima l'elenco degli avversari con vinte e perse, e il totale con quelle giocate dall'altra parte; toccandone uno cambia il confronto sotto. Nel confronto chi usa l'app sta a sinistra. Il valore più alto è in bianco e la barra si divide con i colori dei due.
+
+## Storico
+
+- Un elenco solo per online, locale e bot, diviso per giorno, una riga per partita: V o P nel cerchio (`Esito`), avversario, risultato. Una partita vecchia si guarda e basta: «Correggi tiro» c'è solo a fine partita.
 
 ## Bot
 

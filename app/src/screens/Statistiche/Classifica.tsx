@@ -19,23 +19,26 @@ import { filtroDi, nomePeriodo, nomePunteggio, periodi, punteggi, type Periodo, 
 export const MINIMO_PARTITE = 5;
 
 const categorie: Record<CategoriaClassifica, string> = {
-  media: 'Media', centottanta: '180', partiteVinte: 'Vinte', percentualeVittorie: '% vittorie',
-  percentualeChiusura: 'Al doppio', chiusuraMigliore: 'Chiusura', mediaPrime9: 'Prime 9',
+  percentualeVittorie: 'Vittorie', media: 'Media', percentualeChiusura: 'Al doppio', centottanta: '180',
+  chiusuraMigliore: 'Chiusura', mediaPrime9: 'Prime 9', partiteVinte: 'Più vinte',
 };
 const voci = Object.keys(categorie) as CategoriaClassifica[];
 
 const scrivi = (c: CategoriaClassifica, v: number) =>
   c.startsWith('percentuale') ? percentuale(v) : c.startsWith('media') ? decimali(v) : String(v);
 const partiteDi = (n: number) => `${n} ${n === 1 ? 'partita' : 'partite'}`;
-const settimaneDi = (n: number) => `${n} ${n === 1 ? 'settimana' : 'settimane'} in testa`;
 
-type Props = { dati: Dati; periodo: Periodo; scegliPeriodo: (p: Periodo) => void };
+type Props = { dati: Dati; periodo: Periodo; scegliPeriodo: (p: Periodo) => void; avviso?: string };
+
+/** Quanti hanno abbastanza partite nel periodo per entrare in classifica. */
+export const quantiDentro = ({ partite, nomi }: Dati, periodo: Periodo) =>
+  [...nomi.keys()].filter((id) => partiteFiltrate(partite, id, filtroDi(periodo, 'tutti')).length >= MINIMO_PARTITE).length;
 
 /** La classifica online di un mese, di un anno o di sempre. Toccando un nome si aprono i suoi numeri. */
-export function Classifica({ dati, periodo, scegliPeriodo }: Props) {
+export function Classifica({ dati, periodo, scegliPeriodo, avviso }: Props) {
   const { partite, nomi, io } = dati;
   const [punteggio, scegliPunteggio] = useState<Punteggio>('tutti');
-  const [categoria, scegliCategoria] = useState<CategoriaClassifica>('media');
+  const [categoria, scegliCategoria] = useState<CategoriaClassifica>('percentualeVittorie');
   const giocatori = useMemo(() => [...nomi].map(([id, nome]) => ({ id, nome })).sort((a, b) => a.id.localeCompare(b.id)), [nomi]);
   const coloreDi = useColoriPartita({ giocatori, origine: 'online' });
 
@@ -61,7 +64,11 @@ export function Classifica({ dati, periodo, scegliPeriodo }: Props) {
     pathname: '/statistiche-giocatore', params: { giocatore, periodo, punteggio },
   });
   const nome = (id: string) => nomi.get(id)!;
-  const nota = (id: string, n: number) => partiteDi(n) + (settimane[id] ? ` · ${settimane[id]} sett. in testa` : '');
+  const vinteDi = (id: string, n: number) => {
+    const vinte = partiteFiltrate(partite, id, filtroDi(periodo, punteggio)).filter((p) => p.vincitoreId === id).length;
+    return `${vinte} ${vinte === 1 ? 'vinta' : 'vinte'} su ${n}`;
+  };
+  const nota = (id: string, n: number) => vinteDi(id, n) + (settimane[id] ? ` · ${settimane[id]} sett. in testa` : '');
 
   return (
     <>
@@ -69,6 +76,7 @@ export function Classifica({ dati, periodo, scegliPeriodo }: Props) {
         <Tendina titolo="Periodo" opzioni={periodi(partite)} valore={periodo} scegli={scegliPeriodo} etichetta={nomePeriodo} />
         <Tendina titolo="Punteggio" opzioni={punteggi} valore={punteggio} scegli={scegliPunteggio} etichetta={nomePunteggio} />
       </Fila>
+      {!!avviso && <Testo colore="testoTenue">{avviso}</Testo>}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={stili.fuori} contentContainerStyle={stili.categorie}>
         {voci.map((c) => (
           <Pressable key={c} accessibilityRole="radio" accessibilityState={{ checked: c === categoria }} onPress={() => scegliCategoria(c)}
@@ -89,7 +97,7 @@ export function Classifica({ dati, periodo, scegliPeriodo }: Props) {
                   {r.giocatoreId === io && <Tu />}
                 </View>
                 <Testo variante="nota" colore="suSecondario">
-                  {partiteDi(r.partite)}{settimane[r.giocatoreId] ? ` · ${settimaneDi(settimane[r.giocatoreId])}` : ''}
+                  {vinteDi(r.giocatoreId, r.partite)}{settimane[r.giocatoreId] ? ` · ${settimane[r.giocatoreId]} sett. in testa` : ''}
                 </Testo>
               </View>
               <Testo variante={primi.length > 1 ? 'titolo' : 'enorme'} colore="suSecondario" accessibilityRole="none">{scrivi(categoria, r.valore)}</Testo>

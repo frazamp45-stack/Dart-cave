@@ -30,5 +30,5 @@ export function confronto(partite: Partita[], a: string, b: string) {
   const righe = voci.map(([voce, valore, scrivi]): RigaConfronto => ({
     voce, a: valore(sa) ?? 0, b: valore(sb) ?? 0, testoA: scrivi(valore(sa)), testoB: scrivi(valore(sb)),
   }));
-  return { vinteA, vinteB, righe, ultime: ultime.map((id) => (id === a ? 'V' : 'P')) };
+  return { vinteA, vinteB, righe, ultime: ultime.map((id) => (id === a ? 'V' as const : 'P' as const)) };
 }

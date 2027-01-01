@@ -4,19 +4,18 @@ import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 import { client } from '@/online/client';
 import { useSessione } from '@/online/useSessione';
-import { Bottone, Fila } from '@/ui/Bottone';
+import { Bottone } from '@/ui/Bottone';
 import { Card } from '@/ui/Card';
 import { Linguette } from '@/ui/Linguette';
 import { Schermata } from '@/ui/Schermata';
-import { Tendina } from '@/ui/Tendina';
 import { Testo } from '@/ui/Testo';
 import { colori } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
 import { Accesso } from './Accesso';
 import { Azzera } from './Azzera';
-import { leggiDati } from './dati';
+import { leggiAltrove, leggiDati } from './dati';
 import type { Periodo } from './filtri';
-import { Numeri } from './Numeri';
+import { Numeri, useVista } from './Numeri';
 import { usePeriodo } from './usePeriodo';
 
 const parti = ['Online', 'Locale', 'Bot'] as const;
@@ -29,14 +28,15 @@ export default function StatisticheSchermata() {
   const [periodo, scegliPeriodo] = usePeriodo('statistiche', 'sempre');
   // Finché non si sa se si è entrati, si aspetta sulla scheda Online.
   const parte = scelta ?? (sessione || (client && sessione === undefined) ? 'Online' : 'Locale');
-  const comune = { parte, scegliPeriodo };
+  const vista = useVista();
+  const comune = { parte, scegliPeriodo, vista };
   return (
     <Schermata>
       <Linguette opzioni={parti} valore={parte} scegli={scegli} />
       {!periodo ? <ActivityIndicator color={colori.primarioVivo} />
         : parte === 'Online'
           ? <Accesso titolo="Le tue sfide online">{(utente) => <Sezione key={utente} {...comune} periodo={periodo} utente={utente} />}</Accesso>
-          : <Sezione key={parte} {...comune} periodo={periodo} />}
+          : <Sezione key={parte} {...comune} periodo={periodo} utente={sessione?.user.id} />}
     </Schermata>
   );
 }
@@ -47,13 +47,16 @@ const vuote = {
   Bot: { testo: 'Finisci una partita contro un bot per vedere i tuoi numeri.', href: '/sfida-bot', bottone: 'Sfida un bot', icona: 'cpu' },
 } as const;
 
-function Sezione({ parte, utente, periodo, scegliPeriodo }: {
-  parte: Parte; utente?: string; periodo: Periodo; scegliPeriodo: (p: Periodo) => void;
+function Sezione({ parte, utente, periodo, scegliPeriodo, vista }: {
+  parte: Parte; utente?: string; periodo: Periodo; scegliPeriodo: (p: Periodo) => void; vista: ReturnType<typeof useVista>;
 }) {
   const origine = parte === 'Online' ? 'online' : 'telefono';
   const avversari = parte === 'Bot' ? 'bot' : 'persone';
   const leggi = useCallback(() => leggiDati(origine, utente), [origine, utente]);
   const { dati, aggiorna, stato } = useArchivio(leggi);
+  // Il totale con chi si sfida anche dall'altra parte. Se non si legge, non si scrive.
+  const leggiAltre = useCallback(() => (parte === 'Bot' ? Promise.resolve([]) : leggiAltrove(origine, utente).catch(() => [])), [parte, origine, utente]);
+  const { dati: altrove } = useArchivio(leggiAltre);
   const [scelto, scegli] = useState<string>();
 
   // Chi usa l'app è il primo, poi gli altri che qui hanno giocato.
@@ -72,12 +75,9 @@ function Sezione({ parte, utente, periodo, scegliPeriodo }: {
   return (
     <>
       {stato}
-      {giocatori.length > 1 && <Fila>
-        <Tendina titolo="Giocatore" opzioni={giocatori} valore={id} scegli={scegli}
-          etichetta={(g) => dati!.nomi.get(g)! + (g === dati!.io ? ' · Tu' : '')} />
-      </Fila>}
       {dati && (id
-        ? <Numeri dati={dati} id={id} origine={origine} avversari={avversari} periodo={periodo} scegliPeriodo={scegliPeriodo} />
+        ? <Numeri dati={dati} id={id} origine={origine} avversari={avversari} periodo={periodo} scegliPeriodo={scegliPeriodo}
+          vista={vista} altrove={id === dati.io ? altrove : undefined} giocatori={giocatori} scegliGiocatore={scegli} />
         : <Card>
           <Testo variante="sottotitolo">Nessuna partita conclusa</Testo>
           <Testo colore="testoTenue">{vuota.testo}</Testo>
