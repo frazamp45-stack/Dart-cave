@@ -7,6 +7,7 @@ import { Archivo_400Regular } from '@expo-google-fonts/archivo/400Regular';
 import { Archivo_600SemiBold } from '@expo-google-fonts/archivo/600SemiBold';
 import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold';
 import { useFonts } from '@expo-google-fonts/archivo/useFonts';
+import { AvvisoTrofeo } from '@/screens/Trofei/Avviso';
 import { testataRotta } from '@/ui/Testata';
 import { colori } from '@/ui/tema';
 
@@ -53,6 +54,7 @@ export default function Layout() {
         <Stack.Screen name="anteprima-feste" options={{ title: 'Animazioni' }} />
         <Stack.Screen name="wrapped" options={{ title: 'Wrapped' }} />
       </Stack>
+      <AvvisoTrofeo />
     </>
   );
 }

@@ -95,6 +95,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 - Coppe dei bot (`Coppa`): una per personaggio, l'oro sale di un pezzo a ogni livello battuto. Il Gemello ha un pezzo solo.
 - Traguardi (`Stemma`): la forma e il metallo dicono la difficoltà. Coccarda di bronzo, medaglia d'argento, scudo d'oro, stella di cristallo. Colori in `metalli`, solo per i trofei.
 - Uno da vincere ha la stessa forma in grigio caldo (`daVincere`), mai nascosto. Nome, icona e testo stanno in `app/src/trofei/catalogo.ts`.
+- Un trofeo appena vinto si annuncia con una tendina dall'alto (`Trofei/Avviso.tsx`): bordo del suo metallo, il disegno che salta fuori, un riflesso. Al massimo tre, poi «Altri N trofei».
 
 ## Statistiche
 
