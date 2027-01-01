@@ -4,7 +4,7 @@ import { sorteggiaChiInizia } from '@dartcave/core';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { creaGemello, type Gemello } from '@/bot/gemello';
 import { LIVELLI, NOME_GEMELLO, PERSONAGGI, inFrase, nomeBreve, type LivelloBot, type Personaggio } from '@/bot/livelli';
-import { preparaControBot } from '@/bot/partita';
+import { preparaControBot, ultimeSfide } from '@/bot/partita';
 import { useGruppo } from '@/online/useGruppo';
 import { elencoGiocatori, elencoPartite, salvaPartita } from '@/storage';
 import { Bottone, Collegamento } from '@/ui/Bottone';
@@ -34,8 +34,8 @@ export default function SfidaBotSchermata() {
   const iniziali = useLocalSearchParams<{ personaggio?: string; grado?: string }>();
   const [scelto, scegli] = useState('');
   const [altri, mostraAltri] = useState(false);
-  const [personaggio, cambiaPersonaggio] = useState<Personaggio>(TUTTI.find((p) => p === iniziali.personaggio) ?? 'turista');
-  const [grado, cambiaGrado] = useState(['1', '2', '3', '4'].indexOf(iniziali.grado ?? '1') + 1 || 1);
+  const [toccato, cambiaPersonaggio] = useState(TUTTI.find((p) => p === iniziali.personaggio));
+  const [toccati, cambiaGradi] = useState<Record<string, number>>(toccato && ['1', '2', '3', '4'].includes(iniziali.grado ?? '') ? { [toccato]: Number(iniziali.grado) } : {});
   const formato = useFormato();
   const [errore, segnala] = useState(false);
   const [attesa, attendi] = useState(false);
@@ -43,6 +43,11 @@ export default function SfidaBotSchermata() {
   const giocatori = dati?.giocatori ?? [];
   const io = giocatori.find((g) => g.mio);
   const giocatore = giocatori.find((g) => g.id === scelto) ?? io ?? (giocatori.length === 1 ? giocatori[0] : undefined);
+  // Finché non si tocca altro: l'ultimo bot sfidato da chi gioca, e per ognuno l'ultimo livello.
+  const ultime = useMemo(() => ultimeSfide(dati?.partite ?? [], giocatore?.id), [dati, giocatore?.id]);
+  const personaggio = toccato ?? TUTTI.find((p) => p === ultime.personaggio) ?? 'turista';
+  const gradoDi = (p: Personaggio) => toccati[p] ?? ultime.gradi[p] ?? 1;
+  const grado = gradoDi(personaggio);
   const suoi = LIVELLI.filter((l) => l.dati.personaggio === personaggio);
   const livello = suoi.find((l) => l.dati.grado === grado);
   const gemello = useMemo(() => (dati && giocatore ? creaGemello(dati.partite, giocatore.id) : undefined), [dati, giocatore]);
@@ -88,13 +93,13 @@ export default function SfidaBotSchermata() {
             {TUTTI.map((p) => (
               <Pressable key={p} accessibilityRole="radio" accessibilityState={{ checked: p === personaggio }} accessibilityLabel={nomeBreve(p)}
                 onPress={() => cambiaPersonaggio(p)} style={({ pressed }) => [s.volto, p === personaggio && s.scelto, pressed && s.premuto]}>
-                <FacciaBot personaggio={p} grado={grado} dimensione={76} />
+                <FacciaBot personaggio={p} grado={gradoDi(p)} dimensione={76} />
                 <Testo variante="etichetta" numberOfLines={1} maxFontSizeMultiplier={1.15}>{nomeBreve(p)}</Testo>
               </Pressable>
             ))}
           </View>
         </Gruppo>
-        {livello && <Scelta titolo="Quanto è forte" opzioni={suoi.map((l) => l.dati.grado)} valore={grado} scegli={cambiaGrado}
+        {livello && <Scelta titolo="Quanto è forte" opzioni={suoi.map((l) => l.dati.grado)} valore={grado} scegli={(g) => cambiaGradi({ ...toccati, [personaggio]: g })}
           etichetta={(g) => suoi[g - 1].aggettivo} perRiga={2} />}
         <Card accessibilityLiveRegion="polite">
           {livello ? <DettaglioLivello l={livello} motto={PERSONAGGI[personaggio as keyof typeof PERSONAGGI].motto} /> : <DettaglioGemello g={gemello} />}

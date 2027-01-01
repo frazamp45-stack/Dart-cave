@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { LIVELLI } from './livelli';
 import { creaGemello } from './gemello';
 import { dadoDa, freccettaIn, mira, puntoDi, tira } from './motore';
-import { annullaTiro, botDiTurno, haTiriDaAnnullare, preparaControBot, tiroDelBot } from './partita';
+import { annullaTiro, botDiTurno, haTiriDaAnnullare, preparaControBot, tiroDelBot, ultimeSfide } from './partita';
 
 /** Sempre gli stessi numeri: i test non cambiano da una volta all'altra. */
 function dado(seme = 7) {
@@ -172,4 +172,13 @@ describe('partita contro un bot', () => {
     expect(partiteFiltrate([bot, vera], 'fra', { avversari: 'bot' })).toEqual([bot]);
     expect(statisticheGiocatore([bot, vera], 'fra')).toMatchObject({ partiteGiocate: 1, partiteVinte: 0, media: 60 });
   });
+});
+
+it('ricorda per ogni bot l’ultimo livello sfidato da chi gioca', () => {
+  const sfida = (chi: typeof persona, livello: number, giorno: number): Partita =>
+    ({ ...preparaControBot(chi, LIVELLI[livello - 1], impostazioni), creataIl: `2027-01-0${giorno}T10:00:00Z` });
+  const altra = { ...persona, id: 'ale' };
+  const partite = [sfida(persona, 2, 3), sfida(persona, 4, 1), sfida(persona, 7, 2), sfida(altra, 20, 4)];
+  expect(ultimeSfide(partite, 'fra')).toEqual({ personaggio: 'turista', gradi: { turista: 2, birretta: 3 } });
+  expect(ultimeSfide(partite, 'nessuno')).toEqual({ personaggio: undefined, gradi: {} });
 });
