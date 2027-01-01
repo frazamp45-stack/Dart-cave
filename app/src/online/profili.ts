@@ -1,4 +1,5 @@
 import type { Giocatore } from '@dartcave/core';
+import { leggiTrofei, scriviTrofei, unisciTrofei } from '@dartcave/stats';
 import { giocatoreNuovo } from '../profilo';
 import { cercaPerNome, chiaveNome } from '../suoni/abbina';
 import { sponsorValidi, type Sponsor } from '../sponsor';
@@ -14,6 +15,8 @@ export interface Aspetto {
   soprannome?: string;
   maglia?: DatiMaglia;
   sponsor?: Sponsor;
+  /** I trofei vinti, scritti con `scriviTrofei`. */
+  trofei?: string;
 }
 
 /** Quello che un amico fa sapere di sé quando ha Online aperto. Resta salvato anche dopo. */
@@ -21,8 +24,9 @@ export type Visto = Aspetto & { versione?: string };
 
 /** Arriva dal telefono di un altro: si tiene solo quello che ha la forma giusta. */
 export function leggiVisto(dati: unknown): Visto {
-  const { versione, nome, colSoprannome, colore, soprannome, maglia, sponsor } = (dati && typeof dati === 'object' ? dati : {}) as Record<string, unknown>;
+  const { versione, nome, colSoprannome, colore, soprannome, maglia, sponsor, trofei } = (dati && typeof dati === 'object' ? dati : {}) as Record<string, unknown>;
   const pulito = (t: unknown) => (typeof t === 'string' ? t.replace(/\p{Cc}/gu, '').trim().slice(0, 28) : '');
+  const vinti = scriviTrofei(leggiTrofei(trofei));
   return {
     ...(typeof versione === 'string' && /^\d+(\.\d+){2}$/.test(versione) && { versione }),
     ...(pulito(nome) && { nome: pulito(nome) }),
@@ -31,6 +35,7 @@ export function leggiVisto(dati: unknown): Visto {
     ...(pulito(soprannome) && { soprannome: pulito(soprannome) }),
     ...(magliaValida(maglia) && { maglia: magliaValida(maglia) }),
     ...(sponsorValidi(sponsor) && { sponsor: sponsorValidi(sponsor) }),
+    ...(vinti && { trofei: vinti }),
   };
 }
 
@@ -39,18 +44,21 @@ export const aspettoDi = (g: Giocatore): Aspetto => {
   return aspetto;
 };
 
-/** Per confrontare due aspetti. Gli sponsor no: li decide sempre l'account. */
+/** Per confrontare due aspetti. Gli sponsor no: li decide sempre l'account. I trofei nemmeno: si sommano. */
 export const firma = ({ nome, colSoprannome, colore, soprannome, maglia }: Aspetto) =>
   JSON.stringify([nome, !!colSoprannome, colore, soprannome, maglia && [maglia.disegno, maglia.secondo]]);
 
 /** Mette addosso a un giocatore l'aspetto arrivato da fuori. Quello che non è arrivato resta com'è. */
 export function vesti(g: Giocatore, a: Aspetto): Giocatore {
   return {
-    ...g, nome: a.nome ?? g.nome, colore: a.colore ?? g.colore, sponsor: a.sponsor ?? g.sponsor,
+    ...g, nome: a.nome ?? g.nome, colore: a.colore ?? g.colore, sponsor: a.sponsor ?? g.sponsor, trofei: a.trofei ?? g.trofei,
     soprannome: a.nome ? a.soprannome : a.soprannome ?? g.soprannome,
     maglia: a.colore ? a.maglia : g.maglia,
   };
 }
+
+/** I trofei della stessa persona visti da due parti. */
+export const sommaTrofei = (a?: string, b?: string) => scriviTrofei(unisciTrofei(leggiTrofei(a), leggiTrofei(b))) || undefined;
 
 /** Una persona del gruppo. Senza `aspetto` il suo telefono non l'ha ancora mandato. */
 export interface Persona {
@@ -129,7 +137,7 @@ export function confrontaMio(g: Giocatore, sulServer?: Aspetto): 'niente' | 'pre
 
 /** Il mio giocatore con l'aspetto del server, segnato come allineato. */
 export function prendiMio(g: Giocatore, utente: string, nome: string, aspetto?: Aspetto): Giocatore {
-  const { amico: _amico, ...mio } = vesti(g, aspetto ?? {});
+  const { amico: _amico, ...mio } = vesti(g, { ...aspetto, trofei: sommaTrofei(g.trofei, aspetto?.trofei) });
   const vestito: Giocatore = { ...mio, mio: { ...g.mio, ...(aspetto?.nome && { colSoprannome: aspetto.colSoprannome }) } };
   return { ...vestito, mio: { ...vestito.mio, online: { utente, nome, ...(aspetto && { aspetto: firma(aspettoDi(vestito)) }) } } };
 }

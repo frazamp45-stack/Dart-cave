@@ -6,6 +6,7 @@ import { Card } from '@/ui/Card';
 import { decimali, percentuale } from '@/ui/numeri';
 import { Testo } from '@/ui/Testo';
 import { colori, spazi, suScuro } from '@/ui/tema';
+import { NuoviTrofei } from '../Trofei/NuoviTrofei';
 import { useAspettoPartita } from '../Gioco/useColoriPartita';
 
 /** Vincitore e tabella delle statistiche, uguali per le partite locali e online. */
@@ -38,6 +39,8 @@ export function Riepilogo({ partita }: { partita: Partita }) {
         {vincitore && !!soprannomeDi(vincitore.id) && <Testo variante="sottotitolo" numberOfLines={1}>«{soprannomeDi(vincitore.id)}»</Testo>}
         {finitaPerResa(partita) && <Testo variante="nota" colore="testoTenue">Per resa: contano solo i tiri già fatti</Testo>}
       </View>
+
+      <NuoviTrofei partita={partita} />
 
       <Card style={stili.tabella}>
         <View style={[stili.riga, stili.nomi]}>

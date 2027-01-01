@@ -46,7 +46,7 @@ export function Azzera({ partite, onAzzerate }: { partite: Partita[]; onAzzerate
         {inCorso > 0 ? `, ${partite.length === inCorso ? 'anche se in corso' : 'comprese quelle in corso'}` : ''}.
         {conBot ? ' Anche quelle contro i bot.' : ''}
       </Testo>
-      <Testo colore="testoTenue">Giocatori e audio restano. Le sfide online non cambiano.</Testo>
+      <Testo colore="testoTenue">Giocatori, trofei e audio restano. Le sfide online non cambiano.</Testo>
       <Campo titolo={`Per confermare scrivi ${PAROLA}`} accessibilityLabel={`Scrivi ${PAROLA}`} placeholder={PAROLA}
         autoCapitalize="characters" autoCorrect={false} value={testo} editable={!occupato} onChangeText={scrivi} />
       {errore && <Testo accessibilityRole="alert" colore="pericolo">Operazione non riuscita. Riprova.</Testo>}

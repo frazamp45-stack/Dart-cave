@@ -1,10 +1,12 @@
 import type { Giocatore } from '@dartcave/core';
-import { adotta, allineamento, collega, nomeOnline } from '@/profilo';
-import { aggiornaGiocatori, elencoGiocatori, salvaGiocatore, scegliMio, unisciGiocatori } from '@/storage';
+import { scriviTrofei, trofeiDi } from '@dartcave/stats';
+import { adotta, allineamento, collega, idDi, nomeOnline } from '@/profilo';
+import { aggiornaGiocatori, elencoGiocatori, elencoPartite, salvaGiocatore, scegliMio, unisciGiocatori } from '@/storage';
 import { chiaveNome } from '@/suoni/abbina';
 import { client, operazione, type Amico, type Profilo } from './client';
-import { ultimiVisti } from './presenza';
-import { allineaGruppo, aspettoDi, collegaAmico, confrontaMio, doppioni, firma, leggiVisto, nuovoAmico, prendiMio, type Persona } from './profili';
+import { sfideRecenti } from './gruppo';
+import { presentaMio, ultimiVisti } from './presenza';
+import { allineaGruppo, aspettoDi, collegaAmico, confrontaMio, doppioni, firma, leggiVisto, nuovoAmico, prendiMio, sommaTrofei, type Persona } from './profili';
 
 const invia = (g: Giocatore) => operazione('dc_profilo', { nickname: nomeOnline(g) });
 
@@ -43,12 +45,30 @@ export async function riprendiProfilo(utente: string): Promise<void> {
   await scegliMio(aspetto ? prendiMio(io, utente, profilo.nome, aspetto) : adotta({ ...io, amico: undefined }, profilo.nome, utente));
 }
 
+/** Segna nel mio giocatore i trofei vinti qui, online e sugli altri miei telefoni. */
+async function raccogliTrofei(utente: string, sulServer?: string): Promise<void> {
+  const [partite, online] = await Promise.all([elencoPartite(), sfideRecenti(utente).then((s) => s.partite, () => [])]);
+  let nuovo: Giocatore | undefined;
+  await aggiornaGiocatori((tutti) => {
+    const io = tutti.find((g) => g.mio?.online?.utente === utente);
+    if (!io) return [];
+    const trofei = scriviTrofei(trofeiDi([...partite, ...online], idDi(io), sommaTrofei(io.trofei, sulServer)).vinti) || undefined;
+    if (trofei === io.trofei) return [];
+    nuovo = { ...io, trofei };
+    return [nuovo];
+  });
+  // Il server può non saperli ancora tenere: agli amici collegati arrivano lo stesso.
+  if (nuovo) presentaMio(nuovo);
+}
+
 /** Il mio Profilo e quello dell'account diventano uguali. */
 async function allineaMio(utente: string): Promise<boolean> {
   const profilo = await mioSulServer();
+  if (!profilo) return false;
+  await raccogliTrofei(utente, leggiVisto(profilo.dati).trofei);
   const io = (await elencoGiocatori()).find((g) => g.mio);
   // Non ancora collegati: prima si sceglie il nome, in Online.
-  if (!profilo || !io || io.mio?.online?.utente !== utente) return false;
+  if (!io || io.mio?.online?.utente !== utente) return false;
   const vista = firma(aspettoDi(io));
   /** Scrive solo se nel frattempo il Profilo non è cambiato: altrimenti si rifà al prossimo giro. */
   const salva = async (nuovo: Giocatore) => !!(await aggiornaGiocatori((tutti) =>
@@ -62,6 +82,11 @@ async function allineaMio(utente: string): Promise<boolean> {
   }
   const sulServer = profilo.dati ? leggiVisto(profilo.dati) : undefined;
   const passo = confrontaMio(io, sulServer);
+  // I trofei si aggiungono a quello che c'è già, senza toccare il resto.
+  if (passo !== 'manda' && io.trofei && io.trofei !== sulServer?.trofei) {
+    await operazione('dc_aspetto', { nickname: profilo.nome, aspetto: { ...(profilo.dati as object), trofei: io.trofei } })
+      .catch(() => {}); // Si riprova al prossimo giro: nomi e maglie si allineano comunque.
+  }
   if (passo === 'niente') return false;
   if (passo === 'prendi') return salva(prendiMio(io, utente, profilo.nome, sulServer));
   // Gli sponsor sorteggiati per primi restano, anche se questa versione non li conosce.

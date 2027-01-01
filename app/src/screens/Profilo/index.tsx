@@ -22,7 +22,8 @@ import { useArchivio } from '@/ui/useArchivio';
 import { sponsorValidi } from '@/sponsor';
 import { ChiSei } from './ChiSei';
 import { Contratto, ElencoSponsor } from './Contratto';
-import { AmicoOnline } from './AmicoOnline';
+import { ProfiloAltro } from './ProfiloAltro';
+import { Bacheca } from '../Trofei/Bacheca';
 import { ModuloGiocatore } from './ModuloGiocatore';
 
 /** Chi usa il telefono, e sotto gli altri giocatori. */
@@ -30,6 +31,7 @@ export default function ProfiloSchermata() {
   const { dati, aggiorna, stato } = useArchivio(elencoGiocatori);
   const gruppo = useGruppo(aggiorna);
   const [bozza, modifica] = useState<Giocatore>();
+  const [visitato, visita] = useState<string>();
   const [cambia, cambiaGiocatore] = useState(false);
   const [errore, segnala] = useState(false);
   const [firmato, firma] = useState(false);
@@ -60,7 +62,6 @@ export default function ProfiloSchermata() {
     salva(g).catch(() => segnala(true));
   };
 
-  if (bozza?.amico) return <AmicoOnline g={bozza} chiudi={() => modifica(undefined)} />;
   if (bozza) {
     const esiste = dati.some((g) => g.id === bozza.id);
     return (
@@ -72,11 +73,14 @@ export default function ProfiloSchermata() {
     );
   }
 
+  const altro = dati.find((g) => g.id === visitato);
+  if (altro) return <ProfiloAltro key={altro.id} g={altro} chiudi={() => visita(undefined)} modifica={altro.amico ? undefined : () => modifica(altro)} />;
+
   const amici = dati.filter((g) => g.amico);
   const altri = dati.filter((g) => !g.mio && !g.amico);
   const riga = (g: Giocatore) => (
-    <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} maglia={g.maglia} accessibilityRole="button" accessibilityLabel={`${g.amico ? 'Apri' : 'Modifica'} ${g.nome}`}
-      onPress={() => modifica(g)} coda={<Feather name={g.amico ? 'chevron-right' : 'edit-2'} size={18} color={colori.testoTenue} />} />
+    <SceltaGiocatore key={g.id} nome={g.nome} soprannome={g.soprannome} colore={g.colore} maglia={g.maglia} accessibilityRole="button" accessibilityLabel={`Apri il profilo di ${g.nome}`}
+      onPress={() => visita(g.id)} coda={<Feather name="chevron-right" size={18} color={colori.testoTenue} />} />
   );
   const nome = nomeInPartita(io);
   const collegato = !!sessione && io.mio?.online?.utente === sessione.user.id;
@@ -97,6 +101,9 @@ export default function ProfiloSchermata() {
           <Bottone testo="Cambia maglia e nome" icona="edit-2" onPress={() => modifica(io)} />
           {errore && <Testo accessibilityRole="alert" colore="pericolo">Non sono riuscito a salvare. Riprova.</Testo>}
         </Card>
+      </Gruppo>
+      <Bacheca g={io} />
+      <Gruppo>
         <ElencoSponsor g={io} />
         <Link href="/suoni" asChild>
           <CardAzione titolo="Suoni" descrizione={io.canzoneIngresso ? `Ingresso · ${io.canzoneIngresso.nome}` : 'Canzone di ingresso, voci e tasti'} icona="music" />

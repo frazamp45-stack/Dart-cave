@@ -1,0 +1,188 @@
+import { finitaPerResa, type Partita, type Turno } from '@dartcave/core';
+import { mediaTreFreccette } from './partita';
+
+/** Un trofeo vinto. */
+export interface Trofeo {
+  /** La partita della prima volta: quando è stata creata, in secondi. */
+  quando: number;
+  volte: number;
+  /** Punti del turno o della chiusura, freccette del leg, oppure media per dieci. */
+  valore?: number;
+  /** Solo contro i bot: com'è finita la prima volta, in set se si giocava a set. */
+  risultato?: { suoi: number; altri: number; aSet: boolean; punti: number };
+}
+
+/** Per chiave: un traguardo, oppure `b1`…`b20` per il livello di un bot e `b0` per il Gemello. */
+export type Trofei = Record<string, Trofeo>;
+
+/**
+ * I traguardi. Le chiavi non si cambiano, perché restano salvate e viaggiano
+ * fino agli amici: corte, così ci stanno tutte nel profilo sul server.
+ */
+export const TRAGUARDI = [
+  'leg', 'vit', 'p26', 'f40', 'c100', 'tre', 'co40', 'g10', 'dd3',
+  'f60', 'd100', 'p140', 'co70', 'uno', 'd1', 'rim', 'cap', 'v3', 'm40', 'g50', 'dd6',
+  't100', 'co100', 'bull', 'm50', 'l24', 'v5', 'g200', 'dd12',
+  'p180', 'bf', 'l15', 'l9',
+] as const;
+export type Traguardo = (typeof TRAGUARDI)[number];
+
+/** Quelli che si riempiono un po' alla volta, e quanto serve. */
+export const OBIETTIVI: Partial<Record<Traguardo, number>> = { g10: 10, g50: 50, g200: 200, dd3: 3, dd6: 6, dd12: 12, v3: 3, v5: 5 };
+
+/** Il momento con cui si riconosce la partita di un trofeo. */
+export const momento = (p: Pick<Partita, 'creataIl'>) => Math.floor(Date.parse(p.creataIl) / 1000);
+
+const chiaveBot = (id: string) => (id === 'bot-gemello' ? 'b0' : `b${id.slice(4)}`);
+
+/** Il doppio con cui ha chiuso. Inserendo il totale si sa solo se gliene restava uno solo possibile. */
+function doppioFinale(t: Turno): number | undefined {
+  const ultima = t.freccette?.at(-1);
+  return ultima ? ultima.settore : t.rimanentePrima === 2 ? 1 : undefined;
+}
+
+/**
+ * I trofei che escono da queste partite. `ids` sono gli ID della stessa
+ * persona: quello sul telefono e quello dell'account online. I tiri contano
+ * anche contro i bot; vittorie, rimonte e serie solo contro le persone.
+ */
+export function calcolaTrofei(partite: Partita[], ids: readonly string[]): { vinti: Trofei; progressi: Partial<Record<Traguardo, number>> } {
+  const vinti: Trofei = {};
+  const suo = (id?: string) => id !== undefined && ids.includes(id);
+  const doppi = new Set<number>();
+  let giocate = 0;
+  let diFila = 0;
+  let serie = 0;
+
+  const scelte = partite
+    .filter((p) => p.stato === 'finita' && p.giocatori.length > 1 && p.giocatori.some((g) => suo(g.id)))
+    .sort((a, b) => a.creataIl.localeCompare(b.creataIl));
+  for (const p of scelte) {
+    const dai = (chiave: Traguardo | `b${string}`, valore?: number, risultato?: Trofeo['risultato']) => {
+      const gia = vinti[chiave];
+      if (gia) gia.volte++;
+      else vinti[chiave] = { quando: momento(p), volte: 1, ...(valore !== undefined && { valore }), ...(risultato && { risultato }) };
+    };
+    /** Uno che si vince una volta sola. */
+    const raggiungi = (chiave: Traguardo, quanto: number) => { if (quanto >= OBIETTIVI[chiave]! && !vinti[chiave]) dai(chiave); };
+
+    const legs = p.set.flatMap((s) => s.legs);
+    const miei = legs.map((l) => l.turni.filter((t) => suo(t.giocatoreId)));
+    const turni = miei.flat();
+    const bot = p.giocatori.find((g) => g.bot);
+    const resa = finitaPerResa(p);
+    const a501 = p.impostazioni.punteggioIniziale === 501;
+    const media = Math.round(mediaTreFreccette(turni) * 10);
+
+    if (turni.length) giocate++;
+    for (const k of ['g10', 'g50', 'g200'] as const) raggiungi(k, giocate);
+
+    // Serie di turni nella stessa partita. Una chiusura sotto la soglia non la interrompe.
+    for (const [chiave, soglia, quanti] of [['f40', 40, 3], ['f60', 60, 3], ['d100', 100, 2], ['t100', 100, 3]] as const) {
+      let n = 0;
+      for (const t of turni) {
+        if (t.punteggio >= soglia) { if (++n === quanti) { dai(chiave); n = 0; } } else if (!t.chiusura) n = 0;
+      }
+    }
+
+    for (const t of turni) {
+      if (t.bust) continue;
+      const x = t.punteggio;
+      if (x === 26) dai('p26');
+      if (x >= 100) dai('c100', x);
+      if (x >= 140) dai('p140', x);
+      if (x === 180) dai('p180');
+      if (!t.chiusura) continue;
+      dai('leg');
+      if (t.freccetteLanciate === 3) dai('tre');
+      if (x >= 40) dai('co40', x);
+      if (x >= 70) dai('co70', x);
+      if (x >= 100) dai('co100', x);
+      if (x === 170) dai('bf');
+      const doppio = doppioFinale(t);
+      if (doppio === 1) dai('d1');
+      if (doppio === 25) dai('bull', x);
+      if (doppio !== undefined) doppi.add(doppio);
+      for (const k of ['dd3', 'dd6', 'dd12'] as const) raggiungi(k, doppi.size);
+    }
+
+    for (const suoi of miei) {
+      if (!suoi.at(-1)?.chiusura) continue;
+      if (suoi.reduce((n, t) => n + (t.freccetteAlDoppio ?? 0), 0) === 1) dai('uno');
+      const freccette = suoi.reduce((n, t) => n + t.freccetteLanciate, 0);
+      if (a501) for (const [chiave, massimo] of [['l24', 24], ['l15', 15], ['l9', 9]] as const) if (freccette <= massimo) dai(chiave, freccette);
+    }
+    if (a501 && !resa) for (const [chiave, minimo] of [['m40', 400], ['m50', 500]] as const) if (media >= minimo) dai(chiave, media);
+
+    const vinta = suo(p.vincitoreId);
+    if (bot) {
+      if (!vinta || resa) continue;
+      const aSet = p.impostazioni.setPerPartita > 1;
+      const parti = aSet ? p.set : legs;
+      const suoi = parti.filter((x) => suo(x.vincitoreId)).length;
+      const altri = parti.filter((x) => x.vincitoreId !== undefined).length - suoi;
+      dai(chiaveBot(bot.id) as `b${string}`, media, { suoi, altri, aSet, punti: p.impostazioni.punteggioIniziale });
+      continue;
+    }
+    diFila = vinta ? diFila + 1 : 0;
+    serie = Math.max(serie, diFila);
+    for (const k of ['v3', 'v5'] as const) raggiungi(k, diFila);
+    if (!vinta || resa) continue;
+    dai('vit');
+    if (legs.length > 1 && !suo(legs[0].vincitoreId)) dai('rim');
+    if (legs.length > 1 && legs.every((l) => suo(l.vincitoreId))) dai('cap');
+  }
+  return {
+    vinti,
+    progressi: { g10: giocate, g50: giocate, g200: giocate, dd3: doppi.size, dd6: doppi.size, dd12: doppi.size, v3: serie, v5: serie },
+  };
+}
+
+/** Vale la prima volta più vecchia e il conto più alto: le due parti possono contare le stesse partite. */
+export function unisciTrofei(a: Trofei, b: Trofei): Trofei {
+  const tutti = { ...a };
+  for (const [chiave, t] of Object.entries(b)) {
+    const altro = tutti[chiave];
+    tutti[chiave] = altro ? { ...(t.quando < altro.quando ? t : altro), volte: Math.max(t.volte, altro.volte) } : t;
+  }
+  return tutti;
+}
+
+/**
+ * I trofei di una persona: quelli di queste partite e quelli salvati, che
+ * vengono da partite non più qui o da un altro telefono. Se la partita di uno
+ * salvato è qui ma non lo dà più, per un tiro corretto dopo, non vale.
+ */
+export function trofeiDi(partite: Partita[], ids: readonly string[], salvati?: string) {
+  const { vinti, progressi } = calcolaTrofei(partite, ids);
+  const qui = new Set(partite.filter((p) => p.giocatori.some((g) => ids.includes(g.id))).map(momento));
+  const validi = Object.fromEntries(Object.entries(leggiTrofei(salvati)).filter(([k, t]) => !qui.has(t.quando) || vinti[k]?.quando === t.quando));
+  return { vinti: unisciTrofei(vinti, validi), progressi };
+}
+
+const nota = (chiave: string) => /^b(1?\d|20)$/.test(chiave) || (TRAGUARDI as readonly string[]).includes(chiave);
+
+/** In un testo corto, es. `c100.tle2k0.4.121;b3.tle2k0.1.412.3-1.501`. In ordine, così due uguali sono lo stesso testo. */
+export function scriviTrofei(t: Trofei): string {
+  return Object.entries(t).sort(([a], [b]) => (a < b ? -1 : 1)).map(([chiave, { quando, volte, valore, risultato: r }]) =>
+    [chiave, quando.toString(36), volte, ...(valore !== undefined ? [valore] : []), ...(r ? [`${r.suoi}-${r.altri}${r.aSet ? 's' : ''}`, r.punti] : [])].join('.')).join(';');
+}
+
+const FORMA = /^(\w+)\.([0-9a-z]{6})\.(\d{1,4})(?:\.(\d{1,4}))?(?:\.(\d{1,2})-(\d{1,2})(s?)\.(501|301|170))?$/;
+
+/** Può arrivare dal telefono di un altro: i pezzi che non si capiscono si saltano. */
+export function leggiTrofei(testo: unknown): Trofei {
+  const trofei: Trofei = {};
+  if (typeof testo !== 'string' || testo.length > 2000) return trofei;
+  for (const pezzo of testo.split(';')) {
+    const m = FORMA.exec(pezzo);
+    // Il risultato c'è solo nei trofei dei bot, e lì c'è sempre.
+    if (!m || !nota(m[1]) || /^b\d/.test(m[1]) !== (m[5] !== undefined)) continue;
+    trofei[m[1]] = {
+      quando: parseInt(m[2], 36), volte: Number(m[3]) || 1,
+      ...(m[4] !== undefined && { valore: Number(m[4]) }),
+      ...(m[5] !== undefined && { risultato: { suoi: Number(m[5]), altri: Number(m[6]), aSet: m[7] === 's', punti: Number(m[8]) } }),
+    };
+  }
+  return trofei;
+}

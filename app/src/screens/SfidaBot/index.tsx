@@ -1,4 +1,4 @@
-import { Link, router } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { sorteggiaChiInizia } from '@dartcave/core';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -30,10 +30,12 @@ async function leggi() {
 export default function SfidaBotSchermata() {
   const { dati, stato, aggiorna } = useArchivio(leggi);
   useGruppo(aggiorna);
+  // Da una coppa si arriva con il bot già scelto.
+  const iniziali = useLocalSearchParams<{ personaggio?: string; grado?: string }>();
   const [scelto, scegli] = useState('');
   const [altri, mostraAltri] = useState(false);
-  const [personaggio, cambiaPersonaggio] = useState<Personaggio>('turista');
-  const [grado, cambiaGrado] = useState(1);
+  const [personaggio, cambiaPersonaggio] = useState<Personaggio>(TUTTI.find((p) => p === iniziali.personaggio) ?? 'turista');
+  const [grado, cambiaGrado] = useState(['1', '2', '3', '4'].indexOf(iniziali.grado ?? '1') + 1 || 1);
   const formato = useFormato();
   const [errore, segnala] = useState(false);
   const [attesa, attendi] = useState(false);

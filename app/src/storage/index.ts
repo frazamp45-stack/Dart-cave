@@ -1,6 +1,8 @@
 import type { Giocatore, Partita } from '@dartcave/core';
+import { leggiTrofei, scriviTrofei, trofeiDi, unisciTrofei } from '@dartcave/stats';
 import { sorteggiaSponsor, sponsorValidi, type Sponsor } from '../sponsor';
 import { coloreAttuale } from '../ui/tema';
+import { idDi } from '../profilo';
 import { esegui } from './database';
 
 type Riga = { dati: string };
@@ -86,7 +88,8 @@ export async function unisciGiocatori(via: string, resta: string): Promise<void>
       const dati = JSON.stringify(p).split(JSON.stringify(via)).join(JSON.stringify(resta));
       await db.runAsync('UPDATE partite SET dati = ? WHERE id = ?', dati, p.id);
     }
-    const unito: Giocatore = { ...b, canzoneIngresso: b.canzoneIngresso ?? a.canzoneIngresso, voce: { ...a.voce, ...b.voce } };
+    const unito: Giocatore = { ...b, canzoneIngresso: b.canzoneIngresso ?? a.canzoneIngresso, voce: { ...a.voce, ...b.voce },
+      ...(a.trofei && { trofei: scriviTrofei(unisciTrofei(leggiTrofei(a.trofei), leggiTrofei(b.trofei))) }) };
     await db.runAsync(SALVA_GIOCATORE, unito.id, JSON.stringify(unito));
     await db.runAsync('DELETE FROM giocatori WHERE id = ?', via);
   }));
@@ -112,9 +115,17 @@ export async function eliminaPartita(id: string): Promise<void> {
   await esegui((db) => db.runAsync('DELETE FROM partite WHERE id = ?', id));
 }
 
-/** Cancella per sempre tutte le partite del telefono. I giocatori restano. */
+/** Cancella per sempre tutte le partite del telefono. I giocatori restano, con i trofei già vinti. */
 export async function eliminaTutteLePartite(): Promise<void> {
-  await esegui((db) => db.runAsync('DELETE FROM partite'));
+  await esegui((db) => db.withTransactionAsync(async () => {
+    const leggi = async <T>(tabella: string) => (await db.getAllAsync<Riga>(`SELECT dati FROM ${tabella}`)).map((r): T => JSON.parse(r.dati));
+    const partite = await leggi<Partita>('partite');
+    for (const g of await leggi<Giocatore>('giocatori')) {
+      const trofei = scriviTrofei(trofeiDi(partite, idDi(g), g.trofei).vinti);
+      if (trofei && trofei !== g.trofei) await db.runAsync(SALVA_GIOCATORE, g.id, JSON.stringify({ ...g, trofei }));
+    }
+    await db.runAsync('DELETE FROM partite');
+  }));
 }
 
 export async function caricaPartita(id: string): Promise<Partita | undefined> {

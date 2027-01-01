@@ -34,6 +34,16 @@ export const colori = {
 /** Il bersaglio vero: uguale con qualsiasi palette. */
 export const bersaglio = { nero: '#17171A', crema: '#EFE3C6', rosso: '#D3122F', verde: '#0B8A43', bordo: '#0A0A0B' };
 
+/** I trofei, dal più facile al più difficile: bronzo, argento, oro e cristallo. Solo per loro. */
+export const metalli = [
+  { pieno: '#B9733F', ombra: '#84492A', luce: '#E3A878' },
+  { pieno: '#AAB4BF', ombra: '#737E8B', luce: '#E6ECF2' },
+  { pieno: '#E0A526', ombra: '#A26E10', luce: '#FFDF82' },
+  { pieno: '#35BFD0', ombra: '#0B7A88', luce: '#BDF3F8' },
+];
+/** Un trofeo ancora da vincere. */
+export const daVincere = { pieno: '#3F3730', ombra: '#2D2722', luce: '#5A5048' };
+
 /** Un colore per giocatore, nell'ordine di lancio. */
 export const nomiColori: Record<string, string> = {
   '#E0480B': 'Arancio', '#2F6BFF': 'Blu', '#F2B705': 'Oro', '#0B8A94': 'Turchese',
