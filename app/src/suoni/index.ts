@@ -190,6 +190,28 @@ function impostaModo(): void {
 }
 
 /**
+ * `remove()` da solo non basta: il lettore resta nella memoria del telefono, e
+ * dopo una partita ce ne sono così tanti che Android non ne apre più. I nuovi
+ * vanno in errore e la presentazione passa muta. `release()` lo chiude davvero.
+ */
+function chiudi(p: AudioPlayer): void {
+  try {
+    p.pause();
+    p.remove();
+  } catch {
+    // già fermo
+  }
+  // Fuori dall'avviso di fine brano, che arriva dal lettore stesso.
+  setTimeout(() => {
+    try {
+      p.release();
+    } catch {
+      // già chiuso
+    }
+  }, 0);
+}
+
+/**
  * Suona un audio locale. Si ferma da solo dopo `massimoMs` (se dato) e
  * chiama `allaFine` quando il brano finisce o viene fermato dal timer.
  */
@@ -250,14 +272,7 @@ export function ferma(): void {
   fermaWeb = undefined;
   const p = corrente;
   corrente = null;
-  if (p) {
-    try {
-      p.pause();
-      p.remove();
-    } catch {
-      // già fermo
-    }
-  }
+  if (p) chiudi(p);
 }
 
 // ---------------------------------------------------------------------------
@@ -298,7 +313,7 @@ export function preparaSuonoTasto(audio: AudioLocale): SuonoTasto {
     },
     // Il colpo che ha chiuso la partita finisce di suonare.
     libera: () => {
-      setTimeout(() => lettori.forEach((l) => { clearTimeout(l.timer); l.player.remove(); }), TASTO_MS);
+      setTimeout(() => lettori.forEach((l) => { clearTimeout(l.timer); chiudi(l.player); }), TASTO_MS);
     },
   };
 }

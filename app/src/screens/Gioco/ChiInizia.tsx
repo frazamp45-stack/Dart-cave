@@ -4,9 +4,12 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
+import type { DatiBot } from '@dartcave/core';
 import type { Sponsor } from '@/sponsor';
 import { Bottone } from '@/ui/Bottone';
 import { CardAzione } from '@/ui/Card';
+import { nomeBreve } from '@/bot/livelli';
+import { FacciaBot } from '@/ui/FacciaBot';
 import { FondoMaglia, Maglia, vestito } from '@/ui/Maglia';
 import type { DatiMaglia } from '@/ui/maglie';
 import { Cartellone } from '@/ui/Sponsor';
@@ -21,6 +24,8 @@ export interface GiocatoreChiInizia {
   colore: string;
   maglia?: DatiMaglia;
   sponsor?: Sponsor;
+  /** Un bot non ha la maglia: si vede la sua faccia. */
+  bot?: DatiBot;
 }
 
 interface Props {
@@ -127,17 +132,21 @@ export function Bull({ dimensione }: { dimensione: number }) {
   );
 }
 
-/** Il disegno della maglia con i suoi colori veri: qui sopra non ci sono numeri da leggere. */
-function Emblema({ giocatore: { colore, maglia } }: { giocatore: GiocatoreChiInizia }) {
+/** Il disegno della maglia con i suoi colori veri, o la faccia del bot: qui sopra non ci sono numeri da leggere. */
+function Emblema({ giocatore: { colore, maglia, bot }, lato }: { giocatore: GiocatoreChiInizia; lato: number }) {
+  if (bot) return <FacciaBot personaggio={bot.personaggio} grado={bot.grado} dimensione={lato} />;
   return maglia ? <FondoMaglia colore={colore} disegno={maglia.disegno} secondo={secondoPer(colore, maglia.secondo)} /> : null;
 }
+
+/** Del bot basta il personaggio: il nome intero non ci sta. */
+const corto = (g: GiocatoreChiInizia) => (g.bot ? nomeBreve(g.bot.personaggio) : g.nome);
 
 /** Le due facce della moneta, una davanti all'altra. */
 export function MonetaIcona({ giocatori }: { giocatori: GiocatoreChiInizia[] }) {
   return (
     <View style={stili.icona}>
       {giocatori.slice(0, 2).map((g, i) => (
-        <View key={g.id} style={[stili.monetina, { backgroundColor: g.colore }, i ? { right: 0, bottom: 0 } : { left: 0, top: 0 }]}><Emblema giocatore={g} /></View>
+        <View key={g.id} style={[stili.monetina, { backgroundColor: g.colore }, i ? { right: 0, bottom: 0 } : { left: 0, top: 0 }, g.bot && stili.volto]}><Emblema giocatore={g} lato={MONETINA} /></View>
       ))}
     </View>
   );
@@ -148,6 +157,7 @@ function Riga({ giocatore: g, spenta }: { giocatore: GiocatoreChiInizia; spenta?
   const testo = testoSu(g.colore);
   return (
     <View style={[stili.giocatore, { backgroundColor: g.colore }, contorno(g.colore), spenta && { opacity: 0.35 }]}>
+      {g.bot && <View style={stili.maglietta}><FacciaBot personaggio={g.bot.personaggio} grado={g.bot.grado} dimensione={60} /></View>}
       {g.maglia && <View style={stili.maglietta}><Maglia colore={g.colore} disegno={g.maglia.disegno} secondo={g.maglia.secondo} lato={60} /></View>}
       <Testo variante="titolo" accessibilityRole="none" style={{ color: testo }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>
       {!!g.soprannome && <Testo variante="nota" style={{ color: testo }} numberOfLines={1}>{g.soprannome}</Testo>}
@@ -156,6 +166,8 @@ function Riga({ giocatore: g, spenta }: { giocatore: GiocatoreChiInizia; spenta?
 }
 
 const MEZZI_GIRI = 11;
+const MONETA = 220;
+const MONETINA = 30;
 
 /** Moneta con una faccia per giocatore, vestita come la sua maglia: gira, sale, ricade. `deciso`: online il sorteggio lo ha già fatto il server. */
 export function Moneta({ giocatori, deciso, onFine }: { giocatori: [GiocatoreChiInizia, GiocatoreChiInizia]; deciso?: string; onFine: (id: string) => void }) {
@@ -197,11 +209,11 @@ export function Moneta({ giocatori, deciso, onFine }: { giocatori: [GiocatoreChi
   const faccia = (g: GiocatoreChiInizia, op: Animated.AnimatedInterpolation<number>) => {
     const testo = testoSu(g.colore);
     return (
-      <Animated.View style={[stili.faccia, { backgroundColor: g.colore, borderColor: g.maglia ? secondoPer(g.colore, g.maglia.secondo) : '#00000033', opacity: op }]}>
-        <Emblema giocatore={g} />
-        {!g.maglia && <Testo variante="punteggio" style={{ color: testo }}>{g.nome.slice(0, 1).toUpperCase()}</Testo>}
-        <View style={g.maglia && [stili.targa, { backgroundColor: g.colore }]}>
-          <Testo variante="sottotitolo" style={{ color: testo }} numberOfLines={1} adjustsFontSizeToFit>{g.nome}</Testo>
+      <Animated.View style={[stili.faccia, { backgroundColor: g.colore, borderColor: g.maglia ? secondoPer(g.colore, g.maglia.secondo) : '#00000033', opacity: op }, g.bot && stili.volto]}>
+        <Emblema giocatore={g} lato={MONETA} />
+        {!g.maglia && !g.bot && <Testo variante="punteggio" style={{ color: testo }}>{g.nome.slice(0, 1).toUpperCase()}</Testo>}
+        <View style={(g.maglia || g.bot) && [stili.targa, { backgroundColor: g.colore }]}>
+          <Testo variante="sottotitolo" style={{ color: testo }} numberOfLines={1} adjustsFontSizeToFit>{corto(g)}</Testo>
         </View>
       </Animated.View>
     );
@@ -256,14 +268,16 @@ export function Risultato({ giocatore, spiegazione, onAvanti, onRifai }: { gioca
     Animated.timing(entra, { toValue: 1, duration: 450, easing: Easing.back(1.6), useNativeDriver: true }).start();
   }, []);
   const { testo, disegno } = vestito(giocatore);
+  const nome = corto(giocatore);
   return (
     <SafeAreaView style={[stili.schermo, { backgroundColor: giocatore.colore }]}>
       {disegno}
       <View style={[stili.colonna, { justifyContent: 'space-between' }]}>
         <View />
         <Animated.View style={{ alignItems: 'center', gap: spazi.s, opacity: entra, transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>
+          {giocatore.bot && <FacciaBot personaggio={giocatore.bot.personaggio} grado={giocatore.bot.grado} dimensione={200} />}
           <Testo variante="sottotitolo" style={{ color: testo }}>Inizia</Testo>
-          <Testo variante={giocatore.nome.length <= 9 ? 'punteggio' : 'enorme'} style={[stili.risultatoNome, { color: testo }]} numberOfLines={1} adjustsFontSizeToFit>{giocatore.nome}</Testo>
+          <Testo variante={nome.length <= 9 ? 'punteggio' : 'enorme'} style={[stili.risultatoNome, { color: testo }]} numberOfLines={1} adjustsFontSizeToFit>{nome}</Testo>
           {!!giocatore.soprannome && <Testo variante="titolo" accessibilityRole="none" style={{ color: testo }} numberOfLines={1}>“{giocatore.soprannome}”</Testo>}
           <Testo style={{ color: testo }}>{spiegazione}</Testo>
         </Animated.View>
@@ -283,14 +297,16 @@ const stili = StyleSheet.create({
   voci: { gap: spazi.s, flex: 1 },
   centro: { textAlign: 'center' },
   icona: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  monetina: { position: 'absolute', width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: colori.testo, overflow: 'hidden' },
+  monetina: { position: 'absolute', width: MONETINA, height: MONETINA, borderRadius: 15, borderWidth: 1.5, borderColor: colori.testo, overflow: 'hidden' },
   maglietta: { position: 'absolute', left: spazi.m },
   targa: { position: 'absolute', bottom: 22, maxWidth: 150, paddingHorizontal: spazi.m, borderRadius: raggio.card },
   sponsor: { alignItems: 'center', marginBottom: spazi.m },
   bullGrande: { alignItems: 'center', marginVertical: spazi.m },
   giocatore: { height: 76, borderRadius: raggio.bottone, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 84 },
   sorte: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  moneta: { width: 220, height: 220 },
+  moneta: { width: MONETA, height: MONETA },
+  // La faccia del bot è già tonda, con il suo bordo.
+  volto: { borderWidth: 0, paddingHorizontal: 0, backgroundColor: 'transparent' },
   faccia: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 110, borderWidth: 8, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: spazi.l },
   ombra: { width: 160, height: 18, borderRadius: 9, backgroundColor: '#00000066', marginTop: spazi.l },
   risultatoNome: { width: '100%', textAlign: 'center' },

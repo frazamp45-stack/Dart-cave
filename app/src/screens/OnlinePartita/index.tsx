@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
-import { statoPartita, type Freccetta, type Giocatore, type InputTurno, type Partita } from '@dartcave/core';
+import { annullaUltimaFreccetta, annullaUltimoTurno, statoPartita, type Freccetta, type Giocatore, type InputTurno, type Partita } from '@dartcave/core';
 import { turniPartita } from '@dartcave/stats';
 import type { PartitaOnline, Stanza } from '../../../../online/gioco';
 import { client, correggi, invia } from '@/online/client';
@@ -31,6 +31,9 @@ import { useSuonoTasto } from '../Gioco/effetti';
 import { comandoTurno } from '../Online/comando';
 import { AzioneRivincita } from '../Online/SchedaStanza';
 import { ChiIniziaOnline } from './ChiIniziaOnline';
+
+/** A che punto è la partita. Resta uguale se l'altro cambia il suo ultimo tiro: le freccette già segnate non si perdono. */
+const posto = (p: Partita) => [p.set.length, p.set.at(-1)!.legs.length, turniPartita(p).length].join('/');
 
 const tornaAOnline = () => router.dismissTo('/online');
 
@@ -76,9 +79,12 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
   // Con lo schermo spento l'app si ferma: né tiri dell'altro né vibrazione.
   useKeepAwake();
   // Il mio tiro si vede subito, senza aspettare il server. Se l'invio non riesce si torna indietro.
-  const [mia, anticipa] = useState<{ revisione: number; partita: Partita } | null>(null);
+  // Vale dalla revisione in cui ho tirato fino a `fino`: una correzione ne fa due.
+  const [mia, anticipa] = useState<{ revisione: number; fino: number; partita: Partita } | null>(null);
   // Le freccette valgono solo per il turno in cui sono state segnate.
-  const [segnate, segna] = useState<{ revisione: number; freccette: Freccetta[] }>({ revisione: -1, freccette: [] });
+  const [segnate, segna] = useState<{ posto: string; freccette: Freccetta[] }>({ posto: '', freccette: [] });
+  // La revisione in cui ho cominciato a cambiare il mio ultimo tiro. Se l'altro tira intanto, non vale più.
+  const [correzione, correggiDa] = useState<number | null>(null);
   const [finita, concludi] = useState(false);
   const [uscita, chiediUscita] = useState(false);
   // Chi entra quando è già deciso non rivede il sorteggio.
@@ -100,15 +106,20 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
 
   const server = stanza.partita;
   // Dopo la conferma resta la mia copia dello stesso tiro: ha anche le singole freccette.
-  const valida = mia && (mia.revisione === stanza.revisione
-    ? stanza.fase === 'in_corso'
-    : mia.partita.stato === server.stato && turniPartita(mia.partita).length === turniPartita(server).length);
-  const partita = valida ? mia.partita : server;
-  const mie = segnate.revisione === stanza.revisione ? segnate.freccette : [];
-  const inDiretta = useTiriInDiretta(stanza.id, stanza.revisione, mie);
+  const inViaggio = !!mia && stanza.revisione >= mia.revisione && stanza.revisione <= mia.fino && stanza.fase !== 'abbandonata';
+  const valida = mia && (inViaggio
+    || mia.partita.stato === server.stato && turniPartita(mia.partita).length === turniPartita(server).length);
+  // Il mio ultimo tiro si cambia finché l'altro non ha finito il suo. Si guarda quello confermato dal server.
+  const ultimo = turniPartita(server).at(-1);
+  const correggibile = ultimo?.giocatoreId === utente && stanza.fase !== 'abbandonata' && !inViaggio;
+  const corregge = correggibile && correzione === stanza.revisione;
+  const partita = corregge ? annullaUltimoTurno(server) : valida ? mia.partita : server;
+  const mie = segnate.posto === posto(partita) ? segnate.freccette : [];
+  // All'altro arrivano le freccette del turno che il server aspetta, anche l'ultima mentre è in viaggio.
+  const inDiretta = useTiriInDiretta(stanza.id, stanza.revisione, segnate.posto === posto(server) ? segnate.freccette : []);
   const altro = partita.giocatori.find((g) => g.id === statoPartita(partita).giocatoreDiTurnoId && g.id !== utente);
   const sue = altro ? inDiretta : [];
-  const freccette = altro ? sue : valida ? [] : mie;
+  const freccette = altro ? sue : mie;
 
   // Ogni freccetta che arriva suona come i miei tasti.
   const colpo = useSuonoTasto();
@@ -123,30 +134,34 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
   const tavolozza = assegnaColori(profili.map((p) => p.colore), coloriGiocatori, profili.findIndex((p) => p.io));
   const coloreDi = (gid: string) => tavolozza[Math.max(0, partita.giocatori.findIndex((g) => g.id === gid))];
 
+  /** Il turno completo parte da solo. */
   async function gioca(input: InputTurno, nuova: Partita) {
     const { revisione } = stanza;
-    const comando = comandoTurno(stanza, server, input);
-    anticipa({ revisione, partita: nuova });
-    if (await esegui(() => invia(comando))) return;
-    anticipa(null);
-    segna({ revisione, freccette: input.tipo === 'freccette' ? input.freccette : [] });
+    // Una correzione toglie il tiro vecchio e manda subito quello nuovo.
+    const prima = corregge ? annullaUltimoTurno(server) : server;
+    const fino = corregge ? revisione + 1 : revisione;
+    const comando = comandoTurno({ id: stanza.id, revisione: fino }, prima, input);
+    // Se l'invio non riesce le freccette sono ancora lì, pronte da rimandare.
+    segna({ posto: posto(prima), freccette: input.tipo === 'freccette' ? input.freccette : [] });
+    anticipa({ revisione, fino, partita: nuova });
+    correggiDa(null);
+    const inviato = await esegui(async () => {
+      if (corregge) await correggi(stanza.id, revisione);
+      await invia(comando);
+    });
+    if (!inviato) anticipa(null);
   }
-
-  // Il mio ultimo tiro si riprende finché l'altro non ha inviato il suo. Si guarda quello confermato dal server.
-  const ultimo = turniPartita(server).at(-1);
-  const correggibile = ultimo?.giocatoreId === utente && stanza.fase !== 'abbandonata' && !(valida && mia.revisione === stanza.revisione);
 
   // L'altro ha ripreso la sua chiusura: si torna a giocare, e la prossima volta si festeggia di nuovo.
   if (finita && partita.stato === 'in_corso') concludi(false);
   if (server.avvio && !server.avvio.inizia && !assistito) assisti(true);
 
-  async function riprendiTiro() {
-    const { revisione } = stanza;
-    const tirate = (valida ? turniPartita(mia.partita).at(-1) : ultimo)?.freccette ?? [];
-    if (!(await esegui(() => correggi(stanza.id, revisione)))) return;
-    anticipa(null);
-    // Le freccette tornano sul tavolo: si toglie quella sbagliata e si reinvia.
-    segna({ revisione: revisione + 1, freccette: tirate });
+  /** Come Annulla in locale: si toglie l'ultima freccetta, le altre restano. Il server tiene il tiro vecchio finché il nuovo non è completo. */
+  function cambiaTiro() {
+    // La mia copia ha le singole freccette anche quando il server non le salva.
+    const { partita: prima, freccette: rimaste } = annullaUltimaFreccetta(valida ? mia.partita : server);
+    segna({ posto: posto(prima), freccette: rimaste });
+    correggiDa(stanza.revisione);
   }
 
   async function abbandona() {
@@ -156,7 +171,7 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
 
   if (finita && partita.stato !== 'in_corso') return (
     <Schermata azioni={<Fila>
-      {correggibile && <Bottone testo="Correggi tiro" icona="corner-up-left" variante="neutro" affiancato disabled={errore} onPress={() => void riprendiTiro()} />}
+      {correggibile && <Bottone testo="Correggi tiro" icona="corner-up-left" variante="neutro" affiancato disabled={errore} onPress={cambiaTiro} />}
       <Bottone testo="Torna agli amici" icona="users" variante="neutro" affiancato onPress={tornaAOnline} />
     </Fila>}>
       <Intestazione titolo="Fine partita" onIndietro={tornaAOnline} />
@@ -166,7 +181,8 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
     </Schermata>
   );
 
-  const nuova = partita.stato === 'in_corso' && turniPartita(partita).length === 0;
+  // Cambiare il primo tiro di tutti non fa ripartire la presentazione.
+  const nuova = !corregge && partita.stato === 'in_corso' && turniPartita(partita).length === 0;
   const { avvio } = server;
   const mostraAvvio = nuova && !!avvio && (!avvio.inizia || (assistito && !avvioFatto));
   // Online la presentazione c'è sempre: le voci si sentono se sono caricate su questo telefono.
@@ -186,17 +202,20 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
         soprannomeDi={(gid) => profili.find((_, i) => partita.giocatori[i].id === gid)?.soprannome}
         sponsorDi={(gid) => profili.find((_, i) => partita.giocatori[i].id === gid)?.sponsor}
         freccette={freccette}
-        onFreccette={(f) => segna({ revisione: stanza.revisione, freccette: f })}
+        onFreccette={(f) => segna({ posto: posto(partita), freccette: f })}
         onTurno={(input, dopo) => void gioca(input, dopo)}
-        onAnnullaTurno={correggibile ? () => void riprendiTiro() : undefined}
+        onAnnullaTurno={correggibile && !corregge ? cambiaTiro : undefined}
+        onCorreggi={correggibile ? cambiaTiro : undefined}
+        correzione={corregge ? { onLascia: () => correggiDa(null) } : undefined}
         onFinita={() => concludi(true)}
         onEsci={() => chiediUscita(true)}
         mostraIntestazione={!mostraPrematch && !mostraAvvio}
         mioId={utente}
         attesa={altro && sue.length > 0 ? (massima) => <TiriBot chi={altro} colore={suScuro(coloreDi(altro.id))} freccette={sue} rimanente={statoPartita(partita).punteggi.find((p) => p.giocatoreId === altro.id)!.rimanente} massima={massima} /> : undefined}
-        conferma
-        bloccato={errore ? 'Connessione persa. Potrai inviare appena torna la rete' : undefined}
-        nota={avviso || undefined}
+        // Una sfida accettata da un server vecchio non si può correggere: lì serve ancora il tasto Invia.
+        conferma={!server.avvio}
+        bloccato={errore ? 'Connessione persa. Potrai inviare appena torna la rete' : !altro && inViaggio && partita.stato === 'in_corso' ? 'Invio in corso…' : undefined}
+        nota={avviso || (correzione !== null && !corregge ? 'L’altro ha già tirato: resta il punteggio di prima' : undefined)}
       />
       {mostraAvvio && (
         <ChiIniziaOnline
