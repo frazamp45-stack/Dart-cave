@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { elencoGiocatori, elencoPartite } from '@/storage';
+import { ultimaSfida } from '@/online/finite';
 import { useGruppo } from '@/online/useGruppo';
+import { useSessione } from '@/online/useSessione';
 import { ultimaPartitaAperta } from '@/storage/ripresa';
 import { VERSIONE } from '@/versione';
 import { AggiornamentoPronto } from '@/ui/AggiornamentoPronto';
@@ -18,7 +20,7 @@ import { colori, misure, spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
 import { useColoriPartita } from '../Gioco/useColoriPartita';
 import { Bersaglio } from './Bersaglio';
-import { riepilogo } from './riepilogo';
+import { piuRecente, riepilogo } from './riepilogo';
 import { SceltaCartella, useCopie, VoceCopie } from './AvvisoCopie';
 import { SfideOnline } from './SfideOnline';
 
@@ -30,6 +32,10 @@ export default function HomeSchermata() {
   const copie = useCopie(dati && dati !== 'errore' ? dati.quante : undefined);
   const { dati: profili, aggiorna: rileggi } = useArchivio(elencoGiocatori);
   useGruppo(rileggi);
+  const utente = useSessione()?.user.id;
+  // Senza rete resta l'ultima giocata sul telefono.
+  const leggiOnline = useCallback(async () => (utente ? (await ultimaSfida(utente).catch(() => undefined)) ?? null : null), [utente]);
+  const { dati: online } = useArchivio(leggiOnline);
   const richiesta = useRef(0);
   const carica = useCallback(async () => {
     const id = ++richiesta.current;
@@ -94,7 +100,7 @@ export default function HomeSchermata() {
           <VoceCopie stato={copie.stato} />
         </Gruppo>
 
-        {dati && dati !== 'errore' && <UltimaPartita partita={dati.ultima} />}
+        {dati && dati !== 'errore' && <UltimaPartita partita={piuRecente(dati.ultima, online ?? undefined)} />}
       </Schermata>
     </SafeAreaView>
   );
@@ -160,9 +166,9 @@ function UltimaPartita({ partita }: { partita: Dati['ultima'] }) {
   const vincitore = partita.giocatori.find((g) => g.id === partita.vincitoreId);
   return (
     <Gruppo titolo="Ultima partita">
-      <Link href={{ pathname: '/fine-partita', params: { id: partita.id } }} asChild>
+      <Link href={partita.origine === 'online' ? { pathname: '/partita', params: { id: partita.id, origine: 'online' } } : { pathname: '/fine-partita', params: { id: partita.id } }} asChild>
         <CardAzione titolo={partita.giocatori.map((g) => g.nome).join(' · ')} icona="award"
-          descrizione={`${partita.impostazioni.punteggioIniziale} · ${vincitore ? 'Vince ' + vincitore.nome : 'Riepilogo'}`} />
+          descrizione={`${partita.origine === 'online' ? 'Online · ' : ''}${partita.impostazioni.punteggioIniziale} · ${vincitore ? 'Vince ' + vincitore.nome : 'Riepilogo'}`} />
       </Link>
     </Gruppo>
   );

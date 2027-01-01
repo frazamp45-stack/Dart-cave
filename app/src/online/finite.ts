@@ -16,3 +16,11 @@ export async function sfideFinite(utente: string): Promise<Partita[]> {
     dopo = data[data.length - 1].id;
   }
 }
+
+/** La mia ultima sfida conclusa, senza scaricarle tutte. */
+export async function ultimaSfida(utente: string): Promise<Partita | undefined> {
+  const { data, error } = await client!.from('dc_stanze').select('partita').eq('fase', 'finita').not('partita', 'is', null)
+    .or('host.eq.' + utente + ',ospite.eq.' + utente).order('aggiornata', { ascending: false }).limit(1);
+  if (error) throw error;
+  return data[0]?.partita;
+}

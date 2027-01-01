@@ -73,7 +73,8 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 
 - **1.6.10** Trofei e profili degli amici da visitare (vedi sotto).
 - **1.6.11** In Contro un bot resta scelto l'ultimo bot sfidato e, per ognuno, l'ultimo livello (`ultimeSfide`, dalle partite salvate).
-- **1.6.12** Un trofeo appena vinto si annuncia con una tendina che scende dall'alto.
+- **1.6.12** In Home «Ultima partita» conta anche le sfide online (`ultimaSfida`).
+- **1.6.13** Un trofeo appena vinto si annuncia con una tendina che scende dall'alto.
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
