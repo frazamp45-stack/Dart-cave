@@ -20,6 +20,14 @@ export function preparaControBot(g: Giocatore, { id, nome, dati }: Bot, impostaz
   });
 }
 
+/** L'ultimo bot sfidato da un giocatore e, per ogni personaggio, l'ultimo grado. Contano anche le partite non finite. */
+export function ultimeSfide(partite: Partita[], giocatoreId?: string): { personaggio?: string; gradi: Record<string, number> } {
+  const bot = partite.filter((p) => p.giocatori.some((g) => g.id === giocatoreId))
+    .sort((a, b) => a.creataIl.localeCompare(b.creataIl))
+    .flatMap((p) => p.giocatori.flatMap((g) => g.bot ?? []));
+  return { personaggio: bot.at(-1)?.personaggio, gradi: Object.fromEntries(bot.map((b) => [b.personaggio, b.grado])) };
+}
+
 /** Il bot, se adesso tocca a lui. */
 export function botDiTurno(p: Partita): GiocatorePartita | undefined {
   const { giocatoreDiTurnoId } = statoPartita(p);
