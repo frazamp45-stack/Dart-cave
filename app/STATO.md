@@ -16,6 +16,7 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 | Partita | `/gioco` | `src/screens/Gioco` | C3 | Claude |
 | Fine partita | `/fine-partita` | `src/screens/FinePartita` | C4 | Claude |
 | Storico | `/storico` | `src/screens/Storico` | M6 | Amico |
+| Partita già giocata | `/partita` | `src/screens/Storico/Partita.tsx` | M6 | Claude |
 | Statistiche | `/statistiche` | `src/screens/Statistiche` | M7 | Amico |
 | Classifica | `/classifica` | `src/screens/Statistiche/ClassificaGruppo.tsx` | 4.6 | Claude |
 | Numeri di un giocatore | `/statistiche-giocatore` | `src/screens/Statistiche/Giocatore.tsx` | 4.5 | Claude |
@@ -38,12 +39,12 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - Jingle originali (`assets/suoni/`) e vibrazione
 - **M4** Creazione, modifica e cancellazione con conferma, colore e soprannome. Le modifiche conservano ID e audio. Lo storico mantiene i nomi originali.
 - **M5** Selezione dei profili in ordine, 501/301/170, leg e set nei due formati. La scelta iniziale avviene in Gioco dopo il salvataggio.
-- **M6** Storico ordinato per data di creazione, ricerca per nome storico, filtro per stato, ripresa locale e accesso ai riepiloghi.
-- **M7, 4.5, 4.6, 4.7** Statistiche si apre sui numeri di chi usa l'app, con le schede Online, Locale e Bot (`Numeri`): cinque schede di dati, Riepilogo, Punti, Doppi, Sfide, Extra. Si può scegliere un altro giocatore. La Classifica è a parte e solo online: sette voci, settimane in testa, si entra con 5 partite nel periodo (`MINIMO_PARTITE`); toccando un nome si aprono i suoi numeri. Il periodo scelto resta memorizzato (`usePeriodo`).
+- **M6** Storico unico di partite online, locali e contro i bot (`Storico/elenco.ts`), per giorno, con filtri per provenienza e avversario. Le partite in corso stanno in alto. Le sfide online abbandonate non ci sono: il server dà solo quelle concluse.
+- **M7, 4.5, 4.6, 4.7** Statistiche si apre sui numeri di chi usa l'app, con le schede Online, Locale e Bot (`Numeri`): quattro schede di dati, Riepilogo, Sfide, Tiro, Extra. Si può scegliere un altro giocatore. La Classifica è a parte e solo online: sette voci, settimane in testa, si entra con 5 partite nel periodo (`MINIMO_PARTITE`); toccando un nome si aprono i suoi numeri. Il periodo scelto resta memorizzato (`usePeriodo`).
 
 - **Fase 2** Sala privata, duello, riepiloghi e statistiche online. [Configurazione e collaudo](../online/STATO.md).
 - **Statistiche online** Le sfide di tutto il gruppo, lette da `online/gruppo.ts`. I numeri si aprono da Home → Statistiche → Online; la classifica da Home → Classifica e dalla scheda Classifica di Online.
-- **Storico online** Dalla sala si possono consultare le sfide in pagine da dieci. Il ritorno dal riepilogo conserva pagina e filtro.
+- **Storico online** È lo Storico dell'app, aperto sul filtro Online.
 - **Rivincita online** Dopo una vittoria o una sconfitta si può invitare lo stesso amico, gestire un invito già presente o entrare nella sfida attiva.
 
 - **Correzioni dopo la prova del 25 dicembre**: si parte da Singolo/Doppio/Triplo/Bull/25; ANNULLA toglie una freccetta alla volta, anche dal turno appena finito e dalla chiusura finale (tasto in Fine partita); tasto ESCI in partita; cancellazione delle partite in corso da partita, Home e Storico (`eliminaPartita`); niente zeri all'avversario col doppio tocco; freccette al doppio chieste solo quando servono e con le sole risposte possibili; avviso per bust e leg vinto
@@ -66,6 +67,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.6** Le maglie in tutto il prepartita, in locale e online: moneta con una faccia per giocatore (disegno e colori veri), righe di chi inizia, schermata «Inizia» e presentazione, con soprannome e sponsor. Se gli sponsor non ci stanno sotto le statistiche passano su una riga (`Cartellone basso`).
 - **1.6.7** Statistiche e Classifica separate; schede Online, Locale e Bot; il periodo scelto resta memorizzato.
 - **1.6.8** La presentazione non diventa più muta dopo qualche partita: i lettori audio si chiudono davvero (`chiudi` in `suoni/index.ts`). Online il turno parte da solo all'ultima freccetta; mentre tira l'altro si cambia il proprio tiro toccandolo nell'elenco, e il server tiene quello vecchio finché il nuovo non è completo. Invia resta solo nelle sfide accettate da un server prima della 1.6.0, che non sa correggere. Nel sorteggio contro un bot si vede la sua faccia.
+- **1.6.9** Dopo l'analisi critica delle schermate: Storico unico, Classifica che parte dalle vittorie e non è mai vuota a inizio mese, Statistiche con un tasto solo per i filtri, quattro schede e il totale online più locale contro ogni avversario.
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.

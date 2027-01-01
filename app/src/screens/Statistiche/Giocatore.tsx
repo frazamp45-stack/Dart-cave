@@ -6,7 +6,7 @@ import { Intestazione } from '@/ui/Testata';
 import { useArchivio } from '@/ui/useArchivio';
 import { leggiDati } from './dati';
 import { meseCorrente, punteggi, type Periodo } from './filtri';
-import { Numeri } from './Numeri';
+import { Numeri, useVista } from './Numeri';
 
 type Parametri = { giocatore: string; periodo?: Periodo; punteggio?: string };
 
@@ -17,12 +17,12 @@ export default function StatisticheGiocatore() {
   const leggi = useCallback(() => leggiDati('online', utente, true), [utente]);
   const { dati, stato } = useArchivio(leggi);
   const [periodo, scegliPeriodo] = useState<Periodo>(iniziali.periodo ?? meseCorrente());
+  const vista = useVista(punteggi.find((p) => String(p) === iniziali.punteggio));
   return (
     <Schermata>
       <Intestazione titolo={dati && id === dati.io ? 'Le mie statistiche' : dati?.nomi.get(id) ?? 'Statistiche'} sotto="Sfide online" />
       {stato}
-      {dati && <Numeri dati={dati} id={id} origine="online" avversari="persone" periodo={periodo} scegliPeriodo={scegliPeriodo}
-        punteggioIniziale={punteggi.find((p) => String(p) === iniziali.punteggio)} />}
+      {dati && <Numeri dati={dati} id={id} origine="online" avversari="persone" periodo={periodo} scegliPeriodo={scegliPeriodo} vista={vista} />}
     </Schermata>
   );
 }

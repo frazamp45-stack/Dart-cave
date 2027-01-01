@@ -2,7 +2,7 @@ import type { Partita } from '@dartcave/core';
 import { rileggiSfide, sfideGiaLette } from '@/online/gruppo';
 import { elencoGiocatori, elencoPartite } from '@/storage';
 import { nomeInPartita } from '@/profilo';
-import { partecipanti } from './filtri';
+import { conAltriId, partecipanti } from './filtri';
 
 export type Origine = 'online' | 'telefono';
 
@@ -26,4 +26,19 @@ export async function leggiDati(origine: Origine, utente?: string, giaLette = fa
   const { partite, delGruppo } = await (giaLette ? sfideGiaLette : rileggiSfide)(utente);
   // Le più recenti sono davanti: di ognuno vale l'ultimo nome usato.
   return { partite, nomi: partecipanti([], partite), soloMie: !delGruppo, io: utente };
+}
+
+/**
+ * Le sfide di chi usa l'app giocate dall'altra parte, con gli ID di questa:
+ * servono a contare il totale con chi si affronta sia online che sul telefono.
+ * Vale solo per chi ha il profilo collegato a un account.
+ */
+export async function leggiAltrove(origine: Origine, utente?: string): Promise<Partita[]> {
+  if (!utente) return [];
+  const [profili, altre] = await Promise.all([elencoGiocatori(), leggiDati(origine === 'online' ? 'telefono' : 'online', utente, true)]);
+  const coppie = profili.flatMap((g) => {
+    const account = g.mio ? utente : g.amico?.utente;
+    return account ? [[g.id, account] as const] : [];
+  });
+  return conAltriId(altre.partite, new Map(origine === 'online' ? coppie : coppie.map(([locale, account]) => [account, locale])));
 }
