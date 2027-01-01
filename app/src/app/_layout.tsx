@@ -41,6 +41,9 @@ export default function Layout() {
         <Stack.Screen name="statistiche" options={{ title: 'Statistiche' }} />
         <Stack.Screen name="classifica" options={{ title: 'Classifica' }} />
         <Stack.Screen name="statistiche-giocatore" options={{ title: 'Statistiche' }} />
+        <Stack.Screen name="trofei" options={{ title: 'Trofei' }} />
+        <Stack.Screen name="trofeo" options={{ title: 'Trofeo' }} />
+        <Stack.Screen name="giocatore" options={{ title: 'Profilo' }} />
         <Stack.Screen name="copie" options={{ title: 'Copia di sicurezza' }} />
         <Stack.Screen name="aggiornamenti" options={{ title: 'Aggiornamenti' }} />
         <Stack.Screen name="online" options={{ title: 'Online' }} />

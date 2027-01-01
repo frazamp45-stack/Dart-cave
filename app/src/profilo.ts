@@ -14,6 +14,9 @@ export function soprannomeAccanto(nome: string, soprannome?: string): string | u
   return soprannome && soprannome.toLowerCase() !== nome.toLowerCase() ? soprannome : undefined;
 }
 
+/** Gli ID con cui un giocatore compare nelle partite: quello di questo telefono e quello dell'account online. */
+export const idDi = (g: Giocatore) => [g.id, g.mio?.online?.utente, g.amico?.utente].filter((id): id is string => !!id);
+
 export const nomeOnline = (g: Giocatore) => nomeInPartita(g).slice(0, MASSIMO_NOME).trim();
 
 /** Cosa fare del nome online quando si entra con un account. */

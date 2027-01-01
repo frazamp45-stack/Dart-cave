@@ -1,0 +1,104 @@
+import { OBIETTIVI, type Traguardo, type Trofei, type Trofeo } from '@dartcave/stats';
+import { LIVELLI, NOME_GEMELLO, PERSONAGGI, type Personaggio } from '../bot/livelli';
+import type { Icona } from '../ui/Bottone';
+import { decimali } from '../ui/numeri';
+
+/** Da 0 a 3: la forma e il metallo dipendono da questo. */
+export type Difficolta = 0 | 1 | 2 | 3;
+export const DIFFICOLTA = ['Facili', 'Medi', 'Difficili', 'Leggendari'] as const;
+
+export interface SchedaTraguardo {
+  nome: string;
+  /** Cosa bisogna fare. */
+  come: string;
+  difficolta: Difficolta;
+  /** Dentro lo stemma: una scritta corta o un'icona. */
+  segno: string | { icona: Icona };
+  /** Cosa vuol dire `valore`. */
+  unita?: 'punti' | 'freccette' | 'media';
+}
+
+/** Il gruppo non è di professionisti: la maggior parte si vince giocando, pochi sono un sogno. */
+export const TRAGUARDI_APP: Record<Traguardo, SchedaTraguardo> = {
+  leg: { nome: 'Doppio fuori', come: 'Chiudi un leg', difficolta: 0, segno: { icona: 'check' } },
+  vit: { nome: 'Prima vittoria', come: 'Batti una persona, in locale o online', difficolta: 0, segno: { icona: 'thumbs-up' } },
+  p26: { nome: 'Il classico', come: 'Segna 26 in un turno', difficolta: 0, segno: '26' },
+  f40: { nome: 'Mano calda', come: 'Tre turni di fila da 40 o più', difficolta: 0, segno: '40×3' },
+  c100: { nome: 'Tripla cifra', come: 'Un turno da 100 o più', difficolta: 0, segno: '100', unita: 'punti' },
+  tre: { nome: 'All’ultima freccia', come: 'Chiudi un leg con la terza freccetta', difficolta: 0, segno: { icona: 'chevrons-right' } },
+  co40: { nome: 'Chiusura pulita', come: 'Una chiusura da 40 o più', difficolta: 0, segno: '40+', unita: 'punti' },
+  g10: { nome: 'Di casa', come: 'Gioca 10 partite', difficolta: 0, segno: { icona: 'home' } },
+  dd3: { nome: 'Tre porte', come: 'Chiudi su 3 doppi diversi', difficolta: 0, segno: 'D×3' },
+
+  f60: { nome: 'Mano bollente', come: 'Tre turni di fila da 60 o più', difficolta: 1, segno: '60×3' },
+  d100: { nome: 'Doppia cento', come: 'Due turni di fila da 100 o più', difficolta: 1, segno: '100×2' },
+  p140: { nome: 'Pezzo grosso', come: 'Un turno da 140 o più', difficolta: 1, segno: '140', unita: 'punti' },
+  co70: { nome: 'Chiusura seria', come: 'Una chiusura da 70 o più', difficolta: 1, segno: '70+', unita: 'punti' },
+  uno: { nome: 'Buona la prima', come: 'Chiudi un leg con la prima freccetta tirata al doppio', difficolta: 1, segno: { icona: 'crosshair' } },
+  d1: { nome: 'Manicomio', come: 'Chiudi sul doppio 1', difficolta: 1, segno: 'D1' },
+  rim: { nome: 'Rimonta', come: 'Batti una persona dopo aver perso il primo leg', difficolta: 1, segno: { icona: 'trending-up' } },
+  cap: { nome: 'Cappotto', come: 'Batti una persona senza lasciarle un leg, con almeno due leg da vincere', difficolta: 1, segno: { icona: 'umbrella' } },
+  v3: { nome: 'Tripletta', come: 'Vinci 3 partite di fila contro persone', difficolta: 1, segno: { icona: 'zap' } },
+  m40: { nome: 'Media 40', come: 'Finisci una partita da 501 con media 40 o più', difficolta: 1, segno: 'Ø40', unita: 'media' },
+  g50: { nome: 'Abbonato', come: 'Gioca 50 partite', difficolta: 1, segno: { icona: 'calendar' } },
+  dd6: { nome: 'Sei porte', come: 'Chiudi su 6 doppi diversi', difficolta: 1, segno: 'D×6' },
+
+  t100: { nome: 'Tris da cento', come: 'Tre turni di fila da 100 o più', difficolta: 2, segno: '100×3' },
+  co100: { nome: 'Chiusura a tre cifre', come: 'Una chiusura da 100 o più', difficolta: 2, segno: '100+', unita: 'punti' },
+  bull: { nome: 'Al centro', come: 'Chiudi un leg sul bull', difficolta: 2, segno: { icona: 'target' }, unita: 'punti' },
+  m50: { nome: 'Media 50', come: 'Finisci una partita da 501 con media 50 o più', difficolta: 2, segno: 'Ø50', unita: 'media' },
+  l24: { nome: 'Leg veloce', come: 'Vinci un leg da 501 in 24 freccette o meno', difficolta: 2, segno: '≤24', unita: 'freccette' },
+  v5: { nome: 'Imbattibile', come: 'Vinci 5 partite di fila contro persone', difficolta: 2, segno: { icona: 'shield' } },
+  g200: { nome: 'Padrone della Cave', come: 'Gioca 200 partite', difficolta: 2, segno: { icona: 'key' } },
+  dd12: { nome: 'Passepartout', come: 'Chiudi su 12 doppi diversi', difficolta: 2, segno: 'D×12' },
+
+  p180: { nome: 'Centottanta', come: 'Tre triplo 20 nello stesso turno', difficolta: 3, segno: '180' },
+  bf: { nome: 'Big Fish', come: 'Chiudi 170, la chiusura più alta che c’è', difficolta: 3, segno: '170' },
+  l15: { nome: 'Da professionista', come: 'Vinci un leg da 501 in 15 freccette o meno', difficolta: 3, segno: '≤15', unita: 'freccette' },
+  l9: { nome: 'Nove freccette', come: 'Vinci un leg da 501 in 9 freccette', difficolta: 3, segno: '9' },
+};
+
+export const CHIAVI_TRAGUARDI = Object.keys(TRAGUARDI_APP) as Traguardo[];
+export const diDifficolta = (d: Difficolta) => CHIAVI_TRAGUARDI.filter((k) => TRAGUARDI_APP[k].difficolta === d);
+
+/** Una coppa per personaggio: si riempie di un pezzo a ogni suo livello battuto. Il Gemello ne ha uno solo. */
+export const COPPE = [...Object.keys(PERSONAGGI), 'gemello'] as Personaggio[];
+/** I pezzi di una coppa, dal più facile. */
+export const pezziDi = (personaggio: string) => (personaggio === 'gemello'
+  ? [{ chiave: 'b0', nome: NOME_GEMELLO, grado: 4, livello: undefined, media: undefined }]
+  : LIVELLI.filter((l) => l.dati.personaggio === personaggio).map((l) => ({ chiave: `b${l.livello}`, nome: l.nome, grado: l.dati.grado, livello: l.livello, media: l.media })));
+
+/** Tutto quello che si può vincere. */
+export const QUANTI = LIVELLI.length + 1 + CHIAVI_TRAGUARDI.length;
+export const livelliBattuti = (t: Trofei) => LIVELLI.filter((l) => t[`b${l.livello}`]).length;
+
+/** La coppa o il traguardo di una chiave, per il titolo e per la pagina da aprire. */
+export function paginaDi(chiave: string): { id: string; nome: string } {
+  const coppa = COPPE.find((c) => pezziDi(c).some((p) => p.chiave === chiave));
+  return coppa ? { id: coppa, nome: pezziDi(coppa).find((p) => p.chiave === chiave)!.nome } : { id: chiave, nome: TRAGUARDI_APP[chiave as Traguardo].nome };
+}
+
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+export function giorno(t: Trofeo): string {
+  const d = new Date(t.quando * 1000);
+  return `${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+const volte = (n: number) => (n > 1 ? `${n} volte` : '');
+
+/** Com'è andata la prima volta, in una riga. */
+export function dettaglio(chiave: string, t: Trofeo): string {
+  const r = t.risultato;
+  if (r) {
+    return [`${r.suoi}-${r.altri}${r.aSet ? ' set' : ''} a ${r.punti}`, t.valore !== undefined && `media ${decimali(t.valore / 10)}`, t.volte > 1 && `battuto ${t.volte} volte`].filter(Boolean).join(' · ');
+  }
+  const unita = TRAGUARDI_APP[chiave as Traguardo]?.unita;
+  const fatto = t.valore === undefined || !unita ? '' : unita === 'media' ? `media ${decimali(t.valore / 10)}` : `${t.valore} ${unita}`;
+  return [fatto, volte(t.volte)].filter(Boolean).join(' · ');
+}
+
+/** «4 su 10», per quelli che si riempiono un po' alla volta. */
+export function aChePunto(chiave: Traguardo, progressi: Partial<Record<Traguardo, number>>): string | undefined {
+  const serve = OBIETTIVI[chiave];
+  return serve ? `${Math.min(progressi[chiave] ?? 0, serve)} su ${serve}` : undefined;
+}

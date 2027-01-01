@@ -90,6 +90,12 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 - Gli sponsor (`Toppa`, `MagliaSponsor`, `Cartellone` in `ui/Sponsor.tsx`) sono inventati e hanno colori loro. Stanno solo sulla maglia grande e nel prematch: sulle schede della partita coprirebbero i punti.
 - Dove il giocatore del telefono compare con altri è sempre il primo e ha l'etichetta «Tu» (`Tu`).
 
+## Trofei
+
+- Coppe dei bot (`Coppa`): una per personaggio, l'oro sale di un pezzo a ogni livello battuto. Il Gemello ha un pezzo solo.
+- Traguardi (`Stemma`): la forma e il metallo dicono la difficoltà. Coccarda di bronzo, medaglia d'argento, scudo d'oro, stella di cristallo. Colori in `metalli`, solo per i trofei.
+- Uno da vincere ha la stessa forma in grigio caldo (`daVincere`), mai nascosto. Nome, icona e testo stanno in `app/src/trofei/catalogo.ts`.
+
 ## Statistiche
 
 - Statistiche e Classifica sono due schermate diverse (scelta di Fra). **Statistiche** si apre sui propri numeri, con le schede Online, Locale e Bot tutte uguali: sotto il giocatore, poi periodo e punteggio (`Tendina`), poi i dati.

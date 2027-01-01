@@ -26,6 +26,8 @@ export interface Giocatore {
   maglia?: { disegno: string; secondo: string };
   /** Gli sponsor inventati, sorteggiati una volta sola. Sono le chiavi di `app/src/sponsor.ts`. */
   sponsor?: { marchio: string; principale: string; altri: string[] };
+  /** I trofei già vinti, in un testo corto (`scriviTrofei` in stats): restano anche se le partite non sono più qui. */
+  trofei?: string;
   /** Soprannome mostrato nel prematch, es. "The Queen of the Cave". */
   soprannome?: string;
   /**

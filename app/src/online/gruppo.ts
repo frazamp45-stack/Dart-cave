@@ -24,16 +24,21 @@ export async function sfideDelGruppo(utente: string): Promise<{ partite: Partita
 }
 
 type Gruppo = Awaited<ReturnType<typeof sfideDelGruppo>>;
-let ultime: { utente: string; lette: Promise<Gruppo> } | undefined;
+let ultime: { utente: string; quando: number; lette: Promise<Gruppo> } | undefined;
 
 /** Come sopra, ma passando dalla classifica ai numeri di uno non riscarica tutto. */
 export function sfideGiaLette(utente: string): Promise<Gruppo> {
   return ultime?.utente === utente ? ultime.lette : rileggiSfide(utente);
 }
 
+/** Per chi guarda spesso ma non ha fretta: riscarica solo se è passato un po' di tempo. */
+export function sfideRecenti(utente: string, entroMs = 5 * 60_000): Promise<Gruppo> {
+  return ultime?.utente === utente && Date.now() - ultime.quando < entroMs ? ultime.lette : rileggiSfide(utente);
+}
+
 export function rileggiSfide(utente: string): Promise<Gruppo> {
   const lette = sfideDelGruppo(utente);
-  ultime = { utente, lette };
+  ultime = { utente, quando: Date.now(), lette };
   // Dopo un errore si riparte da capo.
   lette.catch(() => { if (ultime?.lette === lette) ultime = undefined; });
   return lette;

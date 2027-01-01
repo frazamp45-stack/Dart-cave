@@ -10,6 +10,8 @@ L'app Expo (SDK 58, Expo Router, TypeScript) che si installa su Android, iPhone 
 | Home | `/` | `src/screens/Home` | M3 | Amico |
 | Copia di sicurezza | `/copie` | `src/screens/Copie` | 4.8 | Claude |
 | Profilo | `/profilo` | `src/screens/Profilo` | M4, 4.1 | Claude |
+| Trofei, uno solo | `/trofei`, `/trofeo` | `src/screens/Trofei` | – | Claude |
+| Profilo di un altro | `/giocatore` | `src/screens/Profilo/Giocatore.tsx` | – | Claude |
 | Sfida locale | `/sfida-locale` | `src/screens/SfidaLocale` | 2.8 | Claude |
 | Contro uno sfidante | `/nuova-partita` | `src/screens/NuovaPartita` | M5 | Amico |
 | Contro un bot | `/sfida-bot` | `src/screens/SfidaBot` | 2.8 | Claude |
@@ -66,6 +68,8 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.6** Le maglie in tutto il prepartita, in locale e online: moneta con una faccia per giocatore (disegno e colori veri), righe di chi inizia, schermata «Inizia» e presentazione, con soprannome e sponsor. Se gli sponsor non ci stanno sotto le statistiche passano su una riga (`Cartellone basso`).
 - **1.6.7** Statistiche e Classifica separate; schede Online, Locale e Bot; il periodo scelto resta memorizzato.
 
+- **1.6.8** Trofei e profili degli amici da visitare (vedi sotto).
+
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
 - Verifiche su iOS e Android della fase locale M1–M7
@@ -119,6 +123,13 @@ Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate 
 - Le persone del gruppo diventano giocatori da sole (`amico` nel giocatore). Con lo stesso nome o soprannome si collegano a chi c'era già, che tiene id, partite e audio; con un nome simile si chiede «È la stessa persona?»; altrimenti da Modifica giocatore, «È un amico con l'account» (`unisciGiocatori`, che rifiuta se i due si sono sfidati). Un amico non si modifica qui. Chi non ha l'account resta solo sul telefono.
 - [Parte del server](../online/STATO.md).
 - Provato nel browser. Da provare sui telefoni e con due account veri.
+
+## Trofei (Claude)
+
+- Le regole sono in `stats/src/trofei.ts` e si ricalcolano dalle partite finite, del telefono e online: valgono anche per quelle già giocate. I tiri contano anche contro i bot, le vittorie solo contro persone. Una resa non batte un bot.
+- Nomi, difficoltà e icone in `src/trofei/catalogo.ts`. Le chiavi non si cambiano: sono salvate.
+- `trofei` nel giocatore è un testo corto con quelli già vinti. Serve a tenerli dopo «Azzera statistiche» e a mandarli agli amici nel campo `dati` del profilo online, con lo stesso passaggio sul server della 1.6.2. `raccogliTrofei` in `online/nome.ts` somma telefono, sfide online e server. Se un tiro corretto toglie un trofeo, sparisce anche da lì.
+- A fine partita, in locale e online, `NuoviTrofei` mostra quelli vinti per la prima volta.
 
 ## Partite contro i bot (Claude)
 

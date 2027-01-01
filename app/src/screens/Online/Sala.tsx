@@ -1,7 +1,7 @@
 import type { Giocatore } from '@dartcave/core';
 import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
 import { client, operazione, type Amico } from '@/online/client';
 import { fermaPresenze, presentaMio, seguiPresenze, usePresenze } from '@/online/presenza';
 import { riprendiProfilo, tieniNomeOnline, usaNomeDelProfilo } from '@/online/nome';
@@ -198,12 +198,14 @@ function ListaAmici({ utente, amici, occupato, esegui, vaiAlProfilo }: Comune & 
         <Card key={a.id}>
           <View style={stili.amico}>
             <View style={[stili.pallino, { backgroundColor: online ? colori.verde : colori.linea }]} />
-            <View style={{ flex: 1 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Apri il profilo di ${a.nome}`} style={({ pressed }) => [{ flex: 1 }, pressed && { opacity: 0.7 }]}
+              onPress={() => router.push({ pathname: '/giocatore', params: { id } })}>
               <Testo variante="sottotitolo">{a.nome}</Testo>
               {!!soprannomeAccanto(a.nome, soprannome) && <Testo variante="nota" colore="testoTenue">{soprannome}</Testo>}
               <Testo variante="nota" colore={online ? 'verde' : 'testoTenue'}>{online ? 'Online ora' : 'Non collegato'}</Testo>
               <Testo variante="nota" colore={stato.allarme ? 'pericolo' : 'testoTenue'}>{stato.testo}</Testo>
-            </View>
+              <Testo variante="etichetta" colore="secondarioVivo">Profilo e trofei</Testo>
+            </Pressable>
             {sfidato !== id && <Bottone testo="Sfida" accessibilityLabel={`Sfida ${a.nome}`} icona="target" disabled={occupato} onPress={() => scegli(id)} />}
           </View>
           {sfidato === id && <>

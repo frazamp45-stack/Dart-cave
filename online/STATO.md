@@ -25,6 +25,7 @@ Responsabile · Amico di Fra
 
 - **Profili condivisi** (1.6.2): `dc_profili.dati` tiene nome vero, soprannome, colori, maglia e sponsor. Li scrive solo il proprietario con `dc_aspetto`; `dc_persone` dà quelli del gruppo (amici e amici degli amici), senza e-mail né codici. `sincronizza` in `app/src/online/nome.ts` li allinea all'apertura di Home, Profilo, Online e scelta dei giocatori. Senza queste funzioni usa `dc_contatti` e gli ultimi aspetti visti dalle presenze.
 
+- **Trofei** (1.6.8): passano da `dc_profili.dati`, campo `trofei`, e dalle presenze. Niente di nuovo sul server oltre al passaggio della 1.6.2: senza, si vedono solo dopo essere stati in Online insieme.
 - Nessun conto alla rovescia e nessuna chiusura automatica: una sfida resta aperta finché non si gioca o si abbandona. È una scelta di Fra.
 
 ## Collegare una nuova copia

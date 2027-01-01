@@ -113,6 +113,16 @@ it('azzera le partite e conserva i giocatori', async () => {
   expect(await s.elencoGiocatori()).toEqual([fra]);
 });
 
+it('azzerando le partite restano i trofei già vinti', async () => {
+  const s = await import('./index');
+  await s.salvaGiocatore(fra);
+  const turno = { giocatoreId: fra.id, punteggio: 180, rimanentePrima: 501, bust: false, freccetteLanciate: 3, chiusura: false } as const;
+  await s.salvaPartita({ ...partita, stato: 'finita', giocatori: [{ id: fra.id, nome: fra.nome }, { id: 'altro', nome: 'Altro' }], set: [{ legs: [{ iniziaGiocatoreId: fra.id, turni: [turno] }] }] });
+  await s.eliminaTutteLePartite();
+  expect(await s.elencoPartite()).toEqual([]);
+  expect((await s.elencoGiocatori())[0].trofei).toContain('p180.');
+});
+
 it('recupera da una copia senza toccare quello che c\'è già', async () => {
   const s = await import('./index');
   const adesso = { ...partita, stato: 'abbandonata' } as const;
