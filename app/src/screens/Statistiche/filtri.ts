@@ -61,3 +61,10 @@ export function partecipanti(profili: GiocatorePartita[], partite: Partita[]) {
   }
   return nomi;
 }
+
+/** Le partite in cui tutti hanno un ID corrispondente, riscritte con quello. */
+export function conAltriId(partite: Partita[], id: Map<string, string>): Partita[] {
+  return partite.filter((p) => p.giocatori.every((g) => id.has(g.id))).map((p) => ({
+    ...p, giocatori: p.giocatori.map((g) => ({ ...g, id: id.get(g.id)! })), vincitoreId: p.vincitoreId && id.get(p.vincitoreId),
+  }));
+}

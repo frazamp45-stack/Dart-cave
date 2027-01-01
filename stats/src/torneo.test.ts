@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { creaPartita, registraTurno, type Freccetta, type InputTurno, type Partita } from '@dartcave/core';
+import { creaPartita, registraTurno, terminaPerResa, type Freccetta, type InputTurno, type Partita } from '@dartcave/core';
 import { statisticheSimpatiche, statisticheTorneo, TIRI_MINIMI_DOPPIO } from './torneo';
 
 const tot = (punteggio: number, extra: object = {}): InputTurno => ({ tipo: 'totale', punteggio, ...extra });
@@ -47,6 +47,12 @@ describe('statistiche da torneo', () => {
     expect(s.legDa9Freccette).toBe(1);
     expect(s.piu180InPartita).toMatchObject({ valore: 2, partitaId: perfetto.id });
     expect(s.mediaMigliorePartita).toMatchObject({ valore: 170 });
+  });
+
+  it('una partita finita per resa non fa record di media', () => {
+    const aperta = gioca([tot(180)], { punti: 501 });
+    const resa = terminaPerResa(aperta, 'io');
+    expect(statisticheTorneo([resa], 'io').mediaMigliorePartita).toBeUndefined();
   });
 
   it('senza partite non inventa record', () => {

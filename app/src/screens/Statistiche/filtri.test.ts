@@ -1,6 +1,6 @@
 import { creaPartita } from '@dartcave/core';
 import { expect, it } from 'vitest';
-import { daRicordare, filtroDi, nomePeriodo, partecipanti, periodi, ricordato } from './filtri';
+import { conAltriId, daRicordare, filtroDi, nomePeriodo, partecipanti, periodi, ricordato } from './filtri';
 
 const p = creaPartita({ id: 'p', giocatori: [{ id: '1', nome: 'F' }, { id: '2', nome: 'Alex' }],
   impostazioni: { punteggioIniziale: 170, legPerSet: 1, setPerPartita: 1, formatoScelto: 'primoA' } });
@@ -31,4 +31,11 @@ it('ricorda il periodo scelto, e il mese in corso segue il calendario', () => {
   const dopo = (periodo: string) => ricordato(daRicordare(periodo, dicembre), gennaio);
   expect(['sempre', '2026-10', '2025', '2026-12', '2026'].map(dopo)).toEqual(['sempre', '2026-10', '2025', '2027-01', '2027']);
   expect([null, '', '2026-13', 'boh'].map((t) => ricordato(t, gennaio))).toEqual([undefined, undefined, undefined, undefined]);
+});
+
+it('riscrive le partite con gli ID dell’altra parte, solo se ci sono tutti', () => {
+  const finita = { ...p, stato: 'finita' as const, vincitoreId: '2' };
+  const [q] = conAltriId([finita], new Map([['1', 'A'], ['2', 'B']]));
+  expect([q.giocatori.map((g) => g.id), q.vincitoreId]).toEqual([['A', 'B'], 'B']);
+  expect(conAltriId([finita], new Map([['1', 'A']]))).toEqual([]);
 });
