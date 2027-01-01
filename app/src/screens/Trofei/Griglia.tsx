@@ -1,4 +1,4 @@
-import type { Traguardo } from '@dartcave/stats';
+import { conGemma, type Traguardo } from '@dartcave/stats';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { aChePunto, COPPE, pezziDi, TRAGUARDI_APP } from '@/trofei/catalogo';
@@ -38,9 +38,9 @@ export function Stemmi({ chiavi, vinti, progressi }: { chiavi: Traguardo[]; vint
       {chiavi.map((k) => {
         const t = vinti[k];
         return (
-          <Casella key={k} id={k} nome={TRAGUARDI_APP[k].nome} acceso={!!t}
+          <Casella key={k} id={k} nome={TRAGUARDI_APP[k].nome} acceso={!!t} detto={conGemma(t) ? 'con la gemma' : undefined}
             sotto={t ? (t.volte > 1 ? `${t.volte} volte` : undefined) : progressi && aChePunto(k, progressi)}>
-            <Stemma chiave={k} vinto={!!t} lato={72} />
+            <Stemma chiave={k} vinto={!!t} conGemma={conGemma(t)} lato={72} />
           </Casella>
         );
       })}
@@ -49,9 +49,9 @@ export function Stemmi({ chiavi, vinti, progressi }: { chiavi: Traguardo[]; vint
   );
 }
 
-function Casella({ id, nome, sotto, acceso, children }: { id: string; nome: string; sotto?: string; acceso: boolean; children: React.ReactNode }) {
+function Casella({ id, nome, sotto, acceso, detto, children }: { id: string; nome: string; sotto?: string; acceso: boolean; detto?: string; children: React.ReactNode }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={[nome, acceso ? sotto ?? 'vinto' : sotto ?? 'da vincere'].join(', ')} onPress={() => apriTrofeo(id)}
+    <Pressable accessibilityRole="button" accessibilityLabel={[nome, acceso ? sotto ?? 'vinto' : sotto ?? 'da vincere', detto].filter(Boolean).join(', ')} onPress={() => apriTrofeo(id)}
       style={({ pressed }) => [s.casella, pressed && s.premuta]}>
       {children}
       <Testo variante="etichetta" colore={acceso ? 'testo' : 'testoTenue'} numberOfLines={2} maxFontSizeMultiplier={1.15} style={s.testo}>{nome}</Testo>

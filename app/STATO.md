@@ -76,6 +76,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.11** In Contro un bot resta scelto l'ultimo bot sfidato e, per ognuno, l'ultimo livello (`ultimeSfide`, dalle partite salvate).
 - **1.6.12** In Home «Ultima partita» conta anche le sfide online (`ultimaSfida`).
 - **1.6.13** Un trofeo appena vinto si annuncia con una tendina che scende dall'alto.
+- **1.6.14** Un punteggio scritto male non lascia trofei: se ne può togliere la partita anche dopo. Una gemma sui traguardi fatti contro una persona, e contro chi.
 - **1.6.15** Allenamento: otto minigiochi e quattro routine, con record e trofei (vedi sotto).
 
 ## 📋 Da fare
@@ -137,6 +138,8 @@ Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate 
 - Le regole sono in `stats/src/trofei.ts` e si ricalcolano dalle partite finite, del telefono e online: valgono anche per quelle già giocate. I tiri contano anche contro i bot, le vittorie solo contro persone. Una resa non batte un bot.
 - Nomi, difficoltà e icone in `src/trofei/catalogo.ts`. Le chiavi non si cambiano: sono salvate.
 - `trofei` nel giocatore è un testo corto con quelli già vinti. Serve a tenerli dopo «Azzera statistiche» e a mandarli agli amici nel campo `dati` del profilo online, con lo stesso passaggio sul server della 1.6.2. `raccogliTrofei` in `online/nome.ts` somma telefono, sfide online e server. Se un tiro corretto toglie un trofeo, sparisce anche da lì.
+- `contro` dice contro chi è riuscito un traguardo, per nome, perché gli id cambiano da un telefono all'altro. Contro una persona lo `Stemma` ha la gemma. Non c'è nelle coppe dei bot né nei traguardi che si riempiono un po' alla volta (`OBIETTIVI`). Nel testo è un pezzo per avversario, `=Michele.1k`, e resta fuori se lo spazio sul server non basta.
+- Errore visto a partita chiusa: «Punteggio scritto male?» nella partita o nella pagina del proprio trofeo (`TogliTrofei`). Quella partita non conta più per i trofei di quella persona; storico e statistiche restano, e dalla partita si può rimettere. Nel testo dei trofei resta un segno `x` (`segnaPartita`), così un altro telefono non li riporta. Vale anche per una partita riaperta e poi cancellata. Dei trofei di un amico con account si tolgono solo quelli di partite giocate su questo telefono.
 - Finita la partita, dopo la festa di chi vince, `annunciaTrofei` (`trofei/annunci.ts`) mette in coda gli avvisi e `AvvisoTrofeo`, che sta nel layout, li fa scendere uno alla volta. Online solo i propri.
 - A fine partita, in locale e online, `NuoviTrofei` mostra quelli vinti per la prima volta.
 

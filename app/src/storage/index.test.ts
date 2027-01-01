@@ -123,6 +123,16 @@ it('azzerando le partite restano i trofei già vinti', async () => {
   expect((await s.elencoGiocatori())[0].trofei).toContain('p180.');
 });
 
+it('cancellando una partita riaperta spariscono i trofei che aveva già dato', async () => {
+  const s = await import('./index');
+  const quando = Math.floor(Date.parse(partita.creataIl) / 1000).toString(36);
+  await s.salvaGiocatore({ ...fra, trofei: `leg.tle2k0.1;p180.${quando}.1` });
+  await s.salvaPartita({ ...partita, giocatori: [{ id: fra.id, nome: fra.nome }, { id: 'altro', nome: 'Altro' }] });
+  await s.eliminaPartita(partita.id);
+  expect(await s.caricaPartita(partita.id)).toBeUndefined();
+  expect((await s.elencoGiocatori())[0].trofei).toBe(`leg.tle2k0.1;x${quando}.${quando}.1`);
+});
+
 it('recupera da una copia senza toccare quello che c\'è già', async () => {
   const s = await import('./index');
   const adesso = { ...partita, stato: 'abbandonata' } as const;

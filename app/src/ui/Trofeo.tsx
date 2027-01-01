@@ -6,7 +6,7 @@ import { pezziDi, TRAGUARDI_APP } from '@/trofei/catalogo';
 import type { Traguardo } from '@dartcave/stats';
 import { FacciaBot } from './FacciaBot';
 import { Testo } from './Testo';
-import { caratteri, colori, daVincere, metalli } from './tema';
+import { caratteri, colori, daVincere, gemma, metalli } from './tema';
 
 const CONCA = 'M26 12 H94 V40 Q94 78 60 84 Q26 78 26 40 Z';
 const MANICI = 'M27 22 H12 Q10 52 34 60 M93 22 H108 Q110 52 86 60';
@@ -53,8 +53,8 @@ const raggi = (punte: number, fuori: number, dentro: number) => Array.from({ len
 const COCCARDA = raggi(16, 38, 33);
 const STELLA = raggi(8, 43, 34);
 
-/** Lo stemma di un traguardo: coccarda, medaglia, scudo o stella, sempre più difficile. */
-export function Stemma({ chiave, vinto, lato }: { chiave: Traguardo; vinto: boolean; lato: number }) {
+/** Lo stemma di un traguardo: coccarda, medaglia, scudo o stella, sempre più difficile. La gemma dice che è riuscito contro una persona. */
+export function Stemma({ chiave, vinto, conGemma, lato }: { chiave: Traguardo; vinto: boolean; conGemma?: boolean; lato: number }) {
   const { difficolta, segno } = TRAGUARDI_APP[chiave];
   const c = vinto ? metalli[difficolta] : daVincere;
   const nastro = vinto ? colori.primario : daVincere.ombra;
@@ -83,6 +83,7 @@ export function Stemma({ chiave, vinto, lato }: { chiave: Traguardo; vinto: bool
           <Path d={STELLA} fill={c.ombra} /><Circle cx={50} cy={44} r={32} fill={c.pieno} /><Circle cx={50} cy={44} r={28} fill="none" stroke={c.luce} strokeWidth={2} />
         </G>}
         {difficolta !== 2 && <Path d={difficolta === 1 ? 'M26 48 Q32 32 47 29' : 'M28 38 Q33 24 46 21'} fill="none" stroke={c.luce} strokeWidth={3} strokeLinecap="round" opacity={0.8} />}
+        {conGemma && <G transform={difficolta === 1 ? 'translate(50 86) scale(0.8)' : 'translate(50 83)'}><DisegnoGemma /></G>}
       </Svg>
       <View style={[s.centro, { top: 0, height: centro * 2 }]}>
         {typeof segno === 'string'
@@ -91,6 +92,24 @@ export function Stemma({ chiave, vinto, lato }: { chiave: Traguardo; vinto: bool
       </View>
     </View>
   );
+}
+
+/** Un rubino tagliato, largo 30 e con il centro in 0,0. */
+function DisegnoGemma() {
+  return (
+    <>
+      <Path d="M-9 -12 H9 L17 -3 L0 15 L-17 -3 Z" fill={colori.sfondo} stroke={colori.sfondo} strokeWidth={4} strokeLinejoin="round" />
+      <Path d="M-9 -12 H9 L17 -3 L0 15 L-17 -3 Z" fill={gemma.pieno} />
+      <Path d="M-9 -12 L-17 -3 L0 15 L-7 -3 Z" fill={gemma.ombra} />
+      <Path d="M-9 -12 H9 L7 -3 H-7 Z" fill={gemma.luce} />
+      <Path d="M9 -12 L17 -3 H7 Z" fill={gemma.ombra} opacity={0.6} />
+    </>
+  );
+}
+
+/** La gemma da sola, accanto a una scritta. */
+export function Gemma({ lato }: { lato: number }) {
+  return <View accessible={false}><Svg width={lato} height={lato} viewBox="-20 -20 40 40"><DisegnoGemma /></Svg></View>;
 }
 
 /** Una scritta lunga si fa più piccola, per stare nello stemma. */
