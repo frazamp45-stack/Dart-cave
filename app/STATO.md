@@ -71,7 +71,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.8** La presentazione non diventa più muta dopo qualche partita: i lettori audio si chiudono davvero (`chiudi` in `suoni/index.ts`). Online il turno parte da solo all'ultima freccetta; mentre tira l'altro si cambia il proprio tiro toccandolo nell'elenco, e il server tiene quello vecchio finché il nuovo non è completo. Invia resta solo nelle sfide accettate da un server prima della 1.6.0, che non sa correggere. Nel sorteggio contro un bot si vede la sua faccia.
 - **1.6.9** Dopo l'analisi critica delle schermate: Storico unico, Classifica che parte dalle vittorie e non è mai vuota a inizio mese, Statistiche con un tasto solo per i filtri, quattro schede e il totale online più locale contro ogni avversario.
 
-- **1.6.9** Trofei e profili degli amici da visitare (vedi sotto).
+- **1.6.10** Trofei e profili degli amici da visitare (vedi sotto).
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
