@@ -1,4 +1,4 @@
-import type { Traguardo } from '@dartcave/stats';
+import { conGemma, type Traguardo } from '@dartcave/stats';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -42,7 +42,7 @@ function contenuto(a: Annuncio) {
     };
   }
   const t = TRAGUARDI_APP[a.chiave as Traguardo];
-  return { sopra: `Nuovo trofeo${di}`, nome, sotto: t.come, metallo: metalli[t.difficolta], apri, figura: <Stemma chiave={a.chiave as Traguardo} vinto lato={LATO} /> };
+  return { sopra: `Nuovo trofeo${di}`, nome, sotto: t.come, metallo: metalli[t.difficolta], apri, figura: <Stemma chiave={a.chiave as Traguardo} vinto conGemma={conGemma(a.vinti[a.chiave])} lato={LATO} /> };
 }
 
 function Tendina({ a }: { a: Annuncio }) {

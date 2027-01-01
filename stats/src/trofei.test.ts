@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { creaPartita, registraTurno, terminaPerResa, type Freccetta, type InputTurno, type Partita } from '@dartcave/core';
-import { TRAGUARDI, calcolaTrofei, leggiTrofei, momento, scriviTrofei, segnaPartita, trofeiDi, unisciTrofei, type Trofei } from './trofei';
+import { TRAGUARDI, calcolaTrofei, conGemma, leggiTrofei, momento, scriviTrofei, segnaPartita, trofeiDi, unisciTrofei, type Trofei } from './trofei';
 
 const tot = (punteggio: number, extra: object = {}): InputTurno => ({ tipo: 'totale', punteggio, ...extra });
 const fr = (...f: [number, 1 | 2 | 3][]): InputTurno => ({
@@ -114,12 +114,29 @@ describe('trofei', () => {
     expect(trofeiDi(tutte, ['io'], unita).vinti).toMatchObject({ p180: { volte: 1 }, c100: { volte: 2 } });
   });
 
+  it('ricorda contro chi, e la gemma è solo contro le persone', () => {
+    const bot = terminaPerResa(tira(avvia(501, 1, 'bot-3'), tot(180)), 'bot-3');
+    const lui = terminaPerResa(tira(avvia(501), tot(180)), 'lui');
+    expect(conGemma(vinti(bot).p180)).toBe(false);
+    expect(vinti(bot, lui).p180).toMatchObject({ quando: momento(bot), volte: 2, contro: ['*', 'Lui'] });
+    const testo = scriviTrofei(vinti(bot, lui));
+    expect(leggiTrofei(testo).p180.contro).toEqual(['*', 'Lui']);
+    expect(scriviTrofei(leggiTrofei(testo))).toBe(testo);
+    // Tolta la partita sbagliata sparisce anche la gemma, e un telefono rimasto indietro non la riporta.
+    const dopo = segnaPartita([bot, lui], ['io'], testo, momento(lui), false);
+    expect(trofeiDi([], ['io'], scriviTrofei(unisciTrofei(leggiTrofei(testo), leggiTrofei(dopo)))).vinti.p180).toMatchObject({ volte: 1, contro: ['*'] });
+    // Nomi strani e numeri a caso non rompono niente; quelli di troppo restano fuori.
+    expect(leggiTrofei('p180.tle2k0.1;=.1;=a.b.c;=Anna;=Anna.zzzzzzzzzzzzz').p180.contro).toBeUndefined();
+    const tanti = Array.from({ length: 200 }, (_, n) => `Avversario ${n}`);
+    expect(scriviTrofei({ p180: { quando: 1_800_000_000, volte: 9, contro: tanti } }).length).toBeLessThanOrEqual(1500);
+  });
+
   it('di tante partite tolte tiene le ultime, e il testo non supera il posto sul server', () => {
     const segni: Trofei = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`x${(1_800_000_000 + i).toString(36)}`, { quando: 1_800_000_000 + i, volte: 1 }]));
     const letti = leggiTrofei(scriviTrofei(segni));
-    expect(Object.keys(letti)).toHaveLength(15);
+    expect(Object.keys(letti)).toHaveLength(10);
     expect(Object.values(letti).some((t) => t.quando === 1_800_000_029)).toBe(true);
-    expect(scriviTrofei(segni).length).toBeLessThan(260);
+    expect(scriviTrofei(segni).length).toBeLessThan(180);
   });
 
   it('scrive e rilegge; il testo più lungo sta nel profilo del server', () => {

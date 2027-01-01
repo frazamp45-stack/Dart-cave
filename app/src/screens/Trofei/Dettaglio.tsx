@@ -1,10 +1,10 @@
 import type { Giocatore } from '@dartcave/core';
-import type { Traguardo, Trofeo } from '@dartcave/stats';
+import { conGemma, OBIETTIVI, type Traguardo, type Trofeo } from '@dartcave/stats';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { nomeBreve, PERSONAGGI } from '@/bot/livelli';
 import { nomeInPartita } from '@/profilo';
-import { aChePunto, COPPE, dettaglio, DIFFICOLTA, giorno, pezziDi, TRAGUARDI_APP } from '@/trofei/catalogo';
+import { aChePunto, controChi, COPPE, dettaglio, DIFFICOLTA, giorno, pezziDi, TRAGUARDI_APP } from '@/trofei/catalogo';
 import { trofeiDelGiocatore, usePartiteDiTutti, type Vinti } from '@/trofei/useTrofei';
 import { Bottone } from '@/ui/Bottone';
 import { Card } from '@/ui/Card';
@@ -13,7 +13,7 @@ import { Maglia } from '@/ui/Maglia';
 import { Schermata } from '@/ui/Schermata';
 import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
-import { Coppa, Stemma } from '@/ui/Trofeo';
+import { Coppa, Gemma, Stemma } from '@/ui/Trofeo';
 import { Tu } from '@/ui/Tu';
 import { colori, coloriGiocatori, misure, spazi } from '@/ui/tema';
 import { TogliTrofei } from './TogliTrofei';
@@ -38,9 +38,12 @@ export default function TrofeoSchermata() {
     <Schermata>
       <Intestazione titolo={t.nome} sotto={`Trofei ${DIFFICOLTA[t.difficolta].toLowerCase()}`} />
       <Card style={s.testa}>
-        <Stemma chiave={chiave} vinto={!!io?.vinti[chiave]} lato={160} />
+        <Stemma chiave={chiave} vinto={!!io?.vinti[chiave]} conGemma={conGemma(io?.vinti[chiave])} lato={160} />
         <Testo style={s.centrato}>{t.come}</Testo>
         {punto ? <Testo variante="etichetta" colore="secondarioVivo">Sei a {punto}</Testo> : null}
+        {!OBIETTIVI[chiave] && !conGemma(io?.vinti[chiave]) && (
+          <View style={s.nome}><Gemma lato={20} /><Testo variante="nota" colore="testoTenue" style={s.stringi}>La gemma si vince facendolo contro una persona, in locale o online.</Testo></View>
+        )}
       </Card>
       <Card style={s.livello}>
         <Testo variante="sottotitolo">Chi ce l’ha</Testo>
@@ -90,16 +93,18 @@ function ChiCeLHa({ chiave, persone, nessuno, onTolto }: { chiave: string; perso
     <View>
       {chi.map(({ g, t }) => {
         const come = dettaglio(chiave, t);
+        const contro = controChi(t, persone.map((p) => p.g));
         const nome = nomeInPartita(g);
         return (
           <View key={g.id} style={s.persona}>
-            <Pressable accessibilityRole="button" accessibilityLabel={`${nome}, ${giorno(t)}${come ? `, ${come}` : ''}`}
+            <Pressable accessibilityRole="button" accessibilityLabel={`${nome}, ${giorno(t)}${come ? `, ${come}` : ''}${contro ? `, ${contro}` : ''}`}
               onPress={() => router.push(g.mio ? '/profilo' : { pathname: '/giocatore', params: { id: g.id } })}
               style={({ pressed }) => [s.riga, pressed && s.premuta]}>
               <Maglia colore={g.colore ?? coloriGiocatori[0]} disegno={g.maglia?.disegno} secondo={g.maglia?.secondo} lato={36} />
               <View style={s.testi}>
                 <View style={s.nome}><Testo variante="bottone" numberOfLines={1} style={s.stringi}>{nome}</Testo>{g.mio && <Tu />}</View>
                 <Testo variante="nota" colore="testoTenue">{giorno(t)}{come ? `\n${come}` : ''}</Testo>
+                {!!contro && <View style={s.nome}>{conGemma(t) && <Gemma lato={18} />}<Testo variante="nota" style={s.stringi}>{contro}</Testo></View>}
               </View>
             </Pressable>
             {g.mio && <TogliTrofei g={g} quando={t.quando} vinti={persone.find((p) => p.g === g)!.vinti} onFatto={onTolto} />}

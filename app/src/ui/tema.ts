@@ -41,6 +41,8 @@ export const metalli = [
   { pieno: '#E0A526', ombra: '#A26E10', luce: '#FFDF82' },
   { pieno: '#35BFD0', ombra: '#0B7A88', luce: '#BDF3F8' },
 ];
+/** La gemma sui traguardi fatti contro una persona. */
+export const gemma = { pieno: '#E8256B', ombra: '#9C0F45', luce: '#FF9DBF' };
 /** Un trofeo ancora da vincere. */
 export const daVincere = { pieno: '#3F3730', ombra: '#2D2722', luce: '#5A5048' };
 

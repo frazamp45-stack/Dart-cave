@@ -29,9 +29,9 @@ export function TogliTrofei({ g, quando, vinti, onFatto }: Props) {
     <>
       <Collegamento testo="Punteggio scritto male?" onPress={() => { segnala(false); apri(true); }} />
       {aperto && (
-        <Dialogo titolo={nomi.length === 1 ? 'Togliere il trofeo?' : `Togliere ${nomi.length} trofei?`} onChiudi={() => apri(false)}
+        <Dialogo titolo={!nomi.length ? 'Togliere la partita dai trofei?' : nomi.length === 1 ? 'Togliere il trofeo?' : `Togliere ${nomi.length} trofei?`} onChiudi={() => apri(false)}
           testo={errore ? 'Non è riuscito. Riprova.'
-            : `La partita del ${giorno({ quando, volte: 1 })} non conterà più per i trofei${g.mio ? '' : ` di ${nomeInPartita(g)}`}: ${nomi.join(', ')}. Quelli vinti anche in un’altra partita restano, con quella data. Storico e statistiche non cambiano.`}>
+            : `La partita del ${giorno({ quando, volte: 1 })} non conterà più per i trofei${g.mio ? '' : ` di ${nomeInPartita(g)}`}${nomi.length ? `: ${nomi.join(', ')}` : ''}. Quelli vinti anche in un’altra partita restano. Storico e statistiche non cambiano.`}>
           <Bottone testo="No, lascia così" onPress={() => apri(false)} />
           <Bottone testo="Sì, togli" icona="trash-2" variante="pericolo" onPress={togli} />
         </Dialogo>

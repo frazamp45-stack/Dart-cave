@@ -1,4 +1,4 @@
-import { finitaPerResa, type Partita, type Turno } from '@dartcave/core';
+import { finitaPerResa, type GiocatorePartita, type Partita, type Turno } from '@dartcave/core';
 import { mediaTreFreccette } from './partita';
 
 /** Un trofeo vinto. */
@@ -10,7 +10,13 @@ export interface Trofeo {
   valore?: number;
   /** Solo contro i bot: com'è finita la prima volta, in set se si giocava a set. */
   risultato?: { suoi: number; altri: number; aSet: boolean; punti: number };
+  /** Solo nei traguardi: i nomi di tutti quelli contro cui è riuscito, e `CONTRO_BOT`. Manca in quelli che si riempiono un po' alla volta. */
+  contro?: string[];
 }
+
+export const CONTRO_BOT = '*';
+/** Fatto almeno una volta contro una persona, in locale o online. */
+export const conGemma = (t?: Trofeo) => !!t?.contro?.some((n) => n !== CONTRO_BOT);
 
 /**
  * Per chiave: un traguardo, oppure `b1`…`b20` per il livello di un bot e `b0` per il Gemello.
@@ -22,7 +28,8 @@ export type Trofei = Record<string, Trofeo>;
 
 /**
  * I traguardi. Le chiavi non si cambiano, perché restano salvate e viaggiano
- * fino agli amici: corte, così ci stanno tutte nel profilo sul server.
+ * fino agli amici: corte, così ci stanno tutte nel profilo sul server. L'ordine
+ * nemmeno: i nuovi vanno in fondo, al massimo 53 in tutto (vedi `scriviControChi`).
  */
 export const TRAGUARDI = [
   'leg', 'vit', 'p26', 'f40', 'c100', 'tre', 'co40', 'g10', 'dd3',
@@ -39,6 +46,11 @@ export const OBIETTIVI: Partial<Record<Traguardo, number>> = { g10: 10, g50: 50,
 export const momento = (p: Pick<Partita, 'creataIl'>) => Math.floor(Date.parse(p.creataIl) / 1000);
 
 const chiaveBot = (id: string) => (id === 'bot-gemello' ? 'b0' : `b${id.slice(4)}`);
+
+const pulisci = (nome: string) => nome.replace(/[;.*\p{Cc}]/gu, '').trim().slice(0, 20);
+/** Come si segna un avversario: col nome, perché l'id cambia da un telefono all'altro. */
+const avversario = (g: GiocatorePartita) => (g.bot ? CONTRO_BOT : pulisci(g.nome));
+const insieme = (a: string[] = [], b: string[] = []) => [...new Set([...a, ...b])];
 
 /** Il doppio con cui ha chiuso. Inserendo il totale si sa solo se gliene restava uno solo possibile. */
 function doppioFinale(t: Turno): number | undefined {
@@ -63,10 +75,12 @@ export function calcolaTrofei(partite: Partita[], ids: readonly string[]): { vin
     .filter((p) => p.stato === 'finita' && p.giocatori.length > 1 && p.giocatori.some((g) => suo(g.id)))
     .sort((a, b) => a.creataIl.localeCompare(b.creataIl));
   for (const p of scelte) {
+    const avversari = p.giocatori.filter((g) => !suo(g.id)).map(avversario).filter(Boolean);
     const dai = (chiave: Traguardo | `b${string}`, valore?: number, risultato?: Trofeo['risultato']) => {
       const gia = vinti[chiave];
-      if (gia) gia.volte++;
-      else vinti[chiave] = { quando: momento(p), volte: 1, ...(valore !== undefined && { valore }), ...(risultato && { risultato }) };
+      const contro = !risultato && !(chiave in OBIETTIVI) && avversari.length ? { contro: insieme(gia?.contro, avversari) } : {};
+      vinti[chiave] = gia ? { ...gia, ...contro, volte: gia.volte + 1 }
+        : { quando: momento(p), volte: 1, ...(valore !== undefined && { valore }), ...(risultato && { risultato }), ...contro };
     };
     /** Uno che si vince una volta sola. */
     const raggiungi = (chiave: Traguardo, quanto: number) => { if (quanto >= OBIETTIVI[chiave]! && !vinti[chiave]) dai(chiave); };
@@ -162,8 +176,11 @@ export function unisciTrofei(a: Trofei, b: Trofei): Trofei {
   for (const [chiave, t] of Object.entries(senza(b, esclusi))) {
     if (eSegno(chiave)) continue;
     const altro = tutti[chiave];
-    const volte = altro && (vecchioA === vecchioB ? Math.max(t.volte, altro.volte) : vecchioA ? t.volte : altro.volte);
-    tutti[chiave] = altro ? { ...(t.quando < altro.quando ? t : altro), volte } : t;
+    if (!altro) { tutti[chiave] = t; continue; }
+    const giusto = vecchioA === vecchioB ? undefined : vecchioA ? t : altro;
+    const { contro: _contro, ...primo } = t.quando < altro.quando ? t : altro;
+    const contro = giusto ? giusto.contro : t.contro || altro.contro ? insieme(altro.contro, t.contro) : undefined;
+    tutti[chiave] = { ...primo, volte: giusto?.volte ?? Math.max(t.volte, altro.volte), ...(contro?.length && { contro }) };
   }
   return tutti;
 }
@@ -196,21 +213,44 @@ export function segnaPartita(partite: Partita[], ids: readonly string[], salvati
   if ((volte % 2 === 0) === conta) return scriviTrofei(letti);
   // Anche quelli già vinti prima scendono di quante volte li aveva dati questa partita.
   const dati = conta ? {} : calcolaTrofei(partite.filter((p) => momento(p) === quando), ids).vinti;
-  for (const [k, t] of Object.entries(dati)) if (letti[k]) letti[k] = { ...letti[k], volte: Math.max(1, letti[k].volte - t.volte) };
+  for (const [k, t] of Object.entries(dati)) {
+    if (!letti[k]) continue;
+    // Gli avversari di questa partita tornano da soli se ce n'è un'altra che li dà.
+    const { contro, ...resto } = letti[k];
+    const rimasti = contro?.filter((n) => !t.contro?.includes(n));
+    letti[k] = { ...resto, volte: Math.max(1, resto.volte - t.volte), ...(rimasti?.length && { contro: rimasti }) };
+  }
   letti[chiave] = { quando, volte: volte + 1 };
   return scriviTrofei(trofeiDi(partite, ids, scriviTrofei(letti)).daSalvare);
 }
 
 const nota = (chiave: string) => /^(b(1?\d|20)|x[0-9a-z]{6})$/.test(chiave) || (TRAGUARDI as readonly string[]).includes(chiave);
 
-const MASSIMO_SEGNI = 15;
+const MASSIMO_SEGNI = 10;
+/** Il profilo sul server ne tiene 2000 in tutto, con maglia, nomi e sponsor. */
+const MASSIMO_TESTO = 1500;
 
 /** In un testo corto, es. `c100.tle2k0.4.121;b3.tle2k0.1.412.3-1.501`. In ordine, così due uguali sono lo stesso testo. */
 export function scriviTrofei(t: Trofei): string {
   // Di partite tolte si ricordano le ultime: il profilo sul server ha poco spazio.
   const segni = Object.keys(t).filter(eSegno).sort().slice(-MASSIMO_SEGNI);
-  return Object.entries(t).filter(([k]) => !eSegno(k) || segni.includes(k)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([chiave, { quando, volte, valore, risultato: r }]) =>
+  const testo = Object.entries(t).filter(([k]) => !eSegno(k) || segni.includes(k)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([chiave, { quando, volte, valore, risultato: r }]) =>
     [chiave, quando.toString(36), volte, ...(valore !== undefined ? [valore] : []), ...(r ? [`${r.suoi}-${r.altri}${r.aSet ? 's' : ''}`, r.punti] : [])].join('.')).join(';');
+  // Gli avversari solo finché ci stanno: i trofei vengono prima.
+  return scriviControChi(t).reduce((tutto, pezzo) => (tutto.length + pezzo.length < MASSIMO_TESTO ? `${tutto};${pezzo}` : tutto), testo);
+}
+
+/**
+ * Un pezzo per avversario, es. `=Michele.1k`: il numero ha un bit acceso per
+ * ogni traguardo riuscito contro di lui, nell'ordine di `TRAGUARDI`.
+ */
+function scriviControChi(t: Trofei): string[] {
+  const bit = new Map<string, number>();
+  TRAGUARDI.forEach((k, i) => t[k]?.contro?.forEach((n) => bit.set(n, (bit.get(n) ?? 0) + 2 ** i)));
+  // Prima i bot, poi chi ne ha di più; a pari numero in ordine, così due uguali sono lo stesso testo.
+  const quanti = (n: number) => n.toString(2).replace(/0/g, '').length;
+  return [...bit].sort(([a, x], [b, y]) => Number(b === CONTRO_BOT) - Number(a === CONTRO_BOT) || quanti(y) - quanti(x) || (a < b ? -1 : 1))
+    .map(([nome, n]) => `=${nome}.${n.toString(36)}`);
 }
 
 const FORMA = /^(\w+)\.([0-9a-z]{6})\.(\d{1,4})(?:\.(\d{1,4}))?(?:\.(\d{1,2})-(\d{1,2})(s?)\.(501|301|170))?$/;
@@ -228,6 +268,14 @@ export function leggiTrofei(testo: unknown): Trofei {
       ...(m[4] !== undefined && { valore: Number(m[4]) }),
       ...(m[5] !== undefined && { risultato: { suoi: Number(m[5]), altri: Number(m[6]), aSet: m[7] === 's', punti: Number(m[8]) } }),
     };
+  }
+  for (const pezzo of testo.split(';')) {
+    const [, nome, numero] = /^=([^.]{1,20})\.([0-9a-z]{1,11})$/.exec(pezzo) ?? [];
+    if (!nome || (nome !== CONTRO_BOT && pulisci(nome) !== nome)) continue;
+    const n = parseInt(numero, 36);
+    TRAGUARDI.forEach((k, i) => {
+      if (trofei[k] && !(k in OBIETTIVI) && Math.floor(n / 2 ** i) % 2) trofei[k].contro = insieme(trofei[k].contro, [nome]);
+    });
   }
   return trofei;
 }
