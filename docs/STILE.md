@@ -119,7 +119,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 ## Allenamento
 
-- Si entra dal logo in Home (`Home/Ingresso.tsx`): gira sempre più forte, si avvicina e dal centro si apre il buio. Con le animazioni ridotte o lo schermo letto a voce si entra subito.
+- Si entra dal logo in Home (`Home/Ingresso.tsx`). Regia di Fra: la freccetta sparisce, ne arriva una dal lato vista da dietro, con la croce delle alette, e si pianta dritta nel bull. Il bersaglio gira sempre più forte e si avvicina con i bordi sfocati (`Home/velocita.webp`), poi dal centro si apre il buio. Con le animazioni ridotte o lo schermo letto a voce si entra subito.
 - In cima c'è «Riscaldamento», l'unico riquadro arancio, che sorteggia un minigioco. Sotto i minigiochi e poi le routine, tutti `CardAzione`. Dove c'è già un record, prende il posto della descrizione.
 - Mentre si gioca l'obiettivo è la scritta più grande, nel colore di chi tira, e sul bersaglio la zona da colpire è petrolio chiaro.
 - Se si tira a una cosa sola bastano pochi tasti grandi (`Allenamento/Tasti.tsx`), con i colori veri di quello spicchio. Altrimenti c'è la tastiera della partita.
