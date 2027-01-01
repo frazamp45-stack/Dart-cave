@@ -12,7 +12,12 @@ export interface Trofeo {
   risultato?: { suoi: number; altri: number; aSet: boolean; punti: number };
 }
 
-/** Per chiave: un traguardo, oppure `b1`…`b20` per il livello di un bot e `b0` per il Gemello. */
+/**
+ * Per chiave: un traguardo, oppure `b1`…`b20` per il livello di un bot e `b0` per il Gemello.
+ * Nei salvati c'è anche `x` più il momento di una partita che non conta per i
+ * trofei, per un punteggio scritto male: vale se `volte` è dispari, se è pari
+ * conta di nuovo. Così unendo due telefoni vince chi ha deciso per ultimo.
+ */
 export type Trofei = Record<string, Trofeo>;
 
 /**
@@ -138,12 +143,27 @@ export function calcolaTrofei(partite: Partita[], ids: readonly string[]): { vin
   };
 }
 
+const segno = (quando: number) => `x${quando.toString(36)}`;
+const eSegno = (chiave: string) => chiave[0] === 'x';
+const segniDi = (t: Trofei): Trofei => Object.fromEntries(Object.entries(t).filter(([k]) => eSegno(k)));
+/** I momenti delle partite che non contano. */
+const esclusiIn = (t: Trofei) => new Set(Object.entries(t).filter(([k, x]) => eSegno(k) && x.volte % 2).map(([, x]) => x.quando));
+const senza = (t: Trofei, esclusi: Set<number>): Trofei => Object.fromEntries(Object.entries(t).filter(([k, x]) => eSegno(k) || !esclusi.has(x.quando)));
+
 /** Vale la prima volta più vecchia e il conto più alto: le due parti possono contare le stesse partite. */
 export function unisciTrofei(a: Trofei, b: Trofei): Trofei {
-  const tutti = { ...a };
-  for (const [chiave, t] of Object.entries(b)) {
+  const segni = segniDi(a);
+  for (const [k, t] of Object.entries(segniDi(b))) if (t.volte > (segni[k]?.volte ?? 0)) segni[k] = t;
+  const esclusi = esclusiIn(segni);
+  const tutti = { ...senza(a, esclusi), ...segni };
+  // Chi non sa ancora di una partita tolta la conta di troppo: lì vale il conto dell'altro.
+  const indietro = (t: Trofei) => Object.keys(segni).some((k) => t[k]?.volte !== segni[k].volte);
+  const [vecchioA, vecchioB] = [indietro(a), indietro(b)];
+  for (const [chiave, t] of Object.entries(senza(b, esclusi))) {
+    if (eSegno(chiave)) continue;
     const altro = tutti[chiave];
-    tutti[chiave] = altro ? { ...(t.quando < altro.quando ? t : altro), volte: Math.max(t.volte, altro.volte) } : t;
+    const volte = altro && (vecchioA === vecchioB ? Math.max(t.volte, altro.volte) : vecchioA ? t.volte : altro.volte);
+    tutti[chiave] = altro ? { ...(t.quando < altro.quando ? t : altro), volte } : t;
   }
   return tutti;
 }
@@ -152,19 +172,44 @@ export function unisciTrofei(a: Trofei, b: Trofei): Trofei {
  * I trofei di una persona: quelli di queste partite e quelli salvati, che
  * vengono da partite non più qui o da un altro telefono. Se la partita di uno
  * salvato è qui ma non lo dà più, per un tiro corretto dopo, non vale.
+ * `esclusi`: le partite che per questa persona non contano. `daSalvare` sono i
+ * vinti con i segni di quelle partite, da scrivere con `scriviTrofei`.
  */
 export function trofeiDi(partite: Partita[], ids: readonly string[], salvati?: string) {
-  const { vinti, progressi } = calcolaTrofei(partite, ids);
+  const letti = leggiTrofei(salvati);
+  const esclusi = esclusiIn(letti);
+  const { vinti, progressi } = calcolaTrofei(partite.filter((p) => !esclusi.has(momento(p))), ids);
   const qui = new Set(partite.filter((p) => p.giocatori.some((g) => ids.includes(g.id))).map(momento));
-  const validi = Object.fromEntries(Object.entries(leggiTrofei(salvati)).filter(([k, t]) => !qui.has(t.quando) || vinti[k]?.quando === t.quando));
-  return { vinti: unisciTrofei(vinti, validi), progressi };
+  const validi = Object.fromEntries(Object.entries(senza(letti, esclusi)).filter(([k, t]) => !eSegno(k) && (!qui.has(t.quando) || vinti[k]?.quando === t.quando)));
+  const tutti = unisciTrofei(vinti, validi);
+  return { vinti: tutti, progressi, esclusi, daSalvare: { ...tutti, ...segniDi(letti) } };
 }
 
-const nota = (chiave: string) => /^b(1?\d|20)$/.test(chiave) || (TRAGUARDI as readonly string[]).includes(chiave);
+/**
+ * Il testo da salvare dopo aver tolto dai trofei una partita, oppure dopo
+ * averla rimessa. Partita, storico e statistiche non cambiano.
+ */
+export function segnaPartita(partite: Partita[], ids: readonly string[], salvati: string | undefined, quando: number, conta: boolean): string {
+  const letti = leggiTrofei(salvati);
+  const chiave = segno(quando);
+  const volte = letti[chiave]?.volte ?? 0;
+  if ((volte % 2 === 0) === conta) return scriviTrofei(letti);
+  // Anche quelli già vinti prima scendono di quante volte li aveva dati questa partita.
+  const dati = conta ? {} : calcolaTrofei(partite.filter((p) => momento(p) === quando), ids).vinti;
+  for (const [k, t] of Object.entries(dati)) if (letti[k]) letti[k] = { ...letti[k], volte: Math.max(1, letti[k].volte - t.volte) };
+  letti[chiave] = { quando, volte: volte + 1 };
+  return scriviTrofei(trofeiDi(partite, ids, scriviTrofei(letti)).daSalvare);
+}
+
+const nota = (chiave: string) => /^(b(1?\d|20)|x[0-9a-z]{6})$/.test(chiave) || (TRAGUARDI as readonly string[]).includes(chiave);
+
+const MASSIMO_SEGNI = 15;
 
 /** In un testo corto, es. `c100.tle2k0.4.121;b3.tle2k0.1.412.3-1.501`. In ordine, così due uguali sono lo stesso testo. */
 export function scriviTrofei(t: Trofei): string {
-  return Object.entries(t).sort(([a], [b]) => (a < b ? -1 : 1)).map(([chiave, { quando, volte, valore, risultato: r }]) =>
+  // Di partite tolte si ricordano le ultime: il profilo sul server ha poco spazio.
+  const segni = Object.keys(t).filter(eSegno).sort().slice(-MASSIMO_SEGNI);
+  return Object.entries(t).filter(([k]) => !eSegno(k) || segni.includes(k)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([chiave, { quando, volte, valore, risultato: r }]) =>
     [chiave, quando.toString(36), volte, ...(valore !== undefined ? [valore] : []), ...(r ? [`${r.suoi}-${r.altri}${r.aSet ? 's' : ''}`, r.punti] : [])].join('.')).join(';');
 }
 

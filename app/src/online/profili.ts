@@ -48,10 +48,17 @@ export const aspettoDi = (g: Giocatore): Aspetto => {
 export const firma = ({ nome, colSoprannome, colore, soprannome, maglia }: Aspetto) =>
   JSON.stringify([nome, !!colSoprannome, colore, soprannome, maglia && [maglia.disegno, maglia.secondo]]);
 
+/** Vale quello che dice lui, anche se un trofeo non c'è più. Restano le partite di questo telefono tolte qui. */
+function trofeiVisti(g: Giocatore, a: Aspetto): string | undefined {
+  const suoi = a.nome ? a.trofei : a.trofei ?? g.trofei;
+  const tolte = Object.fromEntries(Object.entries(leggiTrofei(g.trofei)).filter(([k]) => k[0] === 'x'));
+  return scriviTrofei(unisciTrofei(leggiTrofei(suoi), tolte)) || undefined;
+}
+
 /** Mette addosso a un giocatore l'aspetto arrivato da fuori. Quello che non è arrivato resta com'è. */
 export function vesti(g: Giocatore, a: Aspetto): Giocatore {
   return {
-    ...g, nome: a.nome ?? g.nome, colore: a.colore ?? g.colore, sponsor: a.sponsor ?? g.sponsor, trofei: a.trofei ?? g.trofei,
+    ...g, nome: a.nome ?? g.nome, colore: a.colore ?? g.colore, sponsor: a.sponsor ?? g.sponsor, trofei: trofeiVisti(g, a),
     soprannome: a.nome ? a.soprannome : a.soprannome ?? g.soprannome,
     maglia: a.colore ? a.maglia : g.maglia,
   };

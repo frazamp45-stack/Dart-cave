@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { creaPartita, registraTurno, terminaPerResa, type Freccetta, type InputTurno, type Partita } from '@dartcave/core';
-import { TRAGUARDI, calcolaTrofei, leggiTrofei, momento, scriviTrofei, trofeiDi, unisciTrofei, type Trofei } from './trofei';
+import { TRAGUARDI, calcolaTrofei, leggiTrofei, momento, scriviTrofei, segnaPartita, trofeiDi, unisciTrofei, type Trofei } from './trofei';
 
 const tot = (punteggio: number, extra: object = {}): InputTurno => ({ tipo: 'totale', punteggio, ...extra });
 const fr = (...f: [number, 1 | 2 | 3][]): InputTurno => ({
@@ -90,6 +90,36 @@ describe('trofei', () => {
     const corretta = { ...terminaPerResa(tira(avvia(501), tot(18)), 'io'), creataIl: p.creataIl };
     expect(trofeiDi([corretta], ['io'], salvati).vinti.p180).toBeUndefined();
     expect(trofeiDi([], ['io'], salvati).vinti.p180).toMatchObject({ volte: 1 });
+  });
+
+  it('una partita tolta non conta più, nemmeno se un altro telefono la ricorda; si può rimettere', () => {
+    const vera = terminaPerResa(tira(avvia(501), tot(100)), 'lui');
+    const sbagliata = terminaPerResa(tira(avvia(501), tot(180)), 'lui');
+    const tutte = [vera, sbagliata];
+    const prima = scriviTrofei(vinti(...tutte));
+    const dopo = segnaPartita(tutte, ['io'], prima, momento(sbagliata), false);
+    for (const testo of [dopo, scriviTrofei(unisciTrofei(leggiTrofei(prima), leggiTrofei(dopo))), scriviTrofei(unisciTrofei(leggiTrofei(dopo), leggiTrofei(prima)))]) {
+      // Anche quando le partite non sono più qui.
+      for (const qui of [tutte, []]) {
+        const r = trofeiDi(qui, ['io'], testo);
+        expect(r.vinti.p180).toBeUndefined();
+        expect(r.vinti.c100).toMatchObject({ quando: momento(vera), volte: 1 });
+        expect(Object.keys(r.vinti).some((k) => k[0] === 'x')).toBe(false);
+        expect(r.esclusi.has(momento(sbagliata))).toBe(true);
+      }
+    }
+    const rimessa = segnaPartita(tutte, ['io'], dopo, momento(sbagliata), true);
+    // Vince l'ultima scelta anche contro un telefono rimasto indietro.
+    const unita = scriviTrofei(unisciTrofei(leggiTrofei(dopo), leggiTrofei(rimessa)));
+    expect(trofeiDi(tutte, ['io'], unita).vinti).toMatchObject({ p180: { volte: 1 }, c100: { volte: 2 } });
+  });
+
+  it('di tante partite tolte tiene le ultime, e il testo non supera il posto sul server', () => {
+    const segni: Trofei = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`x${(1_800_000_000 + i).toString(36)}`, { quando: 1_800_000_000 + i, volte: 1 }]));
+    const letti = leggiTrofei(scriviTrofei(segni));
+    expect(Object.keys(letti)).toHaveLength(15);
+    expect(Object.values(letti).some((t) => t.quando === 1_800_000_029)).toBe(true);
+    expect(scriviTrofei(segni).length).toBeLessThan(260);
   });
 
   it('scrive e rilegge; il testo più lungo sta nel profilo del server', () => {

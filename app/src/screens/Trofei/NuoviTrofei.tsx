@@ -1,23 +1,29 @@
 import type { Partita } from '@dartcave/core';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { nomeInPartita } from '@/profilo';
+import { idDi, nomeInPartita } from '@/profilo';
 import { nomeBreve } from '@/bot/livelli';
 import { COPPE, paginaDi, pezziDi } from '@/trofei/catalogo';
 import { trofeiNuovi } from '@/trofei/nuovi';
-import { usePartiteDiTutti } from '@/trofei/useTrofei';
-import type { Traguardo } from '@dartcave/stats';
+import { puoTogliere, segnaPerTrofei } from '@/trofei/partitaTolta';
+import { trofeiDelGiocatore, usePartiteDiTutti } from '@/trofei/useTrofei';
+import { momento, type Traguardo } from '@dartcave/stats';
+import { Collegamento } from '@/ui/Bottone';
 import { Card } from '@/ui/Card';
 import { Testo } from '@/ui/Testo';
 import { Coppa, Stemma } from '@/ui/Trofeo';
 import { spazi } from '@/ui/tema';
 import { apriTrofeo } from './Griglia';
+import { TogliTrofei } from './TogliTrofei';
 
 /** A fine partita, in locale e online: i trofei vinti qui per la prima volta. */
 export function NuoviTrofei({ partita }: { partita: Partita }) {
-  const { giocatori, partite } = usePartiteDiTutti(partita);
+  const { giocatori, partite, aggiorna } = usePartiteDiTutti(partita);
   if (!giocatori) return null;
   const gruppi = trofeiNuovi(partita, giocatori, partite);
-  return gruppi.map(({ g, vinti, nuovi }) => (
+  const quando = momento(partita);
+  // Chi ha tolto questa partita dai trofei può ripensarci.
+  const tolti = giocatori.filter((g) => partita.giocatori.some((x) => idDi(g).includes(x.id)) && trofeiDelGiocatore(g, partite).esclusi.has(quando) && puoTogliere(g, quando, partite));
+  return <>{gruppi.map(({ g, vinti, nuovi }) => (
     <Card key={g.id} style={s.card}>
       <Testo variante="sottotitolo">{nuovi.length === 1 ? 'Nuovo trofeo' : `${nuovi.length} nuovi trofei`}{g.mio ? '' : ` per ${nomeInPartita(g)}`}</Testo>
       <View style={s.fila}>
@@ -32,8 +38,14 @@ export function NuoviTrofei({ partita }: { partita: Partita }) {
           );
         })}
       </View>
+      {giocatori.some((x) => x.id === g.id) && puoTogliere(g, quando, partite) && <TogliTrofei g={g} quando={quando} vinti={vinti} onFatto={aggiorna} />}
     </Card>
-  ));
+  ))}{tolti.map((g) => (
+    <Card key={`tolta-${g.id}`} style={s.card}>
+      <Testo colore="testoTenue">Questa partita non conta per i trofei{g.mio ? '' : ` di ${nomeInPartita(g)}`}.</Testo>
+      <Collegamento testo="Falla contare di nuovo" onPress={() => void segnaPerTrofei(g, quando, true).then(aggiorna, () => {})} />
+    </Card>
+  ))}</>;
 }
 
 const s = StyleSheet.create({

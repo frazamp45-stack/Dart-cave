@@ -16,18 +16,20 @@ import { Testo } from '@/ui/Testo';
 import { Coppa, Stemma } from '@/ui/Trofeo';
 import { Tu } from '@/ui/Tu';
 import { colori, coloriGiocatori, misure, spazi } from '@/ui/tema';
+import { TogliTrofei } from './TogliTrofei';
 
 type Persona = Vinti & { g: Giocatore };
+type Togli = { onTolto: () => void };
 
 /** Una coppa o un traguardo: cosa serve e chi del gruppo ce l'ha, con quando e come. */
 export default function TrofeoSchermata() {
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
-  const { giocatori, partite, stato } = usePartiteDiTutti();
+  const { giocatori, partite, stato, aggiorna } = usePartiteDiTutti();
   if (!giocatori) return <Schermata>{stato}</Schermata>;
   const persone = giocatori.map((g): Persona => ({ g, ...trofeiDelGiocatore(g, partite) }));
   const io = persone.find((p) => p.g.mio);
 
-  if ((COPPE as string[]).includes(id)) return <PaginaCoppa personaggio={id} persone={persone} io={io} />;
+  if ((COPPE as string[]).includes(id)) return <PaginaCoppa personaggio={id} persone={persone} io={io} onTolto={aggiorna} />;
   const chiave = id as Traguardo;
   const t = TRAGUARDI_APP[chiave];
   if (!t) return <Schermata><Testo colore="testoTenue">Trofeo non trovato</Testo></Schermata>;
@@ -42,13 +44,13 @@ export default function TrofeoSchermata() {
       </Card>
       <Card style={s.livello}>
         <Testo variante="sottotitolo">Chi ce l’ha</Testo>
-        <ChiCeLHa chiave={chiave} persone={persone} nessuno="Ancora nessuno: chi sarà il primo?" />
+        <ChiCeLHa chiave={chiave} persone={persone} nessuno="Ancora nessuno: chi sarà il primo?" onTolto={aggiorna} />
       </Card>
     </Schermata>
   );
 }
 
-function PaginaCoppa({ personaggio, persone, io }: { personaggio: string; persone: Persona[]; io?: Persona }) {
+function PaginaCoppa({ personaggio, persone, io, ...togli }: { personaggio: string; persone: Persona[]; io?: Persona } & Togli) {
   const pezzi = pezziDi(personaggio);
   const battuti = pezzi.filter((p) => io?.vinti[p.chiave]).length;
   const gemello = personaggio === 'gemello';
@@ -72,7 +74,7 @@ function PaginaCoppa({ personaggio, persone, io }: { personaggio: string; person
               {p.livello !== undefined && <Testo variante="nota" colore="testoTenue">Livello {p.livello} · media {p.media}</Testo>}
             </View>
           </View>
-          <ChiCeLHa chiave={p.chiave} persone={persone} nessuno="Non l’ha ancora battuto nessuno." />
+          <ChiCeLHa chiave={p.chiave} persone={persone} nessuno="Non l’ha ancora battuto nessuno." {...togli} />
         </Card>
       ))}
     </Schermata>
@@ -80,7 +82,7 @@ function PaginaCoppa({ personaggio, persone, io }: { personaggio: string; person
 }
 
 /** Prima io, poi gli altri dal primo che ci è riuscito. */
-function ChiCeLHa({ chiave, persone, nessuno }: { chiave: string; persone: Persona[]; nessuno: string }) {
+function ChiCeLHa({ chiave, persone, nessuno, onTolto }: { chiave: string; persone: Persona[]; nessuno: string } & Togli) {
   const chi = persone.flatMap((p): { g: Giocatore; t: Trofeo }[] => (p.vinti[chiave] ? [{ g: p.g, t: p.vinti[chiave] }] : []))
     .sort((a, b) => Number(!!b.g.mio) - Number(!!a.g.mio) || a.t.quando - b.t.quando);
   if (!chi.length) return <Testo variante="nota" colore="testoTenue">{nessuno}</Testo>;
@@ -90,15 +92,18 @@ function ChiCeLHa({ chiave, persone, nessuno }: { chiave: string; persone: Perso
         const come = dettaglio(chiave, t);
         const nome = nomeInPartita(g);
         return (
-          <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={`${nome}, ${giorno(t)}${come ? `, ${come}` : ''}`}
-            onPress={() => router.push(g.mio ? '/profilo' : { pathname: '/giocatore', params: { id: g.id } })}
-            style={({ pressed }) => [s.riga, s.persona, pressed && s.premuta]}>
-            <Maglia colore={g.colore ?? coloriGiocatori[0]} disegno={g.maglia?.disegno} secondo={g.maglia?.secondo} lato={36} />
-            <View style={s.testi}>
-              <View style={s.nome}><Testo variante="bottone" numberOfLines={1} style={s.stringi}>{nome}</Testo>{g.mio && <Tu />}</View>
-              <Testo variante="nota" colore="testoTenue">{giorno(t)}{come ? `\n${come}` : ''}</Testo>
-            </View>
-          </Pressable>
+          <View key={g.id} style={s.persona}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${nome}, ${giorno(t)}${come ? `, ${come}` : ''}`}
+              onPress={() => router.push(g.mio ? '/profilo' : { pathname: '/giocatore', params: { id: g.id } })}
+              style={({ pressed }) => [s.riga, pressed && s.premuta]}>
+              <Maglia colore={g.colore ?? coloriGiocatori[0]} disegno={g.maglia?.disegno} secondo={g.maglia?.secondo} lato={36} />
+              <View style={s.testi}>
+                <View style={s.nome}><Testo variante="bottone" numberOfLines={1} style={s.stringi}>{nome}</Testo>{g.mio && <Tu />}</View>
+                <Testo variante="nota" colore="testoTenue">{giorno(t)}{come ? `\n${come}` : ''}</Testo>
+              </View>
+            </Pressable>
+            {g.mio && <TogliTrofei g={g} quando={t.quando} vinti={persone.find((p) => p.g === g)!.vinti} onFatto={onTolto} />}
+          </View>
         );
       })}
     </View>
@@ -110,7 +115,7 @@ const s = StyleSheet.create({
   centrato: { textAlign: 'center' },
   livello: { gap: spazi.sm },
   riga: { flexDirection: 'row', alignItems: 'center', gap: spazi.sm },
-  persona: { minHeight: misure.tocco, paddingVertical: spazi.s, borderTopWidth: 1, borderTopColor: colori.linea },
+  persona: { minHeight: misure.tocco, paddingVertical: spazi.s, gap: spazi.s, borderTopWidth: 1, borderTopColor: colori.linea },
   premuta: { opacity: 0.7 },
   testi: { flex: 1 },
   nome: { flexDirection: 'row', alignItems: 'center', gap: spazi.s },

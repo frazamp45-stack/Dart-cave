@@ -1,5 +1,5 @@
 import type { Giocatore, Partita } from '@dartcave/core';
-import { leggiTrofei, scriviTrofei, trofeiDi, unisciTrofei } from '@dartcave/stats';
+import { leggiTrofei, momento, scriviTrofei, segnaPartita, trofeiDi, unisciTrofei } from '@dartcave/stats';
 import { sorteggiaSponsor, sponsorValidi, type Sponsor } from '../sponsor';
 import { coloreAttuale } from '../ui/tema';
 import { idDi } from '../profilo';
@@ -110,9 +110,23 @@ export async function salvaPartita(p: Partita): Promise<void> {
   ));
 }
 
-/** Cancella per sempre una partita (per esempio una in corso che non si finirà). */
+/**
+ * Cancella per sempre una partita (per esempio una in corso che non si finirà).
+ * Se era finita, e riaperta per correggerla, i trofei già salvati da lì non valgono più.
+ */
 export async function eliminaPartita(id: string): Promise<void> {
-  await esegui((db) => db.runAsync('DELETE FROM partite WHERE id = ?', id));
+  await esegui((db) => db.withTransactionAsync(async () => {
+    const riga = await db.getFirstAsync<Riga>('SELECT dati FROM partite WHERE id = ?', id);
+    if (!riga) return;
+    const partita: Partita = JSON.parse(riga.dati);
+    const quando = momento(partita);
+    for (const { dati } of await db.getAllAsync<Riga>('SELECT dati FROM giocatori')) {
+      const g: Giocatore = JSON.parse(dati);
+      if (!partita.giocatori.some((x) => idDi(g).includes(x.id)) || !Object.values(leggiTrofei(g.trofei)).some((t) => t.quando === quando)) continue;
+      await db.runAsync(SALVA_GIOCATORE, g.id, JSON.stringify({ ...g, trofei: segnaPartita([], idDi(g), g.trofei, quando, false) }));
+    }
+    await db.runAsync('DELETE FROM partite WHERE id = ?', id);
+  }));
 }
 
 /** Cancella per sempre tutte le partite del telefono. I giocatori restano, con i trofei già vinti. */
@@ -121,7 +135,7 @@ export async function eliminaTutteLePartite(): Promise<void> {
     const leggi = async <T>(tabella: string) => (await db.getAllAsync<Riga>(`SELECT dati FROM ${tabella}`)).map((r): T => JSON.parse(r.dati));
     const partite = await leggi<Partita>('partite');
     for (const g of await leggi<Giocatore>('giocatori')) {
-      const trofei = scriviTrofei(trofeiDi(partite, idDi(g), g.trofei).vinti);
+      const trofei = scriviTrofei(trofeiDi(partite, idDi(g), g.trofei).daSalvare);
       if (trofei && trofei !== g.trofei) await db.runAsync(SALVA_GIOCATORE, g.id, JSON.stringify({ ...g, trofei }));
     }
     await db.runAsync('DELETE FROM partite');
