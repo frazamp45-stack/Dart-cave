@@ -17,6 +17,7 @@ import { assegnaColori } from './colori';
 import { haAudioPrematch } from './haAudioPrematch';
 import type { Modo } from './Tastiera';
 import { Tavolo } from './Tavolo';
+import { annunciaTrofei } from '@/trofei/annunci';
 import { TavoloBot } from './TavoloBot';
 
 /**
@@ -134,7 +135,10 @@ export default function GiocoSchermata() {
     onTurno: (_: InputTurno, nuova: Partita) => void aggiorna(nuova),
     onAnnullaTurno: annullaTurno,
     onCorretta: (nuova: Partita) => void correggi(nuova),
-    onFinita: () => router.replace({ pathname: '/fine-partita', params: { id: partita.id } }),
+    onFinita: () => {
+      void annunciaTrofei(partita);
+      router.replace({ pathname: '/fine-partita', params: { id: partita.id } });
+    },
     onEsci: () => setUscita(true),
     mostraIntestazione: !mostraPrematch && !mostraChiInizia,
   };

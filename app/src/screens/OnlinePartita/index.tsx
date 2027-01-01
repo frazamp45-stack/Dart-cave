@@ -21,6 +21,7 @@ import { Schermata } from '@/ui/Schermata';
 import { Intestazione } from '@/ui/Testata';
 import { Testo } from '@/ui/Testo';
 import { colori, coloriGiocatori, suScuro } from '@/ui/tema';
+import { annunciaTrofei } from '@/trofei/annunci';
 import { Riepilogo } from '../FinePartita/Riepilogo';
 import { assegnaColori } from '../Gioco/colori';
 import { MenuUscita } from '../Gioco/MenuUscita';
@@ -96,6 +97,8 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
   const [storico, mostraStorico] = useState<Partita[]>();
 
   const visti = usePresenze();
+  // Chi riapre una sfida già finita non rivede gli avvisi dei trofei.
+  const giocata = useRef(stanza.fase === 'in_corso');
 
   // Il mio Profilo, e gli audio dei giocatori di questo telefono con lo stesso nome degli amici.
   useEffect(() => {
@@ -207,7 +210,10 @@ function Gioco({ stanza, utente, errore, avviso, esegui, rivincita }: Props) {
         onAnnullaTurno={correggibile && !corregge ? cambiaTiro : undefined}
         onCorreggi={correggibile ? cambiaTiro : undefined}
         correzione={corregge ? { onLascia: () => correggiDa(null) } : undefined}
-        onFinita={() => concludi(true)}
+        onFinita={() => {
+          if (giocata.current) void annunciaTrofei(partita, utente);
+          concludi(true);
+        }}
         onEsci={() => chiediUscita(true)}
         mostraIntestazione={!mostraPrematch && !mostraAvvio}
         mioId={utente}

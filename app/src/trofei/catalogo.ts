@@ -54,7 +54,7 @@ export const TRAGUARDI_APP: Record<Traguardo, SchedaTraguardo> = {
 
   p180: { nome: 'Centottanta', come: 'Tre triplo 20 nello stesso turno', difficolta: 3, segno: '180' },
   bf: { nome: 'Big Fish', come: 'Chiudi 170, la chiusura più alta che c’è', difficolta: 3, segno: '170' },
-  l15: { nome: 'Da professionista', come: 'Vinci un leg da 501 in 15 freccette o meno', difficolta: 3, segno: '≤15', unita: 'freccette' },
+  l15: { nome: 'Da pro', come: 'Vinci un leg da 501 in 15 freccette o meno', difficolta: 3, segno: '≤15', unita: 'freccette' },
   l9: { nome: 'Nove freccette', come: 'Vinci un leg da 501 in 9 freccette', difficolta: 3, segno: '9' },
 };
 
