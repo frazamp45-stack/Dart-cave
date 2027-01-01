@@ -72,6 +72,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.9** Dopo l'analisi critica delle schermate: Storico unico, Classifica che parte dalle vittorie e non è mai vuota a inizio mese, Statistiche con un tasto solo per i filtri, quattro schede e il totale online più locale contro ogni avversario.
 
 - **1.6.10** Trofei e profili degli amici da visitare (vedi sotto).
+- **1.6.11** In Contro un bot resta scelto l'ultimo bot sfidato e, per ognuno, l'ultimo livello (`ultimeSfide`, dalle partite salvate).
 - **1.6.12** In Home «Ultima partita» conta anche le sfide online (`ultimaSfida`).
 
 ## 📋 Da fare
