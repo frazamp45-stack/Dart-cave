@@ -88,7 +88,7 @@ export default function GiocoSchermata() {
   /** Come si presenta un giocatore prima della partita. */
   const aspetto = (g: GiocatorePartita) => {
     const p = profili[g.id];
-    return { id: g.id, nome: g.nome, soprannome: soprannomeAccanto(g.nome, p?.soprannome), colore: coloreDi(g.id), maglia: magliaValida(p?.maglia), sponsor: sponsorValidi(p?.sponsor) };
+    return { id: g.id, nome: g.nome, bot: g.bot, soprannome: soprannomeAccanto(g.nome, p?.soprannome), colore: coloreDi(g.id), maglia: magliaValida(p?.maglia), sponsor: sponsorValidi(p?.sponsor) };
   };
 
   async function aggiorna(nuova: Partita, rimaste: Freccetta[] = []) {
