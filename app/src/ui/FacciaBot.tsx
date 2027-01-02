@@ -88,6 +88,32 @@ const VOLTI: Record<string, Volto> = {
     ),
     senzaBocca: true,
   },
+  fungaiolo: {
+    fondo: '#4F7D3A', pelle: '#EFB592',
+    dietro: (
+      <G>
+        <Path d="M-42 60 Q-40 31 0 31 Q40 31 42 60 Z" fill="#4A3628" />
+        <G fill="#8A5630"><Path d="M-33 42 Q-27 36 -24 43 Q-28 50 -34 47 Z" /><Path d="M25 47 Q32 42 36 50 Q32 56 26 53 Z" /><Path d="M-6 50 Q2 46 6 54 Q0 60 -7 57 Z" /></G>
+        <G fill="#2B2422"><Path d="M-38 52 Q-32 50 -30 58 L-40 60 Z" /><Path d="M27 37 Q34 36 35 42 Q30 45 26 41 Z" /></G>
+        <Path d="M-17 32 L-21 60 M17 32 L21 60" stroke="#9A8F78" strokeWidth={6} />
+      </G>
+    ),
+    davanti: (
+      <G>
+        <G transform="translate(0 1)">
+          <Path d="M-36 -33 Q-36 -41 -24 -46 Q0 -56 24 -46 Q36 -41 36 -33 Q30 -28 20 -31 Q0 -36 -20 -31 Q-30 -28 -36 -33 Z" fill="#A5652B" />
+          <Path d="M-36 -33 Q-30 -36 -20 -37 Q0 -41 20 -37 Q30 -36 36 -33 Q30 -28 20 -31 Q0 -36 -20 -31 Q-30 -28 -36 -33 Z" fill="#D9C27E" />
+          <Path d="M-21 -43 Q-12 -47 -2 -48" stroke="#DDAA6B" strokeWidth={3} fill="none" strokeLinecap="round" />
+          <Path d="M-5 -36 H5 Q5 -30 9 -25 Q9 -19 0 -19 Q-9 -19 -9 -25 Q-5 -30 -5 -36 Z" fill={b.crema} /><Path d="M2 -34 Q3 -27 5 -23" stroke="#C9AE7C" strokeWidth={2} fill="none" strokeLinecap="round" />
+        </G>
+        <Path d="M0 10 C-6 8 -15 9 -18 17 Q-17 36 0 38 Q17 36 18 17 C15 9 6 8 0 10 Z" fill="#A7A29B" />
+        <Path d="M-10 17 Q0 20 10 17 Q8 27 0 27 Q-8 27 -10 17 Z" fill="#7A1E1E" /><Path d="M-8.5 18 Q0 20.5 8.5 18 L7.5 21 Q0 23 -7.5 21 Z" fill="#FFFFFF" />
+        <Path d="M-5 33 V36 M1 32 V37 M7 31 V34" stroke="#7F7A74" strokeWidth={2} strokeLinecap="round" />
+        <Ellipse cy={6} rx={5} ry={4.5} fill="#DE8F70" />
+        <G fill="#FFFFFF" fillOpacity={0.12} stroke="#0B7A88" strokeWidth={3}><Rect x={-23} y={-11} width={20} height={15} rx={5} /><Rect x={3} y={-11} width={20} height={15} rx={5} /><Path d="M-3 -5 Q0 -7 3 -5 M-23 -6 L-29 -8 M23 -6 L29 -8" fill="none" /></G>
+      </G>
+    ),
+  },
 };
 
 const BOCCHE = ['M-9 17 Q0 27 9 17', 'M-9 19 Q0 25 9 19', 'M-8 21 H8', 'M-8 22 Q0 17 8 22'];
@@ -104,8 +130,8 @@ export function FacciaBot({ personaggio, grado = 1, dimensione }: Props) {
   const v = VOLTI[personaggio];
   if (!v) return <Fantasma dimensione={dimensione} />;
   const rabbia = grado - 1;
-  // I baffi del Macellaio e di Zio Birretta coprono già la bocca.
-  const bocca = !v.senzaBocca && personaggio !== 'macellaio' && personaggio !== 'birretta';
+  // I baffi del Macellaio, di Zio Birretta e del Fungaiolo coprono già la bocca.
+  const bocca = !v.senzaBocca && personaggio !== 'macellaio' && personaggio !== 'birretta' && personaggio !== 'fungaiolo';
   return (
     <Svg width={dimensione} height={dimensione} viewBox="-62 -62 124 124" accessible={false}>
       <Defs><ClipPath id={`cerchio-${personaggio}`}><Circle r={52} /></ClipPath></Defs>

@@ -1,5 +1,5 @@
 import type { Giocatore } from '@dartcave/core';
-import { conGemma, DA_ALLENAMENTO, OBIETTIVI, type Traguardo, type Trofeo } from '@dartcave/stats';
+import { conGemma, DA_ALLENAMENTO, DA_BOT, OBIETTIVI, SPECIALE_DI, type Traguardo, type Trofeo } from '@dartcave/stats';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { nomeBreve, PERSONAGGI } from '@/bot/livelli';
@@ -36,12 +36,12 @@ export default function TrofeoSchermata() {
   const punto = io && !io.vinti[chiave] && aChePunto(chiave, io.progressi);
   return (
     <Schermata>
-      <Intestazione titolo={t.nome} sotto={`Trofei ${DIFFICOLTA[t.difficolta].toLowerCase()}`} />
+      <Intestazione titolo={t.nome} sotto={DA_BOT.includes(chiave) ? 'Speciali dei bot' : `Trofei ${DIFFICOLTA[t.difficolta].toLowerCase()}`} />
       <Card style={s.testa}>
         <Stemma chiave={chiave} vinto={!!io?.vinti[chiave]} conGemma={conGemma(io?.vinti[chiave])} lato={160} />
         <Testo style={s.centrato}>{t.come}</Testo>
         {punto ? <Testo variante="etichetta" colore="secondarioVivo">Sei a {punto}</Testo> : null}
-        {!OBIETTIVI[chiave] && !DA_ALLENAMENTO.includes(chiave) && !conGemma(io?.vinti[chiave]) && (
+        {!OBIETTIVI[chiave] && !DA_ALLENAMENTO.includes(chiave) && !DA_BOT.includes(chiave) && !conGemma(io?.vinti[chiave]) && (
           <View style={s.nome}><Gemma lato={20} /><Testo variante="nota" colore="testoTenue" style={s.stringi}>La gemma si vince facendolo contro una persona, in locale o online.</Testo></View>
         )}
       </Card>
@@ -57,6 +57,7 @@ function PaginaCoppa({ personaggio, persone, io, ...togli }: { personaggio: stri
   const pezzi = pezziDi(personaggio);
   const battuti = pezzi.filter((p) => io?.vinti[p.chiave]).length;
   const gemello = personaggio === 'gemello';
+  const speciale = SPECIALE_DI[personaggio];
   // Si propone il più facile che manca; a coppa piena l'ultimo.
   const prossimo = pezzi.find((p) => !io?.vinti[p.chiave]) ?? pezzi[pezzi.length - 1];
   return (
@@ -68,13 +69,23 @@ function PaginaCoppa({ personaggio, persone, io, ...togli }: { personaggio: stri
         <Coppa personaggio={personaggio} battuti={battuti} lato={160} />
         <Testo colore="testoTenue" style={s.centrato}>{gemello ? 'Gioca come te. Ognuno ha il suo.' : PERSONAGGI[personaggio as keyof typeof PERSONAGGI].motto}</Testo>
       </Card>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Trofeo speciale: ${TRAGUARDI_APP[speciale].nome}. ${TRAGUARDI_APP[speciale].come}`}
+        onPress={() => router.push({ pathname: '/trofeo', params: { id: speciale } })} style={({ pressed }) => pressed && s.premuta}>
+        <Card style={s.riga}>
+          <Stemma chiave={speciale} vinto={!!io?.vinti[speciale]} lato={64} />
+          <View style={s.testi}>
+            <Testo variante="sottotitolo">{TRAGUARDI_APP[speciale].nome}</Testo>
+            <Testo variante="nota" colore="testoTenue">{TRAGUARDI_APP[speciale].come}</Testo>
+          </View>
+        </Card>
+      </Pressable>
       {pezzi.map((p) => (
         <Card key={p.chiave} style={s.livello}>
           <View style={s.riga}>
             <FacciaBot personaggio={personaggio} grado={p.grado} dimensione={48} />
             <View style={s.testi}>
               <Testo variante="sottotitolo">{p.nome}</Testo>
-              {p.livello !== undefined && <Testo variante="nota" colore="testoTenue">Livello {p.livello} · media {p.media}</Testo>}
+              {p.forza && <Testo variante="nota" colore="testoTenue">{p.forza}</Testo>}
             </View>
           </View>
           <ChiCeLHa chiave={p.chiave} persone={persone} nessuno="Non l’ha ancora battuto nessuno." {...togli} />

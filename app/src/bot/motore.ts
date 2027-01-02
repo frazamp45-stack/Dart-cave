@@ -1,4 +1,4 @@
-import { suggerisciChiusura, type DatiBot, type Freccetta, type Moltiplicatore, type Settore } from '@dartcave/core';
+import { suggerisciChiusura, valoreFreccetta, type DatiBot, type Freccetta, type Moltiplicatore, type Settore } from '@dartcave/core';
 
 /**
  * Come tira il bot. Mira come una persona (T20, poi la chiusura consigliata) e
@@ -64,6 +64,40 @@ export function mira(rimanente: number, freccette: 1 | 2 | 3, doppioPreferito?: 
   return { settore: 20, moltiplicatore: rimanente > 61 ? 3 : 1 };
 }
 
+/** La freccetta che toglie proprio quei punti: meglio un singolo di un triplo. */
+function cheVale(punti: number): Freccetta | undefined {
+  if (punti >= 1 && punti <= 20) return { settore: punti as Settore, moltiplicatore: 1 };
+  return punti > 0 && punti <= 60 && punti % 3 === 0 ? { settore: (punti / 3) as Settore, moltiplicatore: 3 } : undefined;
+}
+
+/**
+ * Dove mira chi chiude solo sui suoi doppi: la strada più corta, al massimo di
+ * tre freccette, anche se non bastano quelle che ha in mano. `undefined` se non c'è.
+ */
+function versoCari(rimanente: number, cari: Settore[]): Freccetta | undefined {
+  const caro = cari.find((d) => d * 2 === rimanente);
+  if (caro) return { settore: caro, moltiplicatore: 2 };
+  const unaPrima = (r: number) => {
+    const f = cari.flatMap((d) => cheVale(r - d * 2) ?? []);
+    return f.find((x) => x.moltiplicatore === 1) ?? f[0];
+  };
+  // Con due prima del doppio si comincia dai suoi tripli, poi dal singolo più alto.
+  const inizi: Freccetta[] = [
+    ...cari.map((settore): Freccetta => ({ settore, moltiplicatore: 3 })),
+    ...Array.from({ length: 20 }, (_, i): Freccetta => ({ settore: (20 - i) as Settore, moltiplicatore: 1 })),
+  ];
+  return unaPrima(rimanente) ?? inizi.find((f) => unaPrima(rimanente - valoreFreccetta(f)));
+}
+
+/** Dove mira un bot: quasi tutti come una persona, qualcuno ha i suoi numeri. */
+export function miraDi(bot: DatiBot, rimanente: number, freccette: 1 | 2 | 3, caso: () => number): Freccetta {
+  const caro = bot.doppiCari && versoCari(rimanente, bot.doppiCari);
+  if (caro) return caro;
+  // Il dado serve solo a chi ha più di un triplo: gli altri bot tirano come sempre.
+  if (bot.tripli && rimanente > 61) return { settore: bot.tripli[Math.floor(caso() * bot.tripli.length)], moltiplicatore: 3 };
+  return mira(rimanente, freccette, bot.doppioPreferito);
+}
+
 /**
  * Un dado che dallo stesso testo tira sempre gli stessi numeri, tra 0 e 1
  * (FNV-1a per il seme, poi mulberry32).
@@ -84,7 +118,7 @@ const GIRI_DI_CRESCITA = 9;
 
 /** Una freccetta del bot. `giro` parte da 0 a ogni leg, `caso` dà numeri tra 0 e 1 come Math.random. */
 export function tira(bot: DatiBot, rimanente: number, freccette: 1 | 2 | 3, giro = 0, caso: () => number = Math.random): Tiro {
-  const scelta = mira(rimanente, freccette, bot.doppioPreferito);
+  const scelta = miraDi(bot, rimanente, freccette, caso);
   const verso = puntoDi(scelta);
   const forma = 1 + (bot.crescita ?? 0) * (1 - 2 * Math.min(1, giro / GIRI_DI_CRESCITA));
   // Box-Muller: due scarti con distribuzione normale.

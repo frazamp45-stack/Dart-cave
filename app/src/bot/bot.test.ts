@@ -1,9 +1,9 @@
 import { annullaUltimoTurno, creaPartita, registraTurno, statoPartita, terminaPerResa, valoreFreccetta, type DatiBot, type Freccetta, type Partita } from '@dartcave/core';
 import { partiteFiltrate, statisticheGiocatore } from '@dartcave/stats';
 import { describe, expect, it } from 'vitest';
-import { LIVELLI } from './livelli';
+import { LIVELLI, SCALA, SPECIALI, quantoForte } from './livelli';
 import { creaGemello } from './gemello';
-import { dadoDa, freccettaIn, mira, puntoDi, tira } from './motore';
+import { dadoDa, freccettaIn, mira, miraDi, puntoDi, tira } from './motore';
 import { annullaTiro, botDiTurno, haTiriDaAnnullare, preparaControBot, tiroDelBot, ultimeSfide } from './partita';
 
 /** Sempre gli stessi numeri: i test non cambiano da una volta all'altra. */
@@ -64,11 +64,47 @@ function daSolo(bot: DatiBot, chi: { id: string; nome: string }, quante: number,
 
 it('venti livelli, dal più scarso al più forte, con la media promessa', () => {
   const caso = dado();
-  expect(LIVELLI.map((l) => l.livello)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+  const scala = LIVELLI.filter((l) => !l.speciale);
+  expect(scala).toHaveLength(SCALA);
+  expect(scala.map((l) => l.id)).toEqual(Array.from({ length: 20 }, (_, i) => `bot-${i + 1}`));
   LIVELLI.forEach((l, i) => {
-    if (i) expect(l.media).toBeGreaterThan(LIVELLI[i - 1].media);
+    if (i && (!l.speciale || l.dati.grado > 1)) expect(l.media).toBeGreaterThan(LIVELLI[i - 1].media);
     const { media } = statisticheGiocatore(daSolo(l.dati, persona, 300, caso), 'fra');
     expect(Math.abs(media - l.media), `${l.nome}: ${media}`).toBeLessThan(3);
+  });
+});
+
+describe('il Fungaiolo', () => {
+  const suoi = LIVELLI.filter((l) => l.dati.personaggio === 'fungaiolo');
+  const zero = () => 0;
+
+  it('sta negli speciali, con quattro livelli suoi e gli id dopo quelli della scala', () => {
+    expect(SPECIALI).toEqual(['fungaiolo']);
+    expect(suoi.map((l) => l.id)).toEqual(['bot-21', 'bot-22', 'bot-23', 'bot-24']);
+    expect(quantoForte(suoi[2])).toBe('Livello 3 di 4 · media 60');
+  });
+
+  it('segna con 19 e 17, mai col 20, e non mira mai a uno sballo', () => {
+    const caso = dado();
+    const visti = new Set(Array.from({ length: 200 }, () => miraDi(suoi[0].dati, 501, 3, caso).settore));
+    expect([...visti].sort()).toEqual([17, 19]);
+    for (let r = 2; r <= 501; r++) for (const n of [1, 2, 3] as const) {
+      const f = miraDi(suoi[0].dati, r, n, caso);
+      const dopo = r - valoreFreccetta(f);
+      expect(dopo === 0 ? f.moltiplicatore === 2 : dopo >= 2, `${r} con ${n}`).toBe(true);
+    }
+  });
+
+  it('allunga il giro pur di chiudere sui suoi doppi', () => {
+    for (let r = 6; r <= 130; r++) {
+      let resto = r;
+      let ultima: Freccetta | undefined;
+      for (let i = 0; i < 9 && resto > 0; i++) { ultima = miraDi(suoi[0].dati, resto, 1, zero); resto -= valoreFreccetta(ultima); }
+      expect(resto, `${r}`).toBe(0);
+      expect([3, 17, 19], `${r}`).toContain(ultima!.settore);
+      expect(ultima!.moltiplicatore).toBe(2);
+    }
+    expect(miraDi(suoi[0].dati, 40, 3, zero)).toEqual({ settore: 2, moltiplicatore: 1 });
   });
 });
 

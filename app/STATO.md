@@ -78,6 +78,7 @@ Altre cartelle: `src/ui/` tema e componenti (M1, Amico), `src/storage/` salvatag
 - **1.6.13** Un trofeo appena vinto si annuncia con una tendina che scende dall'alto.
 - **1.6.14** Un punteggio scritto male non lascia trofei: se ne può togliere la partita anche dopo. Una gemma sui traguardi fatti contro una persona, e contro chi.
 - **1.6.15** Allenamento: otto minigiochi e quattro routine, con record e trofei. Si entra toccando cinque volte il logo in Home (vedi sotto).
+- **1.6.16** Bot speciali, per primo il Fungaiolo. Un trofeo speciale per ogni bot. Via la barra di scorrimento a destra.
 
 ## 📋 Da fare
 - Provare conferma con codice, rientro dai link e Realtime su due telefoni.
@@ -155,6 +156,8 @@ Regole ed elenco dei pezzi in [`docs/STILE.md`](../docs/STILE.md). Le schermate 
 ## Partite contro i bot (Claude)
 
 - `src/bot/livelli.ts`: 20 livelli, cinque personaggi per quattro aggettivi. Le medie seguono la scala di DartCounter. Gli id `bot-1`…`bot-20` non si cambiano: il bilancio contro ogni bot si conta da lì.
+- **Speciali**: i bot nuovi vanno tutti in fondo a `PERSONAGGI`, con `speciale: true`, così gli id e i 20 livelli della scala non si spostano (scelta di Fra). Il Fungaiolo (`bot-21`…`bot-24`) segna con i tripli 19 e 17 e chiude solo sui doppi 19, 17 e 3, anche allungando il giro (`tripli` e `doppiCari` in `DatiBot`, `miraDi` nel motore). Fanno eccezione i punteggi da 5 in giù, dove quei doppi non ci stanno.
+- Ogni bot ha il suo trofeo speciale (`SPECIALE_DI` e `specialeRiuscito` in `stats/src/trofei.ts`): un bot nuovo ne vuole uno, e `b` più il suo numero in `nota`.
 - `src/bot/motore.ts`: il bot mira come una persona (T20, poi la chiusura consigliata) e la freccetta cade intorno al punto mirato. `tremore` dice quanto sbaglia, `tremoreDoppi` vale quando mira a un doppio. I test controllano che ogni livello tenga la sua media.
 - `src/bot/gemello.ts`: il Gemello copia prime 9, % sui doppi e doppio del cuore delle ultime 20 partite locali del giocatore, bot compresi. Con poche partite parte da un giocatore medio.
 - `screens/Gioco/TavoloBot.tsx` fa tirare il bot sul tavolo normale, `TiriBot.tsx` mostra le sue freccette. Un tocco finisce subito il turno. Annulla toglie il turno del bot e l'ultima freccetta della persona.

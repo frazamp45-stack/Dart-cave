@@ -11,7 +11,7 @@ import { colori, raggio, spazi } from '@/ui/tema';
 /** `id` è un personaggio o la chiave di un traguardo. */
 export const apriTrofeo = (id: string) => router.push({ pathname: '/trofeo', params: { id } });
 
-/** Le sei coppe dei bot. */
+/** Le coppe dei bot. */
 export function Coppe({ vinti }: Pick<Vinti, 'vinti'>) {
   return (
     <View style={s.griglia}>

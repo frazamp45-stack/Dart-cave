@@ -50,7 +50,7 @@ _Ultimo aggiornamento: 1 gennaio 2027_
 - **M5** Configurazione delle partite locali
 - **M6** Storico con filtri e riepiloghi
 - **M7** Statistiche e classifica locale
-- **Bot** Partite di allenamento in locale: 20 livelli e il Gemello, con statistiche a parte
+- **Bot** Partite di allenamento in locale: 20 livelli, il Gemello e i bot speciali, con statistiche a parte
 - **Fase 2** [Multiplayer privato](online/STATO.md) con account, amici, partite e statistiche online su Supabase Free.
 - **Testa a testa online** Confronto tra amici per 501, 301 e 170, con gli ultimi cinque risultati.
 - **Storico online** Tutte le sfide giocate, con filtri per risultato e riepiloghi.

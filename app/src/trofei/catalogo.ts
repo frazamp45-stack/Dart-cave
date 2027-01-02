@@ -1,6 +1,6 @@
 import type { Giocatore } from '@dartcave/core';
-import { CONTRO_BOT, OBIETTIVI, type Traguardo, type Trofei, type Trofeo } from '@dartcave/stats';
-import { LIVELLI, NOME_GEMELLO, PERSONAGGI, type Personaggio } from '../bot/livelli';
+import { CONTRO_BOT, DA_BOT, OBIETTIVI, type Traguardo, type Trofei, type Trofeo } from '@dartcave/stats';
+import { LIVELLI, NOME_GEMELLO, quantoForte, CLASSICI, SPECIALI, type Personaggio } from '../bot/livelli';
 import { nomeInPartita } from '../profilo';
 import { chiaveNome } from '../suoni/abbina';
 import type { Icona } from '../ui/Bottone';
@@ -65,17 +65,27 @@ export const TRAGUARDI_APP: Record<Traguardo, SchedaTraguardo> = {
   bf: { nome: 'Big Fish', come: 'Chiudi 170, la chiusura più alta che c’è', difficolta: 3, segno: '170' },
   l15: { nome: 'Da pro', come: 'Vinci un leg da 501 in 15 freccette o meno', difficolta: 3, segno: '≤15', unita: 'freccette' },
   l9: { nome: 'Nove freccette', come: 'Vinci un leg da 501 in 9 freccette', difficolta: 3, segno: '9' },
+
+  // Uno per bot, legato al suo carattere. Vale a qualunque livello.
+  tur: { nome: 'Cartolina', come: 'Batti il Turista segnando almeno un 26, il punteggio più turistico che c’è', difficolta: 0, segno: '26' },
+  bir: { nome: 'Ultimo giro', come: 'Batti Zio Birretta quando gli restano 40 punti o meno', difficolta: 1, segno: { icona: 'coffee' } },
+  geo: { nome: 'A misura', come: 'Batti il Geometra chiudendo con la prima freccetta tirata al doppio', difficolta: 1, segno: { icona: 'compass' } },
+  mac: { nome: 'Un etto giusto', come: 'Batti il Macellaio con almeno un turno da 100 o più', difficolta: 2, segno: '100g' },
+  cav: { nome: 'Colpo di clava', come: 'Batti il Cavernicolo con almeno una chiusura da 60 o più', difficolta: 2, segno: '60+' },
+  gem: { nome: 'L’originale', come: 'Batti il tuo Gemello senza lasciargli un leg, con almeno due leg da vincere', difficolta: 1, segno: { icona: 'copy' } },
+  por: { nome: 'Porcino', come: 'Batti il Fungaiolo chiudendo la partita sul doppio 3', difficolta: 1, segno: 'D3' },
 };
 
 export const CHIAVI_TRAGUARDI = Object.keys(TRAGUARDI_APP) as Traguardo[];
-export const diDifficolta = (d: Difficolta) => CHIAVI_TRAGUARDI.filter((k) => TRAGUARDI_APP[k].difficolta === d);
+/** Senza gli speciali dei bot, che hanno un gruppo loro. */
+export const diDifficolta = (d: Difficolta) => CHIAVI_TRAGUARDI.filter((k) => !DA_BOT.includes(k) && TRAGUARDI_APP[k].difficolta === d);
 
 /** Una coppa per personaggio: si riempie di un pezzo a ogni suo livello battuto. Il Gemello ne ha uno solo. */
-export const COPPE = [...Object.keys(PERSONAGGI), 'gemello'] as Personaggio[];
+export const COPPE: Personaggio[] = [...CLASSICI, ...SPECIALI];
 /** I pezzi di una coppa, dal più facile. */
 export const pezziDi = (personaggio: string) => (personaggio === 'gemello'
-  ? [{ chiave: 'b0', nome: NOME_GEMELLO, grado: 4, livello: undefined, media: undefined }]
-  : LIVELLI.filter((l) => l.dati.personaggio === personaggio).map((l) => ({ chiave: `b${l.livello}`, nome: l.nome, grado: l.dati.grado, livello: l.livello, media: l.media })));
+  ? [{ chiave: 'b0', nome: NOME_GEMELLO, grado: 4, forza: undefined }]
+  : LIVELLI.filter((l) => l.dati.personaggio === personaggio).map((l) => ({ chiave: `b${l.livello}`, nome: l.nome, grado: l.dati.grado, forza: quantoForte(l) })));
 
 /** Tutto quello che si può vincere. */
 export const QUANTI = LIVELLI.length + 1 + CHIAVI_TRAGUARDI.length;

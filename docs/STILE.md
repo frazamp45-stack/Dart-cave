@@ -92,7 +92,8 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 
 ## Trofei
 
-- Coppe dei bot (`Coppa`): una per personaggio, l'oro sale di un pezzo a ogni livello battuto. Il Gemello ha un pezzo solo.
+- Coppe dei bot (`Coppa`): una per personaggio, l'oro sale di un pezzo a ogni livello battuto. Il Gemello ha un pezzo solo, il Fungaiolo un cestino che si riempie di funghi.
+- Ogni bot ha anche un trofeo speciale, in un gruppo suo («Speciali dei bot») e nella pagina della sua coppa.
 - Traguardi (`Stemma`): la forma e il metallo dicono la difficoltà. Coccarda di bronzo, medaglia d'argento, scudo d'oro, stella di cristallo. Colori in `metalli`, solo per i trofei.
 - La gemma rosa (`gemma`) in basso sullo stemma dice che è riuscito contro una persona, in locale o online. Le coppe dei bot e i traguardi che si riempiono un po' alla volta non ce l'hanno.
 - Uno da vincere ha la stessa forma in grigio caldo (`daVincere`), mai nascosto. Nome, icona e testo stanno in `app/src/trofei/catalogo.ts`.
@@ -113,6 +114,7 @@ Cambiano grandezza da soli, per riempire lo spazio o non tagliare un nome, solo 
 ## Bot
 
 - Volti disegnati in un cerchio (`FacciaBot`), uno per personaggio. L'anello arancio ha quattro archi: se ne accendono quanti il grado, e lo sguardo si fa più cattivo.
+- In «Contro un bot» i sei di sempre restano come sono; quelli nuovi vanno nella sezione «Speciali» (scelta di Fra).
 - Il Gemello è un fantasma su petrolio, con l'anello intero.
 - In partita la scheda è color acciaio per tutti i bot. Il bersaglio con le sue freccette prende il posto dei tasti, alto uguale.
 - Dove c'è poco spazio si scrive solo il personaggio («Il Turista»), altrove anche l'aggettivo («Il Turista Smarrito»).
