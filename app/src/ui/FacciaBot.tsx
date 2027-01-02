@@ -21,8 +21,6 @@ interface Volto {
   dietro?: ReactNode;
   /** Baffi, occhiali, cappelli. */
   davanti?: ReactNode;
-  /** Disegna tutto da sé, al posto del viso comune. */
-  intero?: (rabbia: number) => ReactNode;
   /** La bocca è coperta. */
   senzaBocca?: boolean;
 }
@@ -91,8 +89,30 @@ const VOLTI: Record<string, Volto> = {
     senzaBocca: true,
   },
   fungaiolo: {
-    fondo: '#4F7D3A', pelle: '#EDAE8B',
-    intero: (rabbia) => <Fungaiolo rabbia={rabbia} />,
+    fondo: '#4F7D3A', pelle: '#EFB592',
+    dietro: (
+      <G>
+        <Path d="M-42 60 Q-40 31 0 31 Q40 31 42 60 Z" fill="#4A3628" />
+        <G fill="#8A5630"><Path d="M-33 42 Q-27 36 -24 43 Q-28 50 -34 47 Z" /><Path d="M25 47 Q32 42 36 50 Q32 56 26 53 Z" /><Path d="M-6 50 Q2 46 6 54 Q0 60 -7 57 Z" /></G>
+        <G fill="#2B2422"><Path d="M-38 52 Q-32 50 -30 58 L-40 60 Z" /><Path d="M27 37 Q34 36 35 42 Q30 45 26 41 Z" /></G>
+        <Path d="M-17 32 L-21 60 M17 32 L21 60" stroke="#9A8F78" strokeWidth={6} />
+      </G>
+    ),
+    davanti: (
+      <G>
+        <G transform="translate(0 1)">
+          <Path d="M-36 -33 Q-36 -41 -24 -46 Q0 -56 24 -46 Q36 -41 36 -33 Q30 -28 20 -31 Q0 -36 -20 -31 Q-30 -28 -36 -33 Z" fill="#A5652B" />
+          <Path d="M-36 -33 Q-30 -36 -20 -37 Q0 -41 20 -37 Q30 -36 36 -33 Q30 -28 20 -31 Q0 -36 -20 -31 Q-30 -28 -36 -33 Z" fill="#D9C27E" />
+          <Path d="M-21 -43 Q-12 -47 -2 -48" stroke="#DDAA6B" strokeWidth={3} fill="none" strokeLinecap="round" />
+          <Path d="M-5 -36 H5 Q5 -30 9 -25 Q9 -19 0 -19 Q-9 -19 -9 -25 Q-5 -30 -5 -36 Z" fill={b.crema} /><Path d="M2 -34 Q3 -27 5 -23" stroke="#C9AE7C" strokeWidth={2} fill="none" strokeLinecap="round" />
+        </G>
+        <Path d="M0 10 C-6 8 -15 9 -18 17 Q-17 36 0 38 Q17 36 18 17 C15 9 6 8 0 10 Z" fill="#A7A29B" />
+        <Path d="M-10 17 Q0 20 10 17 Q8 27 0 27 Q-8 27 -10 17 Z" fill="#7A1E1E" /><Path d="M-8.5 18 Q0 20.5 8.5 18 L7.5 21 Q0 23 -7.5 21 Z" fill="#FFFFFF" />
+        <Path d="M-5 33 V36 M1 32 V37 M7 31 V34" stroke="#7F7A74" strokeWidth={2} strokeLinecap="round" />
+        <Ellipse cy={6} rx={5} ry={4.5} fill="#DE8F70" />
+        <G fill="#FFFFFF" fillOpacity={0.12} stroke="#0B7A88" strokeWidth={3}><Rect x={-23} y={-11} width={20} height={15} rx={5} /><Rect x={3} y={-11} width={20} height={15} rx={5} /><Path d="M-3 -5 Q0 -7 3 -5 M-23 -6 L-29 -8 M23 -6 L29 -8" fill="none" /></G>
+      </G>
+    ),
   },
 };
 
@@ -117,7 +137,6 @@ export function FacciaBot({ personaggio, grado = 1, dimensione }: Props) {
       <Defs><ClipPath id={`cerchio-${personaggio}`}><Circle r={52} /></ClipPath></Defs>
       <Circle r={52} fill={v.fondo} />
       <G clipPath={`url(#cerchio-${personaggio})`}>
-        {v.intero ? v.intero(rabbia) : <>
         {v.dietro}
         <Rect x={-10} y={20} width={20} height={17} rx={8} fill={v.pelle} />
         <Path d="M-10 27 Q0 36 10 27 V31 Q0 40 -10 31 Z" fill={NERO} opacity={0.15} />
@@ -128,52 +147,9 @@ export function FacciaBot({ personaggio, grado = 1, dimensione }: Props) {
         {bocca && <Path d={BOCCHE[rabbia]} fill="none" stroke={NERO} strokeWidth={3} strokeLinecap="round" />}
         {v.davanti}
         <Path d={`M-20 ${-13 - rabbia} L-6 ${-14 + rabbia * 1.8} M20 ${-13 - rabbia} L6 ${-14 + rabbia * 1.8}`} stroke={NERO} strokeWidth={3.5} strokeLinecap="round" />
-        </>}
       </G>
       {[0, 1, 2, 3].map((i) => <Path key={i} d={arco(i)} fill="none" stroke={i < grado ? colori.primarioVivo : colori.linea} strokeWidth={5} strokeLinecap="round" />)}
     </Svg>
-  );
-}
-
-/** Regge il suo porcino sopra la testa con tutte e due le mani. */
-function Fungaiolo({ rabbia }: { rabbia: number }) {
-  const [pelle, ombra, grigio, petrolio] = ['#EDAE8B', '#CF8563', '#9D9892', '#0B7A88'];
-  const occhio = 4.6 - rabbia * 0.75;
-  return (
-    <G>
-      <Path d="M-37 60 Q-37 36 -12 33 H12 Q37 36 37 60 Z" fill="#4A3628" />
-      <G fill="#8A5630"><Path d="M-7 46 Q0 41 7 47 Q5 54 -4 53 Z" /><Path d="M-33 46 Q-28 40 -25 47 Q-27 53 -33 52 Z" /><Path d="M25 44 Q31 41 33 48 Q29 53 25 50 Z" /></G>
-      {/* Le braccia alzate, con le maniche e il bracciale. */}
-      <Path d="M-29 42 L-43 13 L-15 -19 M29 42 L43 13 L15 -19" fill="none" stroke={ombra} strokeWidth={12.5} strokeLinejoin="round" strokeLinecap="round" />
-      <Path d="M-29 42 L-43 13 L-15 -19 M29 42 L43 13 L15 -19" fill="none" stroke={pelle} strokeWidth={10.5} strokeLinejoin="round" strokeLinecap="round" />
-      <Path d="M-24 52 L-36 26 M24 52 L36 26" stroke="#4A3628" strokeWidth={16} /><Path d="M20 -19 L28 -10" stroke="#C4CAD0" strokeWidth={4.5} />
-      <Path d="M-15 35 L-18 60 M15 35 L18 60" stroke="#9A8F78" strokeWidth={5.5} />
-      <Path d="M-9 24 H9 V33 Q0 43 -9 33 Z" fill="#D98266" />
-      {/* Testa rasata, con un'ombra di capelli ai lati. */}
-      <Circle cx={-20.5} cy={7} r={4.5} fill={pelle} stroke={ombra} strokeWidth={1} /><Circle cx={20.5} cy={7} r={4.5} fill={pelle} stroke={ombra} strokeWidth={1} />
-      <Path d="M-20 3 Q-21 -19 0 -19 Q21 -19 20 3 Q20 20 12 28 Q0 36 -12 28 Q-20 20 -20 3 Z" fill={pelle} stroke={ombra} strokeWidth={1} />
-      <Path d="M-20 5 Q-21 -7 -16 -13 Q-17 -5 -17.5 4 Z M20 5 Q21 -7 16 -13 Q17 -5 17.5 4 Z" fill={grigio} opacity={0.75} />
-      <Path d="M-9 -11 Q0 -14 9 -11 M-10 -7.5 Q0 -10.5 10 -7.5" stroke={ombra} strokeWidth={1.4} fill="none" strokeLinecap="round" />
-      {/* Pizzetto e sorriso storto. */}
-      <Path d="M-11 19 Q-7 14 0 15.5 Q7 14 11 19 Q13 29 5 33 Q0 35 -5 33 Q-13 29 -11 19 Z" fill={grigio} />
-      <Path d="M-7 30 L-6 32.5 M-2 30.5 V34 M3 30.5 V33.5 M7 29 L6.5 31.5" stroke="#D8D4CE" strokeWidth={1.5} strokeLinecap="round" />
-      <Path d={rabbia > 1 ? 'M-7 21.5 Q0 21 7 21.5 Q5 26 0 26 Q-5 26 -7 21.5 Z' : 'M-8 20 Q0 22 9 18.5 Q7 27 0 27 Q-6 27 -8 20 Z'} fill="#7A1E1E" />
-      <Path d={rabbia > 1 ? 'M-6 22 H6 L5 23.8 H-5 Z' : 'M-6.5 21 Q0 22.7 7.5 20 L6.5 23 Q0 25 -5.5 23.5 Z'} fill="#FFFFFF" />
-      {/* Occhi sgranati dietro gli occhiali scesi sul naso. */}
-      <Ellipse cx={-9} cy={3} rx={5} ry={occhio} fill="#FFFFFF" /><Ellipse cx={9} cy={3} rx={5} ry={occhio} fill="#FFFFFF" />
-      <Circle cx={-8.5} cy={3} r={2.7} fill="#7C6A3A" /><Circle cx={9} cy={3} r={2.7} fill="#7C6A3A" /><Circle cx={-8.5} cy={3} r={1.5} fill={NERO} /><Circle cx={9} cy={3} r={1.5} fill={NERO} />
-      <Ellipse cy={11.5} rx={4.2} ry={3.8} fill="#DB8468" />
-      <Path d="M-17 0.5 H-3 Q-2 10 -8 10.5 H-12 Q-17 10 -17 0.5 Z M17 0.5 H3 Q2 10 8 10.5 H12 Q17 10 17 0.5 Z M-3 3 Q0 1 3 3 M-17 1.5 L-21 0 M17 1.5 L21 0" fill="none" stroke={petrolio} strokeWidth={2.3} strokeLinejoin="round" strokeLinecap="round" />
-      <Path d={`M-15 ${-4.5 - rabbia * 0.4} Q-10 ${-7.5 + rabbia} -4 ${-5 + rabbia * 2} M15 ${-4.5 - rabbia * 0.4} Q10 ${-7.5 + rabbia} 4 ${-5 + rabbia * 2}`} fill="none" stroke="#6F655D" strokeWidth={2.6} strokeLinecap="round" />
-      {/* Il porcino: cappello bruno ondulato, spugna chiara, gambo. */}
-      <Path d="M-31 -30 Q-34 -38 -22 -43 Q-4 -54 14 -46 Q32 -43 31 -31 Q27 -26 18 -30 Q0 -35 -16 -29 Q-26 -25 -31 -30 Z" fill="#A5652B" />
-      <Path d="M-31 -30 Q-24 -34 -14 -35 Q2 -39 18 -35 Q27 -35 31 -31 Q27 -26 18 -30 Q0 -35 -16 -29 Q-26 -25 -31 -30 Z" fill="#D9C27E" />
-      <Path d="M-17 -41 Q-7 -46 3 -46" stroke="#DDAA6B" strokeWidth={3} fill="none" strokeLinecap="round" />
-      <Path d="M-4.5 -34 H4.5 L6 -19 Q0 -14 -6 -19 Z" fill="#E6CFA0" /><Path d="M1.5 -32 L2.5 -19" stroke="#B98F5A" strokeWidth={1.5} />
-      <G fill={pelle} stroke={ombra} strokeWidth={1.2}>
-        <Ellipse cx={-10} cy={-26} rx={6.5} ry={2.8} /><Ellipse cx={-10.5} cy={-21.5} rx={6.5} ry={2.8} /><Ellipse cx={10} cy={-26} rx={6.5} ry={2.8} /><Ellipse cx={10.5} cy={-21.5} rx={6.5} ry={2.8} />
-      </G>
-    </G>
   );
 }
 
