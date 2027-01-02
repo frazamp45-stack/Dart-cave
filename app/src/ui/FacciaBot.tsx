@@ -89,17 +89,28 @@ const VOLTI: Record<string, Volto> = {
     senzaBocca: true,
   },
   fungaiolo: {
-    fondo: '#2F5D3A', pelle: '#EBB08A',
-    dietro: <G><Path d="M-40 60 Q-38 30 0 30 Q38 30 40 60 Z" fill="#7A4A24" /><Path d="M-14 31 L-20 60 M14 31 L20 60" stroke="#CDB487" strokeWidth={5} /></G>,
+    fondo: '#4F7D3A', pelle: '#EFB592',
+    dietro: (
+      <G>
+        <Path d="M-42 60 Q-40 31 0 31 Q40 31 42 60 Z" fill="#4A3628" />
+        <G fill="#8A5630"><Path d="M-33 42 Q-27 36 -24 43 Q-28 50 -34 47 Z" /><Path d="M25 47 Q32 42 36 50 Q32 56 26 53 Z" /><Path d="M-6 50 Q2 46 6 54 Q0 60 -7 57 Z" /></G>
+        <G fill="#2B2422"><Path d="M-38 52 Q-32 50 -30 58 L-40 60 Z" /><Path d="M27 37 Q34 36 35 42 Q30 45 26 41 Z" /></G>
+        <Path d="M-17 32 L-21 60 M17 32 L21 60" stroke="#9A8F78" strokeWidth={6} />
+      </G>
+    ),
     davanti: (
       <G>
-        <Path d="M-28 0 Q-32 30 -14 42 Q0 54 14 42 Q32 30 28 0 Q23 11 12 11 Q0 7 -12 11 Q-23 11 -28 0 Z" fill="#B8642B" />
-        <Path d="M-12 30 Q-8 38 -9 44 M0 30 V47 M12 30 Q8 38 9 44" stroke="#8E4719" strokeWidth={2.5} fill="none" strokeLinecap="round" />
-        <Path d="M0 12 C-5 8 -15 9 -19 16 C-11 18 -5 18 0 15 C5 18 11 18 19 16 C15 9 5 8 0 12 Z" fill="#D07F3F" />
-        <Circle cy={5} r={5.5} fill="#DD8A6A" />
-        <Path d="M-41 -19 Q-38 -51 0 -52 Q38 -51 41 -19 Q20 -11 0 -11 Q-20 -11 -41 -19 Z" transform="translate(0 -3)" fill={b.rosso} />
-        <Path d="M-41 -22 Q-20 -14 0 -14 Q20 -14 41 -22 Q20 -21 0 -21 Q-20 -21 -41 -22 Z" fill={b.crema} />
-        <G fill="#FFFFFF"><Ellipse cx={-20} cy={-36} rx={6} ry={5} /><Ellipse cx={4} cy={-43} rx={7} ry={5} /><Ellipse cx={24} cy={-33} rx={5} ry={4.5} /><Circle cx={-3} cy={-29} r={3.5} /><Circle cx={-32} cy={-27} r={2.5} /></G>
+        <G transform="translate(0 1)">
+          <Path d="M-36 -33 Q-36 -41 -24 -46 Q0 -56 24 -46 Q36 -41 36 -33 Q30 -28 20 -31 Q0 -36 -20 -31 Q-30 -28 -36 -33 Z" fill="#A5652B" />
+          <Path d="M-36 -33 Q-30 -36 -20 -37 Q0 -41 20 -37 Q30 -36 36 -33 Q30 -28 20 -31 Q0 -36 -20 -31 Q-30 -28 -36 -33 Z" fill="#D9C27E" />
+          <Path d="M-21 -43 Q-12 -47 -2 -48" stroke="#DDAA6B" strokeWidth={3} fill="none" strokeLinecap="round" />
+          <Path d="M-5 -36 H5 Q5 -30 9 -25 Q9 -19 0 -19 Q-9 -19 -9 -25 Q-5 -30 -5 -36 Z" fill={b.crema} /><Path d="M2 -34 Q3 -27 5 -23" stroke="#C9AE7C" strokeWidth={2} fill="none" strokeLinecap="round" />
+        </G>
+        <Path d="M0 10 C-6 8 -15 9 -18 17 Q-17 36 0 38 Q17 36 18 17 C15 9 6 8 0 10 Z" fill="#A7A29B" />
+        <Path d="M-10 17 Q0 20 10 17 Q8 27 0 27 Q-8 27 -10 17 Z" fill="#7A1E1E" /><Path d="M-8.5 18 Q0 20.5 8.5 18 L7.5 21 Q0 23 -7.5 21 Z" fill="#FFFFFF" />
+        <Path d="M-5 33 V36 M1 32 V37 M7 31 V34" stroke="#7F7A74" strokeWidth={2} strokeLinecap="round" />
+        <Ellipse cy={6} rx={5} ry={4.5} fill="#DE8F70" />
+        <G fill="#FFFFFF" fillOpacity={0.12} stroke="#0B7A88" strokeWidth={3}><Rect x={-23} y={-11} width={20} height={15} rx={5} /><Rect x={3} y={-11} width={20} height={15} rx={5} /><Path d="M-3 -5 Q0 -7 3 -5 M-23 -6 L-29 -8 M23 -6 L29 -8" fill="none" /></G>
       </G>
     ),
   },
