@@ -13,6 +13,11 @@ const MANICI = 'M27 22 H12 Q10 52 34 60 M93 22 H108 Q110 52 86 60';
 
 /** La coppa di un bot: l'oro sale di un pezzo per ogni livello battuto. Il nome va scritto accanto. */
 export function Coppa({ personaggio, battuti, lato }: { personaggio: string; battuti: number; lato: number }) {
+  if (personaggio === 'fungaiolo') return <Cestino battuti={battuti} lato={lato} />;
+  return <CoppaOro personaggio={personaggio} battuti={battuti} lato={lato} />;
+}
+
+function CoppaOro({ personaggio, battuti, lato }: { personaggio: string; battuti: number; lato: number }) {
   const ritaglio = `conca-${useId().replace(/\W/g, '')}`;
   const pezzi = pezziDi(personaggio).length;
   const [oro, vuoto] = [metalli[2], daVincere];
@@ -41,6 +46,46 @@ export function Coppa({ personaggio, battuti, lato }: { personaggio: string; bat
       </Svg>
       <View style={[s.centro, { top: lato * 0.15, height: faccia, opacity: battuti ? 1 : 0.5 }]}>
         <FacciaBot personaggio={personaggio} grado={Math.max(1, personaggio === 'gemello' ? 1 : battuti)} dimensione={faccia} />
+      </View>
+    </View>
+  );
+}
+
+/** I funghi del cestino, uno per livello: dove spuntano, quanto sono grandi e il colore del cappello. */
+const FUNGHI = [[40, 43, 0.95, '#C98A4B'], [82, 42, 1, '#D3122F'], [60, 33, 1.15, '#8A4B22'], [68, 50, 0.8, '#E0A526']] as const;
+const CESTO = 'M20 52 H100 L90 106 Q89 112 82 112 H38 Q31 112 30 106 Z';
+
+/** La coppa del Fungaiolo: a ogni livello battuto nel cestino c'è un fungo in più. */
+function Cestino({ battuti, lato }: { battuti: number; lato: number }) {
+  const ritaglio = `cesto-${useId().replace(/\W/g, '')}`;
+  const piena = battuti >= FUNGHI.length;
+  const [paglia, vuoto] = [metalli[2], daVincere];
+  const c = battuti ? paglia : vuoto;
+  const faccia = lato * 0.42;
+  return (
+    <View style={{ width: lato, height: lato }} accessible={false}>
+      <Svg width={lato} height={lato} viewBox="0 0 120 120">
+        <Defs><ClipPath id={ritaglio}><Path d={CESTO} /></ClipPath></Defs>
+        <Path d="M24 54 Q22 8 60 8 Q98 8 96 54" fill="none" stroke={piena ? paglia.pieno : c.ombra} strokeWidth={6} />
+        {FUNGHI.map(([x, y, scala, cappello], i) => {
+          const c2 = i < battuti;
+          return (
+            <G key={i} transform={`translate(${x} ${y}) scale(${scala})`}>
+              <Path d="M-6 0 H6 L8 22 H-8 Z" fill={c2 ? '#EFE3C6' : vuoto.ombra} />
+              <Path d="M-18 2 Q-17 -17 0 -17 Q17 -17 18 2 Q0 8 -18 2 Z" fill={c2 ? cappello : vuoto.pieno} />
+              {c2 && <Path d="M-11 -5 Q-8 -12 -1 -13" fill="none" stroke="#FFFFFF" strokeWidth={2.5} strokeLinecap="round" opacity={0.6} />}
+            </G>
+          );
+        })}
+        <Path d={CESTO} fill={c.pieno} />
+        <G clipPath={`url(#${ritaglio})`} stroke={c.ombra} strokeWidth={2.5}>
+          {[66, 78, 90, 102].map((y) => <Path key={y} d={`M18 ${y} H102`} />)}
+          {[32, 44, 56, 68, 80, 92].map((x) => <Path key={x} d={`M${x} 52 L${60 + (x - 60) * 0.8} 112`} />)}
+        </G>
+        <Rect x={16} y={50} width={88} height={9} rx={4.5} fill={c.luce} />
+      </Svg>
+      <View style={[s.centro, { top: lato * 0.51, height: faccia, opacity: battuti ? 1 : 0.5 }]}>
+        <FacciaBot personaggio="fungaiolo" grado={Math.max(1, battuti)} dimensione={faccia} />
       </View>
     </View>
   );

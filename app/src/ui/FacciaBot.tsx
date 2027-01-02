@@ -88,6 +88,21 @@ const VOLTI: Record<string, Volto> = {
     ),
     senzaBocca: true,
   },
+  fungaiolo: {
+    fondo: '#2F5D3A', pelle: '#EBB08A',
+    dietro: <G><Path d="M-40 60 Q-38 30 0 30 Q38 30 40 60 Z" fill="#7A4A24" /><Path d="M-14 31 L-20 60 M14 31 L20 60" stroke="#CDB487" strokeWidth={5} /></G>,
+    davanti: (
+      <G>
+        <Path d="M-28 0 Q-32 30 -14 42 Q0 54 14 42 Q32 30 28 0 Q23 11 12 11 Q0 7 -12 11 Q-23 11 -28 0 Z" fill="#B8642B" />
+        <Path d="M-12 30 Q-8 38 -9 44 M0 30 V47 M12 30 Q8 38 9 44" stroke="#8E4719" strokeWidth={2.5} fill="none" strokeLinecap="round" />
+        <Path d="M0 12 C-5 8 -15 9 -19 16 C-11 18 -5 18 0 15 C5 18 11 18 19 16 C15 9 5 8 0 12 Z" fill="#D07F3F" />
+        <Circle cy={5} r={5.5} fill="#DD8A6A" />
+        <Path d="M-41 -19 Q-38 -51 0 -52 Q38 -51 41 -19 Q20 -11 0 -11 Q-20 -11 -41 -19 Z" transform="translate(0 -3)" fill={b.rosso} />
+        <Path d="M-41 -22 Q-20 -14 0 -14 Q20 -14 41 -22 Q20 -21 0 -21 Q-20 -21 -41 -22 Z" fill={b.crema} />
+        <G fill="#FFFFFF"><Ellipse cx={-20} cy={-36} rx={6} ry={5} /><Ellipse cx={4} cy={-43} rx={7} ry={5} /><Ellipse cx={24} cy={-33} rx={5} ry={4.5} /><Circle cx={-3} cy={-29} r={3.5} /><Circle cx={-32} cy={-27} r={2.5} /></G>
+      </G>
+    ),
+  },
 };
 
 const BOCCHE = ['M-9 17 Q0 27 9 17', 'M-9 19 Q0 25 9 19', 'M-8 21 H8', 'M-8 22 Q0 17 8 22'];
@@ -104,8 +119,8 @@ export function FacciaBot({ personaggio, grado = 1, dimensione }: Props) {
   const v = VOLTI[personaggio];
   if (!v) return <Fantasma dimensione={dimensione} />;
   const rabbia = grado - 1;
-  // I baffi del Macellaio e di Zio Birretta coprono già la bocca.
-  const bocca = !v.senzaBocca && personaggio !== 'macellaio' && personaggio !== 'birretta';
+  // I baffi del Macellaio, di Zio Birretta e del Fungaiolo coprono già la bocca.
+  const bocca = !v.senzaBocca && personaggio !== 'macellaio' && personaggio !== 'birretta' && personaggio !== 'fungaiolo';
   return (
     <Svg width={dimensione} height={dimensione} viewBox="-62 -62 124 124" accessible={false}>
       <Defs><ClipPath id={`cerchio-${personaggio}`}><Circle r={52} /></ClipPath></Defs>

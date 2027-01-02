@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { creaPartita, registraTurno, terminaPerResa, type Freccetta, type InputTurno, type Partita } from '@dartcave/core';
-import { TRAGUARDI, calcolaTrofei, conGemma, leggiTrofei, momento, scriviTrofei, segnaPartita, trofeiDi, unisciTrofei, type Trofei } from './trofei';
+import { DA_BOT, OBIETTIVI, TRAGUARDI, calcolaTrofei, conGemma, leggiTrofei, momento, scriviTrofei, segnaPartita, trofeiDi, unisciTrofei, type Trofei } from './trofei';
 
 const tot = (punteggio: number, extra: object = {}): InputTurno => ({ tipo: 'totale', punteggio, ...extra });
 const fr = (...f: [number, 1 | 2 | 3][]): InputTurno => ({
@@ -31,6 +31,33 @@ describe('trofei', () => {
     expect(v.b3).toMatchObject({ quando: momento(prima), volte: 2, valore: 1700, risultato: { suoi: 2, altri: 1, aSet: false, punti: 170 } });
     expect(v.vit).toBeUndefined();
     expect(vinti(tira(avvia(170, 1, 'bot-gemello'), chiudo)).b0).toBeDefined();
+  });
+
+  it('il trofeo speciale di ogni bot, solo se lo si batte nel suo modo', () => {
+    const contro = (personaggio: string, leg: number, ...turni: InputTurno[]) => {
+      const p = avvia(170, leg, 'bot-1');
+      return vinti(tira({ ...p, giocatori: [p.giocatori[0], { ...p.giocatori[1], bot: { ...DATI_BOT, personaggio } }] }, ...turni));
+    };
+    const a = (punteggio: number) => tot(punteggio, { freccetteLanciate: 1, freccetteAlDoppio: 1 });
+    expect(contro('fungaiolo', 1, tot(164), tot(0), fr([3, 2])).por).toMatchObject({ volte: 1 });
+    expect(contro('fungaiolo', 1, tot(164), tot(0), a(6)).por).toBeDefined();
+    expect(contro('fungaiolo', 1, tot(164), tot(0), a(6)).por.contro).toBeUndefined();
+    expect(contro('fungaiolo', 1, tot(130), tot(0), a(40)).por).toBeUndefined();
+    expect(contro('turista', 1, tot(164), tot(0), a(6)).por).toBeUndefined();
+    expect(contro('turista', 1, tot(26), tot(0), tot(104), tot(0), a(40)).tur).toBeDefined();
+    expect(contro('turista', 1, chiudo).tur).toBeUndefined();
+    expect(contro('birretta', 1, tot(130), tot(130), a(40)).bir).toBeDefined();
+    expect(contro('birretta', 1, tot(130), tot(129), a(40)).bir).toBeUndefined();
+    expect(contro('geometra', 1, tot(130), tot(0), a(40)).geo).toBeDefined();
+    expect(contro('geometra', 1, tot(130), tot(0), tot(0, { freccetteAlDoppio: 3 }), tot(0), a(40)).geo).toBeUndefined();
+    expect(contro('macellaio', 1, tot(130), tot(0), a(40)).mac).toBeDefined();
+    expect(contro('macellaio', 1, tot(90), tot(0), tot(40), tot(0), a(40)).mac).toBeUndefined();
+    expect(contro('cavernicolo', 1, chiudo).cav).toBeDefined();
+    expect(contro('cavernicolo', 1, tot(130), tot(0), a(40)).cav).toBeUndefined();
+    expect(contro('gemello', 2, chiudo, tot(0), chiudo).gem).toBeDefined();
+    expect(contro('gemello', 1, chiudo).gem).toBeUndefined();
+    // Chi perde non vince niente.
+    expect(contro('cavernicolo', 1, tot(0), chiudo).cav).toBeUndefined();
   });
 
   it('una resa del bot non vale, i tiri fatti sì', () => {
@@ -145,16 +172,17 @@ describe('trofei', () => {
     expect(leggiTrofei(scriviTrofei(t))).toEqual(t);
     const r = { suoi: 9, altri: 8, aSet: true, punti: 501 };
     const pieno: Trofei = Object.fromEntries([
-      ...TRAGUARDI.map((k) => [k, { quando: 1_800_000_000, volte: 999, valore: 170 }]),
-      ...Array.from({ length: 21 }, (_, i) => [`b${i}`, { quando: 1_800_000_000, volte: 99, valore: 999, risultato: r }]),
+      // Il valore ce l'hanno solo tiri, medie e freccette.
+      ...TRAGUARDI.map((k) => [k, { quando: 1_800_000_000, volte: 999, ...(!DA_BOT.includes(k) && !(k in OBIETTIVI) && { valore: 170 }) }]),
+      ...Array.from({ length: 25 }, (_, i) => [`b${i}`, { quando: 1_800_000_000, volte: 99, valore: 999, risultato: r }]),
     ]);
     const testo = scriviTrofei(pieno);
     expect(leggiTrofei(testo)).toEqual(pieno);
-    expect(testo.length).toBeLessThan(1350);
+    expect(testo.length).toBeLessThan(1500);
   });
 
   it('dal telefono di un altro tiene solo quello che si capisce', () => {
-    expect(leggiTrofei('p180.tle2k0.1;boh.tle2k0.1;b21.tle2k0.1.400.1-0.501;b2.tle2k0.1;<x>;c100.tle2k0.2.300.1-0.501')).toEqual({ p180: { quando: parseInt('tle2k0', 36), volte: 1 } });
+    expect(leggiTrofei('p180.tle2k0.1;boh.tle2k0.1;b25.tle2k0.1.400.1-0.501;b2.tle2k0.1;<x>;c100.tle2k0.2.300.1-0.501')).toEqual({ p180: { quando: parseInt('tle2k0', 36), volte: 1 } });
     for (const x of [undefined, 3, '', 'x'.repeat(5000)]) expect(leggiTrofei(x)).toEqual({});
     expect(unisciTrofei({ leg: { quando: 5, volte: 9 } }, { leg: { quando: 3, volte: 2, valore: 40 } })).toEqual({ leg: { quando: 3, volte: 9, valore: 40 } });
   });

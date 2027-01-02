@@ -159,6 +159,10 @@ export interface DatiBot {
   crescita?: number;
   /** Il doppio che cerca di lasciarsi (1–20). */
   doppioPreferito?: number;
+  /** I tripli a cui mira per segnare, scelti a caso: uno ripetuto esce più spesso. Se manca, il 20. */
+  tripli?: Settore[];
+  /** I soli doppi su cui vuole chiudere, dal preferito. Pur di arrivarci allunga il giro. */
+  doppiCari?: Settore[];
 }
 
 export type StatoPartita = 'in_corso' | 'finita' | 'abbandonata';

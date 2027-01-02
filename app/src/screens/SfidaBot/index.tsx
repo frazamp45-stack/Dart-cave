@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { sorteggiaChiInizia } from '@dartcave/core';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { creaGemello, type Gemello } from '@/bot/gemello';
-import { LIVELLI, NOME_GEMELLO, PERSONAGGI, inFrase, nomeBreve, type LivelloBot, type Personaggio } from '@/bot/livelli';
+import { LIVELLI, NOME_GEMELLO, PERSONAGGI, CLASSICI, SPECIALI, inFrase, nomeBreve, quantoForte, type LivelloBot, type Personaggio } from '@/bot/livelli';
 import { preparaControBot, ultimeSfide } from '@/bot/partita';
 import { useGruppo } from '@/online/useGruppo';
 import { elencoGiocatori, elencoPartite, salvaPartita } from '@/storage';
@@ -19,7 +19,7 @@ import { colori, raggio, spazi } from '@/ui/tema';
 import { useArchivio } from '@/ui/useArchivio';
 import { SceltaFormato, useFormato } from '../NuovaPartita/Formato';
 
-const TUTTI = [...Object.keys(PERSONAGGI), 'gemello'] as Personaggio[];
+const TUTTI = [...CLASSICI, ...SPECIALI];
 
 async function leggi() {
   const [giocatori, partite] = await Promise.all([elencoGiocatori(), elencoPartite()]);
@@ -69,6 +69,18 @@ export default function SfidaBotSchermata() {
     }
   }
 
+  const volti = (quali: Personaggio[]) => (
+    <View style={s.griglia}>
+      {quali.map((p) => (
+        <Pressable key={p} accessibilityRole="radio" accessibilityState={{ checked: p === personaggio }} accessibilityLabel={nomeBreve(p)}
+          onPress={() => cambiaPersonaggio(p)} style={({ pressed }) => [s.volto, p === personaggio && s.scelto, pressed && s.premuto]}>
+          <FacciaBot personaggio={p} grado={gradoDi(p)} dimensione={76} />
+          <Testo variante="etichetta" numberOfLines={1} maxFontSizeMultiplier={1.15}>{nomeBreve(p)}</Testo>
+        </Pressable>
+      ))}
+    </View>
+  );
+
   return (
     <Schermata azioni={dati && <>
       {errore && <Testo accessibilityRole="alert" colore="pericolo">Avvio non riuscito. Riprova.</Testo>}
@@ -89,18 +101,13 @@ export default function SfidaBotSchermata() {
           </Gruppo>
         )}
         <Gruppo titolo="Avversario">
-          <View style={s.griglia}>
-            {TUTTI.map((p) => (
-              <Pressable key={p} accessibilityRole="radio" accessibilityState={{ checked: p === personaggio }} accessibilityLabel={nomeBreve(p)}
-                onPress={() => cambiaPersonaggio(p)} style={({ pressed }) => [s.volto, p === personaggio && s.scelto, pressed && s.premuto]}>
-                <FacciaBot personaggio={p} grado={gradoDi(p)} dimensione={76} />
-                <Testo variante="etichetta" numberOfLines={1} maxFontSizeMultiplier={1.15}>{nomeBreve(p)}</Testo>
-              </Pressable>
-            ))}
-          </View>
+          {volti(CLASSICI)}
+        </Gruppo>
+        <Gruppo titolo="Speciali">
+          {volti(SPECIALI)}
         </Gruppo>
         {livello && <Scelta titolo="Quanto è forte" opzioni={suoi.map((l) => l.dati.grado)} valore={grado} scegli={(g) => cambiaGradi({ ...toccati, [personaggio]: g })}
-          etichetta={(g) => suoi[g - 1].aggettivo} perRiga={2} />}
+          etichetta={(g) => suoi[g - 1].aggettivo.replace(/^./, (x) => x.toUpperCase())} perRiga={2} />}
         <Card accessibilityLiveRegion="polite">
           {livello ? <DettaglioLivello l={livello} motto={PERSONAGGI[personaggio as keyof typeof PERSONAGGI].motto} /> : <DettaglioGemello g={gemello} />}
         </Card>
@@ -116,7 +123,7 @@ function DettaglioLivello({ l, motto }: { l: LivelloBot; motto: string }) {
     <>
       <Testo variante="sottotitolo">{l.nome}</Testo>
       <Testo colore="testoTenue">{motto}</Testo>
-      <Testo variante="etichetta" colore="secondarioVivo">Livello {l.livello} di {LIVELLI.length} · media {l.media}</Testo>
+      <Testo variante="etichetta" colore="secondarioVivo">{quantoForte(l)}</Testo>
     </>
   );
 }

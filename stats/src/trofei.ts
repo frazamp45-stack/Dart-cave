@@ -20,7 +20,7 @@ export const CONTRO_BOT = '*';
 export const conGemma = (t?: Trofeo) => !!t?.contro?.some((n) => n !== CONTRO_BOT);
 
 /**
- * Per chiave: un traguardo, oppure `b1`…`b20` per il livello di un bot e `b0` per il Gemello.
+ * Per chiave: un traguardo, oppure `b1`…`b24` per il livello di un bot (dal 21 il Fungaiolo) e `b0` per il Gemello.
  * Nei salvati c'è anche `x` più il momento di una partita che non conta per i
  * trofei, per un punteggio scritto male: vale se `volte` è dispari, se è pari
  * conta di nuovo. Così unendo due telefoni vince chi ha deciso per ultimo.
@@ -39,6 +39,8 @@ export const TRAGUARDI = [
   'p180', 'bf', 'l15', 'l9',
   // Allenamento.
   'al5', 'al30', 'gdd', 'cc5', 'sh', 'v27',
+  // Contro i bot.
+  'por', 'tur', 'bir', 'geo', 'mac', 'cav', 'gem',
 ] as const;
 export type Traguardo = (typeof TRAGUARDI)[number];
 
@@ -47,6 +49,13 @@ export const OBIETTIVI: Partial<Record<Traguardo, number>> = { g10: 10, g50: 50,
 
 /** Quelli che si vincono allenandosi: niente gemma, e non vengono da una partita. */
 export const DA_ALLENAMENTO: readonly string[] = ['al5', 'al30', 'gdd', 'cc5', 'sh', 'v27'] satisfies Traguardo[];
+
+/** Il trofeo speciale di ogni bot: si vince battendolo in un certo modo, a qualunque livello. */
+export const SPECIALE_DI: Record<string, Traguardo> = {
+  turista: 'tur', birretta: 'bir', geometra: 'geo', macellaio: 'mac', cavernicolo: 'cav', gemello: 'gem', fungaiolo: 'por',
+};
+/** Quelli che si vincono solo contro un bot: niente gemma e niente «contro chi». */
+export const DA_BOT: readonly string[] = Object.values(SPECIALE_DI);
 
 /** Il momento con cui si riconosce la partita di un trofeo. */
 export const momento = (p: { creataIl: string }) => Math.floor(Date.parse(p.creataIl) / 1000);
@@ -62,6 +71,28 @@ const insieme = (a: string[] = [], b: string[] = []) => [...new Set([...a, ...b]
 function doppioFinale(t: Turno): number | undefined {
   const ultima = t.freccette?.at(-1);
   return ultima ? ultima.settore : t.rimanentePrima === 2 ? 1 : undefined;
+}
+
+/** `miei` sono i turni di chi ha vinto, tutti quelli della partita. */
+function specialeRiuscito(chiave: Traguardo, p: Partita, miei: Turno[]): boolean {
+  const legs = p.set.flatMap((s) => s.legs);
+  const ultimo = miei.at(-1)!;
+  const io = ultimo.giocatoreId;
+  const ultimoLeg = legs.at(-1)!.turni;
+  switch (chiave) {
+    case 'tur': return miei.some((t) => !t.bust && t.punteggio === 26);
+    case 'bir': {
+      const suo = ultimoLeg.filter((t) => t.giocatoreId !== io).at(-1);
+      return !!suo && suo.rimanentePrima - suo.punteggio <= 40;
+    }
+    case 'geo': return ultimoLeg.reduce((n, t) => n + (t.giocatoreId === io ? t.freccetteAlDoppio ?? 0 : 0), 0) === 1;
+    case 'mac': return miei.some((t) => !t.bust && t.punteggio >= 100);
+    case 'cav': return miei.some((t) => t.chiusura && t.punteggio >= 60);
+    case 'gem': return legs.length > 1 && legs.every((l) => l.vincitoreId === io);
+    // Da 6 con una freccetta sola è doppio 3 anche se si è scritto il totale.
+    case 'por': return doppioFinale(ultimo) === 3 || (ultimo.rimanentePrima === 6 && ultimo.freccetteLanciate === 1);
+    default: return false;
+  }
 }
 
 /**
@@ -84,7 +115,7 @@ export function calcolaTrofei(partite: Partita[], ids: readonly string[]): { vin
     const avversari = p.giocatori.filter((g) => !suo(g.id)).map(avversario).filter(Boolean);
     const dai = (chiave: Traguardo | `b${string}`, valore?: number, risultato?: Trofeo['risultato']) => {
       const gia = vinti[chiave];
-      const contro = !risultato && !(chiave in OBIETTIVI) && avversari.length ? { contro: insieme(gia?.contro, avversari) } : {};
+      const contro = !risultato && !(chiave in OBIETTIVI) && !DA_BOT.includes(chiave) && avversari.length ? { contro: insieme(gia?.contro, avversari) } : {};
       vinti[chiave] = gia ? { ...gia, ...contro, volte: gia.volte + 1 }
         : { quando: momento(p), volte: 1, ...(valore !== undefined && { valore }), ...(risultato && { risultato }), ...contro };
     };
@@ -147,6 +178,8 @@ export function calcolaTrofei(partite: Partita[], ids: readonly string[]): { vin
       const suoi = parti.filter((x) => suo(x.vincitoreId)).length;
       const altri = parti.filter((x) => x.vincitoreId !== undefined).length - suoi;
       dai(chiaveBot(bot.id) as `b${string}`, media, { suoi, altri, aSet, punti: p.impostazioni.punteggioIniziale });
+      const speciale = SPECIALE_DI[bot.bot!.personaggio];
+      if (speciale && specialeRiuscito(speciale, p, turni)) dai(speciale);
       continue;
     }
     diFila = vinta ? diFila + 1 : 0;
@@ -232,7 +265,7 @@ export function segnaPartita(partite: Partita[], ids: readonly string[], salvati
   return scriviTrofei(trofeiDi(partite, ids, scriviTrofei(letti)).daSalvare);
 }
 
-const nota = (chiave: string) => /^(b(1?\d|20)|x[0-9a-z]{6})$/.test(chiave) || (TRAGUARDI as readonly string[]).includes(chiave);
+const nota = (chiave: string) => /^(b(1?\d|2[0-4])|x[0-9a-z]{6})$/.test(chiave) || (TRAGUARDI as readonly string[]).includes(chiave);
 
 const MASSIMO_SEGNI = 10;
 /** Il profilo sul server ne tiene 2000 in tutto, con maglia, nomi e sponsor. */
